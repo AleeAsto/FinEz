@@ -98,14 +98,32 @@ Métodos del informe: CASH, CARD y TRANSFER. El código del recibo lo genera el 
 
 ## Vinculación de portal
 
-No se crean vínculos por correo ni se generan contraseñas temporales. Flujo para cuentas existentes:
+### Flujo actual: alta por DNI
+
+Aplicar también `202611290008_sync_customer_auth_metadata.sql`: Auth Admin escribe los metadatos personalizados después del INSERT de Auth. El trigger de UPDATE sincroniza la identidad del cliente y la marca de contraseña provisional. La migración recupera perfiles incompletos inequívocos del flujo anterior; no cambia identidades establecidas ni asocia fichas automáticamente. Para recuperar las credenciales de un intento fallido, reintentar en el mismo formulario, que conserva su clave de solicitud.
+
+Aplicar también `202611290007_customer_account_permissions.sql`: concede a la clave de servidor los permisos de columnas necesarios para consultar identidades y finalizar el cambio de contraseña. BYPASSRLS no sustituye los privilegios de tabla; su ausencia devolvía 42501 al guardar clientes. No concede acceso adicional a usuarios del navegador.
+
+Aplicar la migración `202611290006_customer_accounts.sql`. En Clientes se busca el DNI antes de completar el formulario: una ficha del mismo negocio se abre para editar; una cuenta global se reutiliza sin cambiar sus credenciales; un cliente nuevo requiere nombre, teléfono y correo. La tienda confirma presencialmente identidad y datos antes de guardar. Se valida el tope vigente antes de crear la cuenta y nuevamente al guardar las condiciones financieras.
+
+El servidor crea las cuentas nuevas mediante Auth Admin, con correo confirmado internamente y contraseña provisional para entrega presencial; no envía invitaciones por correo. Las credenciales se muestran en el resultado del alta y se pueden copiar; no se guardan en tablas ni en almacenamiento del navegador. Auth y el guardado financiero son dos operaciones: ante un fallo posterior al alta Auth, reintentar sin cerrar el formulario, que conserva la clave de solicitud y permite recuperar la misma contraseña inicial sin resetear una cuenta existente. Cerrar una operación incompleta puede requerir revisión administrativa.
+
+Al entrar, `/cambiar-contrasena` exige verificar la contraseña actual y elegir otra. El servidor y los permisos de DB bloquean información financiera hasta completar ese cambio; se cierran otras sesiones antes de habilitar el acceso. El selector lateral del portal permite elegir entre negocios vinculados, manteniendo sus condiciones y movimientos independientes.
+
+`GET /api/customers?storeId=UUID&dni=XXXXXXXX` devuelve datos personales mínimos y solo la ficha del negocio actual. `POST /api/customers` recibe `{ storeId, requestId, identityConfirmed: true, data }`, con el contrato financiero de cliente. `DELETE /api/customers` recibe `{ storeId, customerId }`; desde Detalle permite eliminar una ficha sin ventas, pagos ni cortes, conservando la cuenta personal. Con historial se usa Desactivar.
+
+La migración incorpora el DNI de asociaciones anteriores solo cuando eran verificadas e inequívocas. Las fichas antiguas sin cuenta se habilitan individualmente desde Detalle; nunca se asocian todas por coincidencia de DNI. Correos existentes sin DNI y asociaciones contradictorias requieren revisión global. La recuperación de contraseñas sigue fuera de alcance; entregar las credenciales antes de cerrar el resultado del alta.
+
+### API anterior de códigos (compatibilidad)
+
+Se conserva el siguiente flujo de API para integraciones previas; la interfaz usa el alta por DNI descrita arriba:
 
 1. Tras comprobar la identidad del cliente y su UUID de Auth por el procedimiento del equipo, el comerciante autenticado envía POST `/api/customer-access` con `{ storeId, customerId, userId, identityVerified: true }`.
 2. Recibe un código firmado válido diez minutos y lo entrega al cliente por un canal verificado. No poner el token en URLs o logs.
 3. El cliente, autenticado como ese `userId`, envía PUT a la misma ruta con `{ token }`.
 4. La firma, identidad y vigencia se comprueban en servidor. La RPC reservada a service_role vuelve a comprobar que el emisor siga autorizado y que la ficha esté libre o vinculada a esa misma identidad. No reasigna fichas vinculadas a otro usuario.
 
-Se usa exclusivamente en servidor la clave privada ya existente para la firma y la llamada administrativa. No se incorpora ninguna variable pública nueva. La UI de emisión/canje y el alta de cuentas de cliente no están resueltas por este endpoint; mantenerlas pendientes en el plan del equipo.
+Se usa exclusivamente en servidor la clave privada ya existente para la firma y la llamada administrativa. No se incorpora ninguna variable pública nueva. El flujo por DNI no necesita una pantalla de emisión/canje de estos códigos.
 
 ## Pruebas y dos juegos de datos
 

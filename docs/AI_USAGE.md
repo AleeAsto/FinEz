@@ -1,5 +1,29 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Sincronización de metadatos de cuentas nuevas
+
+- Pedido: resolver el error genérico al crear una cuenta de cliente tras corregir los permisos.
+- Causa identificada en el código oficial de Supabase Auth (`internal/api/admin.go`): Auth Admin inserta el usuario antes de actualizar app_metadata. El trigger de INSERT no recibía todavía el DNI ni la clave de solicitud, aunque Auth creara la cuenta.
+- Corrección: migración 008 con trigger de sincronización al actualizar metadatos administrativos, sin cambiar identidades establecidas ni contraseñas. Recuperación de perfiles incompletos únicamente si el DNI es inequívoco; no vincula fichas de negocio. Mensajes distintos para errores reales de Auth y altas exitosas con perfil incompleto.
+- También se permite recuperar la misma contraseña inicial de un alta interrumpida sin ficha en el negocio cuando la cuenta sigue pendiente de cambio y el solicitante es el mismo comerciante que la creó. No se resetea ni se revela una contraseña personal o una provisional creada por otro comerciante.
+- No se crearon cuentas de prueba ni se modificaron cuentas remotas. El equipo debe aplicar la migración y reintentar el alta. TypeScript y ESLint correctos; sin nuevas pruebas de navegador.
+
+## 29/11/2026 — Permisos del alta de cliente y limpieza del formulario
+
+- Pedido: retirar el texto redundante de comprobación de identidad y revisar el error de autorización al guardar un cliente.
+- Diagnóstico remoto de solo lectura autorizado expresamente por el usuario: consulta LIMIT 0 con la clave de servidor al proyecto configurado. Supabase devolvió 403/42501 para `user`, con indicación de falta de SELECT para service_role. No se consultaron filas ni se modificaron cuentas o datos remotos.
+- Corrección: migración 007 con SELECT únicamente de las columnas necesarias para aprovisionamiento y UPDATE únicamente de must_change_password/updated_at. No se desactiva RLS ni se conceden permisos al navegador. Retirado el párrafo redundante y su referencia aria-describedby; se conserva la casilla de confirmación.
+- Pendiente aplicar la migración y repetir el alta manualmente. No se añadieron pruebas de navegador.
+
+## 29/11/2026 — Alta de clientes por DNI y portal multinegocio
+
+- Herramienta: Codex. Pedido: implementar la propuesta acordada de cuenta única por DNI y fichas por negocio; cuentas nuevas con contraseña provisional y cambio obligatorio. El usuario realizará las pruebas manuales; no se crearon ni ejecutaron pruebas de navegador o nuevas infraestructuras de prueba.
+- Aportes: migración 006, búsqueda autorizada y registro transaccional de ficha/vínculo; alta Auth exclusivamente desde servidor; confirmación presencial de la tienda; protección de credenciales existentes y reintentos de la misma solicitud; pantalla de contraseña inicial con bloqueo en servidor/DB; selector lateral de negocios; eliminación de fichas sin movimientos conservando la cuenta.
+- Correcciones: frontera Suspense para la nueva página de acceso, conservación de fichas antiguas sin vinculación masiva, rechazo de identidades ambiguas y validación de topes antes de crear cuentas. Se reutilizó el motor financiero y el selector existentes.
+- No se desplegó la migración ni se escribieron cuentas o movimientos en Supabase. Se deja al equipo la prueba manual y la regularización de identidades antiguas ambiguas.
+- Verificación ejecutada: build de producción, TypeScript (`tsc --noEmit`), ESLint y `git diff --check` correctos. La migración SQL no se ejecutó ni se probó contra Supabase en esta tarea.
+- Integrante responsable, aceptación final y porcentaje real de apoyo: por completar por el equipo.
+
 ## 29/11/2026 — Corrección del cierre de sesión del superadministrador
 
 - Herramienta: Codex. Pedido: investigar el bucle entre login y administración tras cerrar sesión del superadministrador.

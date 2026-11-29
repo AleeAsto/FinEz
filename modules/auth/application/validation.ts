@@ -4,6 +4,10 @@ const requiredText = (label: string) => z.string().trim().min(2, `Ingresa ${labe
 export const passwordSchema = z.string().min(8, "Usa al menos 8 caracteres.").max(128, "Máximo 128 caracteres.")
   .regex(/[a-z]/, "Incluye una letra minúscula.").regex(/[A-Z]/, "Incluye una letra mayúscula.").regex(/[0-9]/, "Incluye un número.");
 export const emailSchema = z.string().trim().toLowerCase().pipe(z.email("Ingresa un correo electrónico válido."));
+export const firstPasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Ingresa la contraseña provisional."), password: passwordSchema, confirmPassword: z.string(),
+}).refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], message: "Las contraseñas no coinciden." })
+  .refine((v) => v.password !== v.currentPassword, { path: ["password"], message: "Elige una contraseña diferente a la provisional." });
 export const loginSchema = z.object({
   identifier: emailSchema,
   password: z.string().min(1, "Ingresa tu contraseña."),

@@ -24,6 +24,7 @@ export interface StoreProfile {
 }
 
 export interface AuthSession {
+  mustChangePassword?: boolean;
   user: AuthUser;
   store: StoreProfile | null;
   expiresAt: number;
@@ -39,6 +40,7 @@ export interface AccessContext {
 }
 
 export function sessionHome(session: AuthSession) {
+  if (session.mustChangePassword) return "/cambiar-contrasena";
   return session.activeContextId ? roleHome[session.user.role] : "/acceso";
 }
 

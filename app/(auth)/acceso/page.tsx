@@ -4,7 +4,9 @@ import { readSession } from "@/modules/auth/application/server-session";
 import { AccessPanel } from "@/modules/auth/presentation/access-panel";
 
 async function Access() {
-  if (!await readSession()) redirect("/login");
+  const session = await readSession();
+  if (!session) redirect("/login");
+  if (session.mustChangePassword) redirect("/cambiar-contrasena");
   return <AccessPanel />;
 }
 

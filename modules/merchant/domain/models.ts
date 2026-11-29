@@ -10,6 +10,7 @@ export interface Customer {
   limit: Money; maxInstallments: number; cutDay: number; payDay: number;
   annualRate: string; annualLateRate: string; note: string;
   currency?: "PEN" | "USD"; cutoffTime?: string; conditions?: CreditConditions;
+  email?: string; portalLinked?: boolean;
 }
 export interface Product {
   id: string; code: string; name: string; type: "PRODUCT" | "SERVICE";
@@ -47,10 +48,17 @@ export interface SaleInput { customerId: string; date: string; purchasedAt?: str
 export interface PaymentInput { obligationId: string; date: string; amount: Money; method: Payment["method"]; receipt: string; reference: string; }
 export interface MerchantService {
   load(storeId: string): Promise<Workspace>;
-  saveCustomer(storeId: string, customer: Omit<Customer, "id">, id?: string): Promise<void>;
+  saveCustomer(storeId: string, customer: Omit<Customer, "id">, id?: string, account?: { requestId: string; identityConfirmed: boolean }): Promise<CustomerSaveResult>;
   toggleCustomer(storeId: string, id: string): Promise<void>;
   saveProduct(storeId: string, product: Omit<Product, "id" | "code">, id?: string): Promise<void>;
   toggleProduct(storeId: string, id: string): Promise<void>;
   registerSale(storeId: string, input: SaleInput): Promise<Sale>;
   registerPayment(storeId: string, input: PaymentInput): Promise<void>;
+}
+export interface CustomerIdentity {
+  exists: boolean; customerId: string | null; linked: boolean;
+  name: string | null; phone: string | null; email: string | null;
+}
+export interface CustomerSaveResult {
+  id: string; credentials?: { email: string; password: string }; existingAccount?: boolean;
 }

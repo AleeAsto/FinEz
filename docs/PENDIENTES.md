@@ -9,6 +9,12 @@ Actualización: 29/11/2026. Implementación del backend basada en `FinEz.erd`, e
 - Implementada consulta de solo lectura para negocios en Configuración. La API y PostgreSQL mantienen la autorización global de escritura y el rechazo de vigencias superpuestas.
 - No se cargaron topes ni datos remotos. Sigue pendiente registrar los valores y fuentes correspondientes, verificar el recorrido autenticado en Supabase, activar/verificar Cron y revisar el formulario del cliente.
 
+### Actualización posterior: cuentas de cliente por DNI
+
+- Implementados búsqueda por DNI, alta/reutilización de cuenta, credenciales provisionales, cambio obligatorio antes del acceso financiero y selector lateral de negocios. Las fichas antiguas sin cuenta se habilitan desde Detalle. Una ficha sin ventas, pagos ni cortes puede eliminarse conservando la identidad personal.
+- Requiere aplicar `202611290006_customer_accounts.sql`. No se aplicó ni se probó en remoto, ni se crearon cuentas en esta tarea. Compilación, tipos y lint correctos; el usuario realizará el recorrido manual. No se añadieron pruebas ni infraestructura de navegador por petición del usuario.
+- La verificación de identidad es presencial por la tienda. Los correos de clientes nuevos se confirman internamente al crear la cuenta; no se envían invitaciones. Los casos antiguos ambiguos o con correo existente sin DNI requieren revisión global. La recuperación de contraseña sigue fuera de alcance.
+
 ## Implementado y probado localmente
 
 | Área | Resultado |
@@ -22,7 +28,7 @@ Actualización: 29/11/2026. Implementación del backend basada en `FinEz.erd`, e
 | Cobros | Liquidación de todas las obligaciones exigibles a la fecha; mora y compensatorio de atraso por obligación. Rechazo de parciales, excedentes, fechas futuras y retroactividad contradictoria. Imputación global mora → compensatorio → capital y liberación solo de capital. Transacción e idempotencia. |
 | Cortes | Snapshots originales inmutables, arrastres identificados, catch-up y unicidad por cliente/mes. Reconstrucción según pagos efectivos y condiciones históricas. Función de trabajo programado y script para Cron, pendientes de activar en remoto. |
 | Seguridad | RLS en todas las tablas financieras, FK compuestas, contratos inmutables y escrituras solo mediante RPC autorizadas. El global no recibe acceso financiero general. |
-| Portal | Consulta real de ficha propia, compras, cronogramas, obligaciones, listados y pagos. API de vinculación entre identidad autenticada y ficha mediante código firmado de diez minutos emitido tras verificación del comerciante; nunca por coincidencia de correo. La interfaz de emisión/canje aún está pendiente. |
+| Portal | Consulta de ficha propia y movimientos; alta/reutilización por DNI desde Clientes con comprobación presencial de la tienda, contraseña provisional solo para cuentas nuevas y cambio obligatorio. Selector lateral para múltiples negocios. La API previa de códigos se mantiene por compatibilidad. |
 | Integración web | El servicio del comerciante lee y guarda mediante `/api/finance`; no usa listas locales como sustituto de la DB. Listados muestran snapshots persistidos. Dashboard y Cobros separan monedas. Precio contado y hora de compra ajustados al nuevo informe. |
 | Alta global | Finalización verificada en servidor: coteja solicitud/identidad originales, completa activación pendiente y no reactiva bajas posteriores al reintentar. |
 
@@ -49,7 +55,7 @@ Contrato de API y despliegue: [BACKEND_FINANCIERO.md](BACKEND_FINANCIERO.md).
 | P0 integración | Recorridos autenticados reales | Faltan pruebas de escritura con cuentas del equipo y aislamiento sobre Supabase real. No se crearon datos de negocio remotos para esta revisión. |
 | P0 política Auth | Registro sin envío de correos | La recuperación por correo sigue retirada; `signUp` y confirmación de registro permanecen. Decidir/configurar la política de confirmación del proyecto sin permitir que el registro público active negocios. No se alteró Auth remoto. |
 | P1 interfaz | Variables completas del backend | La API soporta nominal/efectiva, periodos, capitalización, moneda, hora de corte, defaults y atributos completos del catálogo. Los formularios actuales todavía necesitan controles para todas esas variables; el editor actual de cliente mantiene sus tasas originales si no se modifican y permite editarlas como TEA. |
-| P1 interfaz | Vinculación del portal | Implementados emisión y canje autenticados del código. Falta pantalla de entrega/canje y procedimiento del equipo para comprobar identidad y obtener el UUID de una cuenta existente. No se crean contraseñas temporales ni cuentas por coincidencia de correo. |
+| P0 integración | Alta y acceso de clientes | Flujo por DNI implementado; aplicar migración 006 y verificar manualmente cliente nuevo, cuenta reutilizada, primer ingreso y cambio de negocio. No se vinculan cuentas por correo ni fichas antiguas automáticamente. |
 | P1 interfaz | Configuración y Mi cuenta | API de defaults lista; conectar los controles visuales de defaults y edición de perfil. No afirmar que Configuración ya permite editar todos los parámetros. |
 | P1 calidad | Ayudas y revisión visual autenticada | Completar ayudas por campo de las vistas existentes y verificar los nuevos listados/portal con datos reales en escritorio y móvil. |
 | Entrega | Evidencias y documentación académica | Completar responsable y porcentaje real de IA, video, capturas e informe final. |

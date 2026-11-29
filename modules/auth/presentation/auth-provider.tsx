@@ -76,8 +76,8 @@ export function AuthGuard({ role, children }: { role: UserRole; children: ReactN
   useEffect(() => {
     if (!ready) return;
     if (!session) router.replace("/login");
-    else if (!session.activeContextId || session.user.role !== role) router.replace(sessionHome(session));
+    else if (session.mustChangePassword || !session.activeContextId || session.user.role !== role) router.replace(sessionHome(session));
   }, [session, ready, role, router]);
-  if (!ready || !session || !session.activeContextId || session.user.role !== role) return <main className="auth-loading" role="status">Preparando tu espacio…</main>;
+  if (!ready || !session || session.mustChangePassword || !session.activeContextId || session.user.role !== role) return <main className="auth-loading" role="status">Preparando tu espacio…</main>;
   return children;
 }

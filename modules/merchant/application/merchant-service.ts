@@ -1,6 +1,6 @@
 import { apiRequest } from "../../../lib/api-client";
 import { annualEffective, decimal } from "../domain/finance";
-import type { CreditConditions, MerchantService, Workspace } from "../domain/models";
+import type { CreditConditions, CustomerSaveResult, MerchantService, Workspace } from "../domain/models";
 
 export const merchantBackendMessage = "El guardado requiere las migraciones financieras y los topes de tasas vigentes en Supabase.";
 export const merchantPersistenceAvailable = true;
@@ -16,7 +16,7 @@ function attempt(key: string) {
 }
 export const merchantService: MerchantService = {
   load,
-  async saveCustomer(storeId, customer, id) {
+  async saveCustomer(storeId, customer, id, account) {
     const previous = customer.conditions;
     const compChanged = previous && !annualEffective(previous.comp_rate_type, previous.comp_rate_value, Number(previous.comp_period_days), previous.comp_capitalization_days == null ? null : Number(previous.comp_capitalization_days)).mul(100).toDecimalPlaces(7).eq(decimal(customer.annualRate).toDecimalPlaces(7));
     const moraChanged = previous && !annualEffective(previous.mora_rate_type, previous.mora_rate_value, Number(previous.mora_period_days), previous.mora_capitalization_days == null ? null : Number(previous.mora_capitalization_days)).mul(100).toDecimalPlaces(7).eq(decimal(customer.annualLateRate).toDecimalPlaces(7));
@@ -30,7 +30,10 @@ export const merchantService: MerchantService = {
     };
     if (compChanged) Object.assign(conditions, { comp_rate_type: "EFFECTIVE", comp_rate_value: decimal(customer.annualRate).div(100).toFixed(16), comp_period_days: 360, comp_capitalization_days: null });
     if (moraChanged) Object.assign(conditions, { mora_rate_type: "EFFECTIVE", mora_rate_value: decimal(customer.annualLateRate).div(100).toFixed(16), mora_period_days: 360, mora_capitalization_days: null });
-    await command(storeId, "customer", { ...(id ? { id } : {}), full_name: customer.name, document_type: "DNI", document_number: customer.document, phone: customer.phone, conditions });
+    const data = { ...(id ? { id } : {}), full_name: customer.name, document_type: "DNI", document_number: customer.document, phone: customer.phone, email: customer.email ?? "", conditions };
+    return account
+      ? apiRequest<CustomerSaveResult>("/api/customers", "POST", { storeId, data, ...account })
+      : command(storeId, "customer", data);
   },
   async toggleCustomer(storeId, id) {
     const customer = (await load(storeId)).customers.find((item) => item.id === id);
