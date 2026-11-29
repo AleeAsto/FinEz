@@ -18,6 +18,7 @@ export interface Product {
   installments: boolean; single: boolean; active: boolean;
   description?: string; brand?: string; supplier?: string; imageUrl?: string;
 }
+export type ProductInput = Omit<Product, "id" | "code"> & { code?: string };
 export interface SaleItem { productId: string; name: string; code: string; quantity: number; cashPrice: Money; creditPrice: Money; }
 export interface ScheduleRow { number: number; dueDate: string; opening: Money; interest: Money; capital: Money; amount: Money; closing: Money; }
 export interface Sale {
@@ -50,7 +51,7 @@ export interface MerchantService {
   load(storeId: string): Promise<Workspace>;
   saveCustomer(storeId: string, customer: Omit<Customer, "id">, id?: string, account?: { requestId: string; identityConfirmed: boolean }): Promise<CustomerSaveResult>;
   toggleCustomer(storeId: string, id: string): Promise<void>;
-  saveProduct(storeId: string, product: Omit<Product, "id" | "code">, id?: string): Promise<void>;
+  saveProduct(storeId: string, product: ProductInput, id?: string): Promise<void>;
   toggleProduct(storeId: string, id: string): Promise<void>;
   registerSale(storeId: string, input: SaleInput): Promise<Sale>;
   registerPayment(storeId: string, input: PaymentInput): Promise<void>;

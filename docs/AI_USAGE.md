@@ -1,5 +1,12 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Campos completos del catálogo
+
+- Herramienta: Codex. Pedido: incorporar los campos de productos ausentes en el formulario básico.
+- Se agregan código opcional, marca, proveedor, descripción e imagen por URL HTTPS, con ayuda contextual y límites alineados con la API. Vista previa y miniatura en catálogo; icono de respaldo si no hay imagen o falla su carga. Se conserva el servicio existente y se envían campos vacíos explícitos para permitir quitarlos al editar. No requiere migración ni implementa subida de archivos.
+- Verificación de Chrome con datos y respuestas ficticias en una ruta temporal retirada al finalizar: alta, edición tras recarga, limpieza de campos, rechazo de HTTP, recuperación tras imagen fallida y diálogo móvil sin desbordamiento. Sin escrituras remotas; persistencia real pendiente del recorrido autenticado del equipo.
+- Integrante responsable y porcentaje real de apoyo: completar por el equipo.
+
 ## 29/11/2026 — Portal del cliente según Figma
 
 - Herramienta: Codex. Pedido: ajustar la pantalla de consulta del cliente al diseño de Figma.
