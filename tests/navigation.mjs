@@ -10,7 +10,7 @@ const directory = path.dirname(fileURLToPath(import.meta.url));
 
 const baseURL = process.env.BASE_URL || "http://localhost:3000";
 const routes = [
-  ["/negocio/inicio", "Inicio"],
+  ["/negocio/inicio", "Dashboard General"],
   ["/negocio/clientes", "Clientes"],
   ["/negocio/ventas", "Ventas a crédito"],
   ["/negocio/cobros", "Cobros"],
@@ -31,7 +31,7 @@ async function main() {
     await page.locator("#login-password").fill("FinEz2026!");
     await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
     await page.waitForURL(`**${routes[0][0]}`);
-    await page.getByRole("heading", { level: 1, name: "Inicio", exact: true }).waitFor();
+    await page.getByRole("heading", { level: 1, name: "Dashboard General", exact: true }).waitFor();
     const sidebar = await page.getByRole("complementary", { name: "Menú del negocio", exact: true }).elementHandle();
     const header = await page.getByRole("banner").elementHandle();
     for (const [href, title] of routes) {
@@ -56,7 +56,7 @@ async function main() {
       await page.waitForURL("**/negocio/inicio");
     }
     await page.goto(`${baseURL}/negocio/inicio`);
-    await page.getByRole("heading", { level: 1, name: "Inicio", exact: true }).waitFor();
+    await page.getByRole("heading", { level: 1, name: "Dashboard General", exact: true }).waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.locator("aside img, header img").evaluateAll((nodes) => Promise.all(nodes.map((node) => node.decode())));
     const images = await page.locator("aside img, header img").evaluateAll((nodes) => nodes.map((node) => ({ src: node.getAttribute("src"), loaded: node.complete && node.naturalWidth > 0, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height, expectedWidth: Number(node.getAttribute("width")), expectedHeight: Number(node.getAttribute("height")) })));

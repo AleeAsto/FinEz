@@ -18,7 +18,7 @@ async function screenshot(name) {
 
 try {
   await page.goto(`${baseURL}/login`);
-  await page.getByLabel("Correo electrónico o DNI / RUC").fill("admin@finez.demo");
+  await page.getByLabel("Correo electrónico o DNI / RUC").and(page.locator("input")).fill("admin@finez.demo");
   await page.locator("#login-password").fill("FinEz2026!");
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   await page.waitForURL("**/admin/negocios");
@@ -62,7 +62,7 @@ try {
   // An open merchant session must also lose access after the global administrator deactivates its store.
   const merchant = await page.context().newPage();
   await merchant.goto(`${baseURL}/login`);
-  await merchant.getByLabel("Correo electrónico o DNI / RUC").fill("rosa@example.com");
+  await merchant.getByLabel("Correo electrónico o DNI / RUC").and(merchant.locator("input")).fill("rosa@example.com");
   await merchant.locator("#login-password").fill("FinEz2026!");
   await merchant.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   await merchant.waitForURL("**/negocio/inicio");
@@ -74,7 +74,7 @@ try {
   await dialog.getByRole("button", { name: "Confirmar desactivación", exact: true }).click();
   await editedRow.getByText("Inactivo", { exact: true }).waitFor();
   await merchant.waitForURL("**/login");
-  await merchant.getByLabel("Correo electrónico o DNI / RUC").fill("rosa@example.com");
+  await merchant.getByLabel("Correo electrónico o DNI / RUC").and(merchant.locator("input")).fill("rosa@example.com");
   await merchant.locator("#login-password").fill("FinEz2026!");
   await merchant.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   await merchant.getByRole("alert").filter({ hasText: "negocio está inactivo" }).waitFor();
@@ -136,10 +136,7 @@ try {
   await page.getByRole("row", { name: "Negocio Botica San Martín" }).waitFor();
   assert.equal(await page.getByRole("row").count(), 2);
   await page.getByRole("button", { name: "Restablecer filtros y actualizar" }).click();
-  await page.getByLabel("Búsqueda global de negocios").fill("Los Álamos");
-  await page.getByRole("row", { name: "Negocio Comercial Los Álamos" }).waitFor();
-  assert.equal(await page.getByRole("row").count(), 2);
-  await page.getByLabel("Búsqueda global de negocios").fill("");
+  assert.equal(await page.locator(".admin-header input").count(), 0);
   await page.setViewportSize({ width: 390, height: 844 });
   await screenshot("admin-figma-mobile.png");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -150,7 +147,7 @@ try {
   await page.setViewportSize({ width: 1296, height: 1093 });
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
   await page.waitForURL("**/login");
-  await page.getByLabel("Correo electrónico o DNI / RUC").fill("rosa@example.com");
+  await page.getByLabel("Correo electrónico o DNI / RUC").and(page.locator("input")).fill("rosa@example.com");
   await page.locator("#login-password").fill("FinEz2026!");
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   await page.waitForURL("**/negocio/inicio");
