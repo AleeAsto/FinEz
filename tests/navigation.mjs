@@ -27,7 +27,7 @@ async function main() {
     const response = await page.goto(baseURL);
     assert.equal(response.status(), 200);
     await page.waitForURL("**/login");
-    await page.getByLabel("Correo electrónico o DNI / RUC").fill("comercio@finez.demo");
+    await page.getByLabel("Correo electrónico o DNI / RUC").and(page.locator("input")).fill("comercio@finez.demo");
     await page.locator("#login-password").fill("FinEz2026!");
     await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
     await page.waitForURL(`**${routes[0][0]}`);

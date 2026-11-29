@@ -2,6 +2,24 @@
 
 La primera etapa solo implementa la presentación y la navegación. Estas notas describen las capas futuras; sus carpetas se crearán cuando contengan código real.
 
+## Selector de negocio y contexto de acceso
+
+Idea acordada el 29/11/2026: reutilizar el selector de negocio para elegir también el rol con el que la cuenta accede a cada establecimiento. Una misma identidad puede administrar algunos negocios y ser cliente de otros.
+
+Ejemplos de opciones:
+
+- Bodega Don José · Administrador
+- Panadería Lucía · Cliente
+- Bazar Central · Administrador
+
+Al desplegar el selector, mostrar los negocios asociados al usuario junto con su rol. Al seleccionar una opción, actualizar el contexto activo y navegar al espacio correspondiente: gestión del negocio para el administrador o portal del cliente para el cliente, con su menú y permisos. Si una persona tiene ambos roles en el mismo establecimiento, mostrar cada contexto como una opción diferenciada.
+
+El backend devolverá los contextos autorizados de la identidad autenticada a partir de membresías y asociaciones verificadas a clientes. Compartir un correo no basta para vincular cuentas ni conceder acceso. Cada operación y consulta deberá validar en servidor el usuario, el negocio y el rol seleccionados.
+
+El diseño `FinEz.erd` ya contempla `store_memberships` y `customers.user_id` para estas relaciones. Al implementar, separar identidad, lista de contextos permitidos y contexto activo en el modelo de sesión; el cambio de selector no debe crear cuentas adicionales ni mezclar datos entre negocios. El contexto de administración global seguirá siendo independiente de una tienda.
+
+Estado: idea documentada; selector de contextos todavía pendiente de implementación.
+
 Los layouts de administración global y portal incorporarán las comprobaciones `GLOBAL_ADMIN` y `CUSTOMER` en el servidor cuando se implemente autenticación. Por ahora no aplican permisos ni representan sesiones reales.
 
 ## Módulos funcionales
