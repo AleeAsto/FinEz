@@ -1,0 +1,29 @@
+"use client";
+
+import { useState } from "react";
+import { UserPlus } from "lucide-react";
+import { AuthDialog } from "@/modules/auth/presentation/auth-ui";
+import { useMerchant } from "./merchant-provider";
+import { capitalPending, currency, decimal, obligationState, today } from "../domain/finance";
+import type { Customer } from "../domain/models";
+import { merchantService } from "../application/merchant-service";
+import { Badge, ConfirmDialogContent, EmptyRow, matches, PageHeading, Pagination, Progress, SearchBox, Tabs } from "./ui";
+import { CustomerDialog } from "./customer-dialog";
+
+export function CustomersPage() {
+  const { data, reload } = useMerchant(); const [query, setQuery] = useState(""); const [filter, setFilter] = useState("ALL"); const [page, setPage] = useState(1);
+  const [dialog, setDialog] = useState<{ customer?: Customer; detail?: boolean } | null>(null); const [toggle, setToggle] = useState<Customer | null>(null); const [pending, setPending] = useState(false); const [error, setError] = useState("");
+  if (!data) return null;
+  const state = (customer: Customer) => !customer.active ? "INACTIVE" : data.obligations.some((item) => item.customerId === customer.id && obligationState(item) === "OVERDUE") ? "OVERDUE" : Math.abs(customer.cutDay - Number(today().slice(8))) <= 3 ? "NEAR" : "CURRENT";
+  const rows = data.customers.filter((customer) => matches(query, customer.name, customer.document, customer.phone) && (filter === "ALL" || state(customer) === filter));
+  const current = Math.min(page, Math.max(1, Math.ceil(rows.length / 4)));
+  async function toggleCustomer() { if (!toggle || !data || pending) return; setPending(true); setError(""); try { await merchantService.toggleCustomer(data.storeId, toggle.id); await reload(); setToggle(null); } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado."); } finally { setPending(false); } }
+  return <div className="m-customers"><PageHeading title="Clientes" description="Gestiona tus clientes y sus condiciones de crédito"><button className="m-button" onClick={() => setDialog({})}><UserPlus size={18} />+ Nuevo cliente</button></PageHeading><div className="m-filter-panel"><SearchBox label="Buscar cliente" placeholder="Buscar por DNI, nombres o número…" value={query} onChange={(value) => { setQuery(value); setPage(1); }} /><Tabs label="Estado del cliente" value={filter} onChange={(value) => { setFilter(value); setPage(1); }} options={[{ value: "ALL", label: "Todos", count: data.customers.length }, { value: "CURRENT", label: "Al día", count: data.customers.filter((item) => state(item) === "CURRENT").length }, { value: "NEAR", label: "Corte próximo", count: data.customers.filter((item) => state(item) === "NEAR").length }, { value: "OVERDUE", label: "En mora", count: data.customers.filter((item) => state(item) === "OVERDUE").length }]} /></div>
+    <section className="m-table-panel"><div className="m-table-scroll"><table className="m-table m-customer-table"><thead><tr><th>CLIENTE / DOCUMENTO</th><th>LÍMITE APROBADO</th><th>CONSUMO</th><th>ESTADO</th><th className="m-center">ACCIONES</th></tr></thead><tbody>{rows.length ? rows.slice((current - 1) * 4, current * 4).map((customer) => {
+      const consumed = decimal(customer.limit).isZero() ? 0 : capitalPending(data, customer.id).div(customer.limit).mul(100).toNumber(); const status = state(customer);
+      return <tr key={customer.id} aria-label={`Cliente ${customer.name}`}><td><strong>{customer.name}</strong><small>DNI / RUC {customer.document}</small><small>Cel. {customer.phone}</small></td><td><strong>{currency(customer.limit)}</strong><small>{customer.note}</small></td><td><div className="m-consumption"><span>{consumed.toFixed(1)}%</span><span>{consumed > 75 ? "Atención" : consumed === 0 ? "Totalmente libre" : "Moderado"}</span></div><Progress value={consumed} /></td><td><Badge tone={status === "OVERDUE" ? "red" : status === "NEAR" ? "amber" : status === "INACTIVE" ? "gray" : "green"}>● {status === "OVERDUE" ? "En mora" : status === "NEAR" ? "Corte próx." : status === "INACTIVE" ? "Inactivo" : "Al día"}</Badge></td><td><div className="m-row-actions"><button className="m-button small" onClick={() => setDialog({ customer, detail: true })}>Detalle</button><button className="m-button small outline" onClick={() => setDialog({ customer })}>Editar</button><button className={`m-button small ${customer.active ? "soft-danger" : "soft-success"}`} onClick={() => { setToggle(customer); setError(""); }}>{customer.active ? "Desactivar" : "Activar"}</button></div></td></tr>;
+    }) : <EmptyRow columns={5}>No hay clientes que coincidan con la búsqueda.</EmptyRow>}</tbody></table></div><Pagination page={current} total={rows.length} size={4} onChange={setPage} noun="clientes registrados" /></section>
+    {dialog && <CustomerDialog customer={dialog.customer} detail={dialog.detail} onClose={() => setDialog(null)} />}
+    {toggle && <AuthDialog title={toggle.active ? "Desactivar cliente" : "Activar cliente"} onClose={() => { if (!pending) setToggle(null); }}>{error && <p role="alert" className="m-error">{error}</p>}<ConfirmDialogContent text={`${toggle.active ? "Desactivar" : "Activar"} a ${toggle.name}. Sus ventas y obligaciones se conservarán.`} pending={pending} onCancel={() => setToggle(null)} onConfirm={() => void toggleCustomer()} /></AuthDialog>}
+  </div>;
+}

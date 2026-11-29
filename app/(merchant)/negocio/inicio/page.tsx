@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ModulePage } from "@/components/ui/module-page";
+import { Dashboard } from "@/modules/merchant/presentation/dashboard";
 
 export const metadata: Metadata = { title: "Inicio" };
 
 export default function HomePage() {
-  return <ModulePage title="Inicio" />;
+  return <Dashboard />;
 }
