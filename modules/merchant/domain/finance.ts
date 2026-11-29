@@ -41,11 +41,11 @@ export function cycle(date: string, cutDay: number, payDay: number, purchaseTime
 }
 export function simulateSale(customer: Customer, items: SaleItem[], downPayment: string, mode: SaleMode, installments: number, date: string, purchaseTime = "00:00"): Omit<Sale, "id" | "code" | "customerId"> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T12:00:00Z`)) || new Date(`${date}T12:00:00Z`).toISOString().slice(0, 10) !== date) throw new Error("Selecciona una fecha de compra válida.");
-  if (!items.length || items.some((item) => !Number.isFinite(item.quantity) || item.quantity <= 0)) throw new Error("Agrega artículos con cantidades mayores a cero.");
+  if (!items.length || items.some((item) => !Number.isFinite(item.quantity) || item.quantity <= 0 || !/^\d{1,7}(\.\d{1,3})?$/.test(String(item.quantity)))) throw new Error("Agrega artículos con cantidades mayores a cero y hasta tres decimales.");
   const total = sum(items.map((item) => decimal(item.cashPrice).mul(item.quantity).toDecimalPlaces(2))).toDecimalPlaces(2);
   const initial = decimal(downPayment || 0);
   if (!initial.isFinite() || initial.isNegative() || initial.gte(total)) throw new Error("La inicial debe ser menor al importe de la compra y no puede ser negativa.");
-  if (!Number.isInteger(installments) || installments < 1 || installments > customer.maxInstallments) throw new Error("El número de cuotas supera las condiciones del cliente.");
+  if (mode === "INSTALLMENTS" && (!Number.isInteger(installments) || installments < 1 || installments > customer.maxInstallments)) throw new Error("El número de cuotas supera las condiciones del cliente.");
   const principal = total.minus(initial).toDecimalPlaces(2);
   const { cutDate, baseDueDate } = cycle(date, customer.cutDay, customer.payDay, purchaseTime, customer.cutoffTime);
   const rate = decimal(customer.annualRate).div(100);

@@ -1,5 +1,23 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Implementación de los flujos aprobados del comerciante
+
+- Herramienta: Codex. Pedido: aplicar todos los cambios de la propuesta de trece flujos, respetar la estructura y actualizar pendientes.
+- Aportes: Configuración completa, editor común de condiciones/tasas y defaults reales en el alta por DNI; catálogo completo; cuenta corriente de cliente; contrato histórico, filtros/detalles al corte, liquidación consultada al servidor y recibos con imputaciones. Migración 009 para datos comerciales y perfil propios con autorización SQL y enriquecimiento histórico del workspace. Sin cambiar el motor financiero ni ampliar los módulos excluidos.
+- Correcciones: conservar la clave de cobro hasta recuperar el recibo tras una respuesta ambigua; impedir elevación de rol, edición ajena y cambio de habilitación desde edición comercial; excluir membresías revocadas; evitar que defaults tardíos reemplacen condiciones de una ficha encontrada; permitir tres decimales en cantidades y separar pago único del selector de cuotas; IDs únicos en diálogos anidados y ayuda cerrada oculta pese a estilos de tablas. Retirado Exportar del historial por el alcance acordado.
+- Verificación: build de producción, TypeScript, ESLint, 23 pruebas Vitest; PostgreSQL 18 temporal con nueve migraciones, escenarios A/B, RLS, edición propia y concurrencia. Edge headless escritorio/móvil con componentes reales y API aislada para los nuevos flujos; revisión de capturas. Build real sin sesión: ayudas y rechazo CSRF/anónimo de APIs nuevas. La prueba autenticada de lectura existente se actualizó, pero no se ejecutó contra cuentas remotas.
+- Entorno: el sandbox bloqueó inicialmente PostgreSQL y Edge; se repitieron con permisos de ejecución. Un fallo de Turbopack al iniciar su proceso CSS se corrigió regenerando solo cachés de compilación comprobadas dentro del workspace; se conservó la configuración. No se alteraron variables privadas ni se añadieron dependencias.
+- No se aplicaron migraciones ni se crearon/modificaron cuentas, contraseñas o movimientos en Supabase remoto. Pendiente aplicar 009 y verificar recorridos autenticados, topes y Cron reales. Sin commit ni push; se conservaron cambios previos en tmp/pdfs.
+- Aceptación final, integrante responsable y porcentaje real: por completar por el equipo; no se inventan.
+
+## 29/11/2026 — Propuesta de flujos del administrador de negocio
+
+- Herramienta: Codex. Pedido: revisar el proyecto, los Markdown de docs, el informe actual y Figma mockup por mockup; proponer flujos con sus activadores antes de implementar y actualizar pendientes.
+- Aportes: revisión estática de rutas, formularios, servicios y migraciones; contraste con enunciado e informe actual (5), de 55 páginas, disponible en Descargas; revisión individual de los 16 frames del comerciante en Chrome, con autorización del usuario y sin editar Figma. Se usaron las habilidades de gestión de plugins, PDF y uso del navegador; el plugin de Figma no está conectado.
+- Resultado: propuesta por aprobar en PENDIENTES.md, diferenciando operaciones existentes de formularios, consultas y conexiones pendientes; actualización de evidencia de FIGMA_MAP.md. Se conservan restricciones de roles, historia, prepago diferido y módulos excluidos. Sin cambios de código, dependencias, datos/Auth remotos, commits ni push.
+- Verificación: inspección estática y visual de Figma; lectura de restricciones y casos del informe. No se ejecutaron compilación ni pruebas ni se confirmó despliegue remoto durante esta fase documental.
+- Aceptación, integrante responsable y porcentaje real: pendientes del usuario/equipo; no se estiman automáticamente.
+
 ## 29/11/2026 — Sincronización de metadatos de cuentas nuevas
 
 - Pedido: resolver el error genérico al crear una cuenta de cliente tras corregir los permisos.

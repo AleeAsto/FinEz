@@ -20,10 +20,10 @@ try {
   }
   const denied = await fetch(`${base}/api/businesses`, { method: "PATCH", headers: { Origin: "https://attacker.example", "Content-Type": "application/json" }, body: "{}" });
   assert.equal(denied.status, 403);
-  for (const route of ["/api/finance/sale", "/api/finance/payment", "/api/customer-access"]) {
-    const blocked = await fetch(base + route, { method: "POST", headers: { Origin: "https://attacker.example", "Content-Type": "application/json" }, body: "{}" });
+  for (const [route, method] of [["/api/finance/sale", "POST"], ["/api/finance/payment", "POST"], ["/api/customer-access", "POST"], ["/api/account", "PATCH"], ["/api/account", "POST"], ["/api/businesses/mine", "PATCH"]]) {
+    const blocked = await fetch(base + route, { method, headers: { Origin: "https://attacker.example", "Content-Type": "application/json" }, body: "{}" });
     assert.equal(blocked.status, 403, `${route}: rechaza origen ajeno antes de procesar datos`);
-    const anonymous = await fetch(base + route, { method: "POST", headers: { Origin: base, "Content-Type": "application/json" }, body: "{}" });
+    const anonymous = await fetch(base + route, { method, headers: { Origin: base, "Content-Type": "application/json" }, body: "{}" });
     assert.ok([401, 503].includes(anonymous.status), `${route}: no permite escrituras sin sesión`);
   }
   for (const action of ["reset", "password"]) {

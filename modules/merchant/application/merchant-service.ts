@@ -1,6 +1,6 @@
 import { apiRequest } from "../../../lib/api-client";
 import { annualEffective, decimal } from "../domain/finance";
-import type { CreditConditions, CustomerSaveResult, MerchantService, Workspace } from "../domain/models";
+import type { CreditConditions, CustomerSaveResult, MerchantService, Payment, Workspace } from "../domain/models";
 
 export const merchantBackendMessage = "El guardado requiere las migraciones financieras y los topes de tasas vigentes en Supabase.";
 export const merchantPersistenceAvailable = true;
@@ -45,8 +45,7 @@ export const merchantService: MerchantService = {
       ...(id ? { id } : {}), item_type: product.type, name: product.name, category: product.category, unit: product.unit,
       ...("code" in product && typeof product.code === "string" ? { code: product.code } : {}),
       cash_price: product.cashPrice, credit_price: product.creditPrice, allow_single_payment: product.single, allow_installments: product.installments,
-      ...(product.description ? { description: product.description } : {}), ...(product.brand ? { brand: product.brand } : {}),
-      ...(product.supplier ? { supplier: product.supplier } : {}), ...(product.imageUrl ? { image_url: product.imageUrl } : {}),
+      description: product.description ?? "", brand: product.brand ?? "", supplier: product.supplier ?? "", image_url: product.imageUrl ?? "",
     });
   },
   async toggleProduct(storeId, id) {
@@ -69,8 +68,10 @@ export const merchantService: MerchantService = {
     const key = JSON.stringify([storeId, "payment", input]); const entry = attempt(key);
     const obligation = (await load(storeId)).obligations.find((item) => item.id === input.obligationId);
     if (!obligation) throw new Error("Obligación no encontrada.");
-    await command(storeId, "payment", { customer_id: obligation.customerId, payment_date: input.date, amount: input.amount,
+    const { id } = await command(storeId, "payment", { customer_id: obligation.customerId, payment_date: input.date, amount: input.amount,
       method: input.method, reference: input.reference, idempotency_key: entry.id });
-    attempts.delete(key);
+    const payment = (await load(storeId)).payments.find((item: Payment) => item.id === id);
+    if (!payment) throw new Error("El cobro se registró, pero no pudo recuperarse. Reintenta la misma operación sin cambiar sus datos.");
+    attempts.delete(key); return payment;
   },
 };

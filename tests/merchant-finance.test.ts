@@ -45,3 +45,10 @@ describe("Simulación financiera de las vistas del comerciante", () => {
     expect(() => simulateSale(customer, [item], "0", "SINGLE", 1, "2026-02-31")).toThrow();
   });
 });
+
+it("pago único no hereda el selector de cuotas y admite cantidades con tres decimales", () => {
+  const sale = simulateSale({ ...customer, maxInstallments: 1 }, [{ ...item, quantity: 1.125 }], "0", "SINGLE", 3, "2026-09-15");
+  expect(sale.principal).toBe("540.00");
+  expect(sale.schedule).toHaveLength(1);
+  expect(() => simulateSale(customer, [{ ...item, quantity: 1.0001 }], "0", "SINGLE", 1, "2026-09-15")).toThrow("tres decimales");
+});

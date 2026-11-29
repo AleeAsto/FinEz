@@ -2,6 +2,14 @@
 
 Consulta MCP de solo lectura: 28/11/2026. Archivo: [FinEz](https://www.figma.com/design/Sb62Qvpb9o6Ku9FdDTQ1RE/Sin-t%C3%ADtulo?node-id=0-1). Página `Page 1`, nodo `0:1`. Inventario obtenido de la página completa; contexto de diseño y captura obtenidos para los frames marcados con **sí**. No se modificó Figma.
 
+## Revisión posterior del comerciante — 29/11/2026
+
+Revisión individual en Chrome del usuario, autorizada y de solo lectura. Se comprobó el inventario de Page 1 y se abrieron visualmente Inicio `1:371`, Clientes `1:789`, Cobros `43:608` y `43:1491`, Catálogo `43:1039` y `43:1862`, Ventas `43:2402`, `43:2766` y `43:3310`, Listados `51:10791`, Configuración `43:4329`, `43:4659`, `43:4981`, `43:5306` y `43:5641`, y Habilitar portal `43:9451`. Esta revisión visual no es una nueva extracción MCP de componentes/tokens ni revisión de los otros roles.
+
+Se mantienen las adaptaciones de alcance: solicitudes de negocio sujetas a aprobación global; baja de negocios y escritura de topes exclusivas del global; cuentas de clientes por DNI según el flujo actual, sin reemplazar credenciales existentes; sin prepago («Adelantar» en Inicio), exportaciones o Reportes. Mi cuenta muestra guardado de datos personales y cambio voluntario de contraseña, distintos de la recuperación por correo excluida. Los medios de cobro del informe son Efectivo/Tarjeta/Transferencia; no copiar la billetera del mockup como opción sin contrato de backend. Propuesta operativa con activadores en PENDIENTES.md, pendiente de aprobación, sin cambios de implementación.
+
+Implementación posterior aprobada: `modules/businesses/presentation/merchant-settings.tsx` reúne las cuatro pestañas de Configuración; `conditions-editor.tsx` comparte campos de tasas/calendario con Clientes; `customer-activity.tsx`, `statement-list.tsx`, `liquidation.tsx` y `payment-detail.tsx` completan las consultas. Se conservaron las adaptaciones descritas y se verificó escritorio/móvil con API aislada; el flujo autenticado remoto requiere migración 009. Estado real en PENDIENTES.md.
+
 ## Pantallas y destinos
 
 Las rutas de detalle son destinos previstos, no rutas implementadas. Esta etapa solo monta las seis páginas principales y las referencias de autenticación, administrador global y cliente.

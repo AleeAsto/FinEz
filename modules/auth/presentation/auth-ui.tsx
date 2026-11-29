@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { BadgeCheck, ChartNoAxesCombined, Check, Eye, EyeOff, Info, LockKeyhole, ShieldCheck, Store, WalletCards, X } from "lucide-react";
 
 export function AuthFrame({ children, step, name }: { children: ReactNode; step?: 1 | 2; name?: string }) {
@@ -103,8 +103,9 @@ export function PasswordStrength({ password }: { password: string }) {
 
 export function AuthDialog({ title, children, onClose, className = "" }: { title: string; children: ReactNode; onClose: () => void; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => { ref.current?.showModal(); }, []);
-  return <dialog ref={ref} className={`auth-dialog ${className}`} aria-labelledby="auth-dialog-title" onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}><div className="auth-dialog-heading"><h2 id="auth-dialog-title">{title}</h2><button type="button" onClick={onClose} aria-label="Cerrar diálogo"><X size={20} /></button></div>{children}</dialog>;
+  return <dialog ref={ref} className={`auth-dialog ${className}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}><div className="auth-dialog-heading"><h2 id={titleId}>{title}</h2><button type="button" onClick={onClose} aria-label="Cerrar diálogo"><X size={20} /></button></div>{children}</dialog>;
 }
 
 export function AccessNotice() { return <p className="auth-access-notice">Acceso seguro · cada negocio requiere habilitación del administrador global.</p>; }

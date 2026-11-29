@@ -5,12 +5,12 @@ import { apiRequest } from "@/lib/api-client";
 import { storeSchema, businessTypes, fieldErrors } from "@/modules/auth/application/validation";
 import { AuthDialog, Field, FieldHelp, focusError } from "@/modules/auth/presentation/auth-ui";
 
-export function RequestBusiness() {
+export function RequestBusiness({ onSaved }: { onSaved?: () => void } = {}) {
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState("");
   return <div><button type="button" className="auth-secondary" onClick={() => setOpen(true)}>Registrar otro negocio</button>
     {notice && <p role="status" className="auth-info">{notice}</p>}
-    {open && <RequestForm onClose={() => setOpen(false)} onSaved={() => { setOpen(false); setNotice("Solicitud registrada. El administrador global debe habilitar el nuevo negocio."); }} />}
+    {open && <RequestForm onClose={() => setOpen(false)} onSaved={() => { setOpen(false); setNotice("Solicitud registrada. El administrador global debe habilitar el nuevo negocio."); onSaved?.(); }} />}
   </div>;
 }
 

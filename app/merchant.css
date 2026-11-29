@@ -189,7 +189,7 @@
 .m-rate-panel > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
 .m-rate-panel small,.m-rate-panel label { display:block; color:#8da2bd; font-size:9px; font-weight:600; line-height:14px; }
 .m-rate-panel strong { display:block; color:#102a43; font-size:11px; margin-top:4px; }
-.m-rate-panel span { display:block; color:#8796ad; font-size:9px; line-height:14px; margin-top:4px; }
+.m-rate-panel span:not(.auth-tooltip) { display:block; color:#8796ad; font-size:9px; line-height:14px; margin-top:4px; }
 .m-rate-panel input { width:100%; font-size:10px; padding:4px 0; color:#102a43; }
 .m-finance-options { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:17px; margin-top:25px; }
 .m-finance-options select { width:100%; color:#102a43; }
@@ -312,7 +312,7 @@
 .m-summary-lines { font-size:12px; }
 .m-monthly-amount strong { font-size:32px; }
 .m-operation-summary .m-panel-heading h2 { font-size:15px; }
-.m-rate-panel small,.m-rate-panel label,.m-rate-panel span { font-size:10px; line-height:15px; }
+.m-rate-panel small,.m-rate-panel label,.m-rate-panel span:not(.auth-tooltip) { font-size:10px; line-height:15px; }
 .m-rate-panel strong { font-size:12px; }
 .m-obligation-cards strong { font-size:12px; }
 .m-obligation-cards span { font-size:10px; }
@@ -320,3 +320,29 @@
 .m-client-picker > span { position:absolute; left:12px; top:10px; display:grid; place-items:center; width:36px; height:36px; border-radius:8px; background:#102a43; color:#fff; font-size:12px; pointer-events:none; }
 .m-client-picker select { min-height:56px; padding-left:58px; }
 @media (max-width:720px) { .m-page-heading p { font-size:12px; } .m-table td { font-size:12px; } .m-table th { font-size:10px; } .m-metric h2 { font-size:9px; } .m-tabs button { font-size:9px; } .m-summary-three strong { font-size:13px; } .m-summary-three small,.m-summary-three span { font-size:9px; } .m-new-sale .m-operation-summary { height:auto; } }
+
+.m-settings > .m-tabs { margin-bottom:24px; flex-wrap:wrap; }
+.m-settings [hidden] { display:none; }
+.m-store-card { display:flex; justify-content:space-between; gap:24px; padding:24px 0; border-bottom:1px solid var(--border); }
+.m-store-card > div:first-child { flex:1; min-width:0; }
+.m-store-card .m-row-actions { align-self:center; flex-wrap:wrap; }
+.m-rate-editor { padding:20px 0; border-bottom:1px solid var(--border); }
+.m-rate-editor h3 { margin-bottom:16px; font-weight:700; }
+.m-rate-editor .m-summary-three { background:var(--soft); padding:16px; border-radius:8px; margin-top:16px; overflow-wrap:anywhere; }
+.m-customer-activity .m-tabs { margin:16px 0; flex-wrap:wrap; }
+.m-detail-grid dd { overflow-wrap:anywhere; }
+.m-panel > h2 { margin-bottom:16px; }
+.m-wide-dialog { width:min(900px,calc(100vw - 32px)); max-width:900px; }
+.m-sale-dialog { width:min(1200px,calc(100vw - 32px)); max-width:1200px; }
+.m-sale-dialog .m-panel { box-shadow:none; padding:16px 0; }
+.m-panel .m-form-grid, .m-rate-editor .m-form-grid { margin:16px 0; }
+@media (max-width:720px) { .m-store-card { flex-direction:column; gap:12px; } .m-store-card .m-row-actions { align-self:flex-start; } .m-settings .m-tabs button { flex:1 1 40%; } .m-rate-editor .m-summary-three { grid-template-columns:1fr; } }
+
+.m-search input { padding-right:40px; }
+.m-search > .auth-help-trigger { position:absolute; top:11px; right:12px; }
+.m-help-select { display:inline-flex; align-items:center; gap:6px; min-width:0; }
+.m-help-select select { min-width:0; }
+.m-currency-filter { display:flex; margin-bottom:16px; }
+.m-settings fieldset { border:0; padding:0; min-width:0; }
+
+.m-line-items input { width:110px; max-width:100%; }

@@ -47,8 +47,9 @@ try {
 
         await page.getByRole("button", { name: /Nuevo cliente/ }).click();
         const dialog = page.getByRole("dialog", { name: "Nuevo cliente", exact: true });
-        await dialog.locator("#customer-name").fill("Borrador sin guardar");
-        assert.ok(await dialog.getByRole("button", { name: "Guardar cliente", exact: true }).isEnabled());
+        await dialog.locator("#customer-document").fill("12345678");
+        assert.ok(await dialog.getByRole("button", { name: "Buscar DNI", exact: true }).isEnabled());
+        assert.ok(await dialog.getByRole("button", { name: "Guardar cliente", exact: true }).isDisabled());
         await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
       }
       if (route === "productos") {
@@ -61,7 +62,7 @@ try {
       }
     }
     await page.goto(`${base}/negocio/configuracion`);
-    await page.getByRole("heading", { name: "Mis negocios y accesos", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Mis negocios registrados", exact: true }).waitFor();
     assert.ok(await page.getByRole("button", { name: "Registrar otro negocio", exact: true }).isEnabled());
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
     assert.equal(await page.evaluate(async () => (await fetch("/api/businesses")).status), 403);

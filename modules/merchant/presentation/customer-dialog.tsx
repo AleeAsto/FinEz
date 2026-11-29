@@ -1,16 +1,21 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api-client";
 import { AuthDialog, Field, FieldHelp } from "@/modules/auth/presentation/auth-ui";
-import type { Customer, CustomerIdentity, CustomerSaveResult } from "../domain/models";
+import type { CreditConditions, Customer, CustomerIdentity, CustomerSaveResult } from "../domain/models";
 import { useMerchant } from "./merchant-provider";
 import { merchantBackendMessage, merchantService } from "../application/merchant-service";
 import { availableCredit, capitalPending, decimal, currency as formatCurrency } from "../domain/finance";
 
-const defaults: Omit<Customer, "id"> = { name: "", document: "", phone: "", email: "", active: true, limit: "1500.00", maxInstallments: 6, cutDay: 10, payDay: 25, annualRate: "28.5", annualLateRate: "12", note: "Condiciones de crédito", currency: "PEN", cutoffTime: "23:59" };
+import { emptyConditions, normalizeConditions, customerWithConditions } from "../application/conditions";
+import { conditionsSchema } from "../application/financial-validation";
+import { ConditionsEditor } from "./conditions-editor";
+import { CustomerActivity } from "./customer-activity";
+
+const defaults: Omit<Customer, "id"> = { name: "", document: "", phone: "", email: "", active: true, limit: "", maxInstallments: 1, cutDay: 10, payDay: 25, annualRate: "0", annualLateRate: "0", note: "Condiciones de crédito", currency: "PEN", cutoffTime: "23:59", conditions: emptyConditions };
 const editableCustomer = (customer: Omit<Customer, "id">) => ({
-  ...customer, annualRate: decimal(customer.annualRate).toFixed(), annualLateRate: decimal(customer.annualLateRate).toFixed(),
+  ...customer, conditions: customer.conditions ? normalizeConditions(customer.conditions) : { ...emptyConditions, currency: customer.currency ?? "PEN", credit_limit: customer.limit, max_installments: customer.maxInstallments, cutoff_day: customer.cutDay, cutoff_time: customer.cutoffTime ?? "23:59", payment_day: customer.payDay, comp_rate_value: decimal(customer.annualRate).div(100).toFixed(), mora_rate_value: decimal(customer.annualLateRate).div(100).toFixed() }, annualRate: decimal(customer.annualRate).toFixed(), annualLateRate: decimal(customer.annualLateRate).toFixed(),
 });
 
 export function CustomerDialog({ customer: initialCustomer, detail: initialDetail, onClose }: { customer?: Customer; detail?: boolean; onClose: () => void }) {
@@ -27,6 +32,17 @@ export function CustomerDialog({ customer: initialCustomer, detail: initialDetai
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [defaultsReady, setDefaultsReady] = useState(!!initialCustomer);
+  const [defaultsError, setDefaultsError] = useState("");
+  const [defaultsAttempt, setDefaultsAttempt] = useState(0);
+  useEffect(() => {
+    if (initialCustomer || customer || !data?.storeId) return;
+    let active = true;
+    apiRequest<CreditConditions[]>(`/api/finance/store_defaults?storeId=${data.storeId}`).then((rows) => {
+      if (active) { const conditions = rows[0] ? normalizeConditions(rows[0]) : { ...emptyConditions }; setDraft((previous) => customerWithConditions(previous, conditions)); setDefaultsReady(true); setDefaultsError(""); }
+    }).catch((e) => { if (active) setDefaultsError(e.message); });
+    return () => { active = false; };
+  }, [initialCustomer, customer, data?.storeId, defaultsAttempt]);
   const needsAccount = !customer?.portalLinked;
   const identified = !needsAccount || checkedDni === draft.document;
   const canDelete = customer && data && !data.sales.some((s) => s.customerId === customer.id)
@@ -43,7 +59,7 @@ export function CustomerDialog({ customer: initialCustomer, detail: initialDetai
     try {
       const found = await apiRequest<CustomerIdentity>(`/api/customers?storeId=${encodeURIComponent(data.storeId)}&dni=${draft.document}`);
       const existing = data.customers.find((item) => item.id === found.customerId);
-      if (existing) { setCustomer(existing); setDraft(editableCustomer(existing)); }
+      if (existing) { setCustomer(existing); setDraft(editableCustomer(existing)); setDefaultsReady(true); }
       setDraft((previous) => ({ ...previous, name: found.name ?? previous.name, phone: found.phone ?? previous.phone, email: found.email ?? previous.email ?? "" }));
       setIdentity(found); setCheckedDni(draft.document); setConfirmed(false);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo buscar el DNI."); }
@@ -53,6 +69,8 @@ export function CustomerDialog({ customer: initialCustomer, detail: initialDetai
     event.preventDefault(); if (!data || pending) return;
     if (!identified || (needsAccount && !confirmed)) { setError("Busca el DNI y confirma la identidad del cliente antes de guardar."); return; }
     if (!draft.name.trim() || !/^\d{8}$/.test(draft.document) || !/^\d{7,9}$/.test(draft.phone)) { setError("Completa el nombre, DNI y teléfono de 7 a 9 dígitos."); return; }
+    const conditions = conditionsSchema.safeParse(draft.conditions);
+    if (!conditions.success) { setError(conditions.error.issues[0].message); return; }
     setPending(true); setError("");
     try {
       const result = await merchantService.saveCustomer(data.storeId, draft, customer?.id, needsAccount ? { requestId, identityConfirmed: confirmed } : undefined);
@@ -80,7 +98,8 @@ export function CustomerDialog({ customer: initialCustomer, detail: initialDetai
     </div> : deleting ? <><p>Se eliminará la ficha de {customer?.name} en este negocio. Su cuenta personal y las fichas de otros negocios se conservan.</p>{error && <p role="alert" className="m-error">{error}</p>}<div className="m-dialog-actions"><button type="button" disabled={pending} className="m-button secondary" onClick={() => setDeleting(false)}>Cancelar</button><button type="button" disabled={pending} className="m-button danger" onClick={() => void deleteFile()}>{pending ? "Eliminando…" : "Confirmar eliminación"}</button></div></> : detail && customer && data ? <>
       <div className="m-customer-summary"><strong>{customer.name}</strong><p>DNI {customer.document} · {customer.phone}</p><p>{customer.portalLinked ? "Cuenta vinculada al portal" : "Todavía no tiene acceso al portal"}</p></div>
       <div className="m-summary-three"><div><small>Límite aprobado</small><strong>{currency(customer.limit)}</strong></div><div><small>Capital pendiente</small><strong>{currency(capitalPending(data, customer.id))}</strong></div><div><small>Crédito disponible</small><strong>{currency(availableCredit(data, customer))}</strong></div></div>
-      <dl className="m-detail-grid"><div><dt>Día de corte</dt><dd>{customer.cutDay} de cada mes, {customer.cutoffTime ?? "23:59"}</dd></div><div><dt>Día de pago</dt><dd>{customer.payDay} de cada mes</dd></div><div><dt>Tasa compensatoria</dt><dd>TEA {decimal(customer.annualRate).toFixed()}%</dd></div><div><dt>Tasa moratoria</dt><dd>TEA {decimal(customer.annualLateRate).toFixed()}%</dd></div><div><dt>Plazo máximo</dt><dd>{customer.maxInstallments} cuotas</dd></div><div><dt>Estado</dt><dd>{customer.active ? "Activo" : "Inactivo"}</dd></div></dl>
+      <dl className="m-detail-grid"><div><dt>Día de corte</dt><dd>{customer.cutDay} de cada mes, {customer.cutoffTime ?? "23:59"}</dd></div><div><dt>Día de pago</dt><dd>{customer.payDay} de cada mes</dd></div><div><dt>Tasa compensatoria</dt><dd>TEA {decimal(customer.annualRate).toFixed(7)}%</dd></div><div><dt>Tasa moratoria</dt><dd>TEA {decimal(customer.annualLateRate).toFixed(7)}%</dd></div><div><dt>Plazo máximo</dt><dd>{customer.maxInstallments} cuotas</dd></div><div><dt>Estado</dt><dd>{customer.active ? "Activo" : "Inactivo"}</dd></div></dl>
+      <CustomerActivity customer={customer} />
       <div className="m-dialog-actions">{canDelete && <button type="button" className="m-button soft-danger" onClick={() => setDeleting(true)}>Eliminar ficha sin movimientos</button>}{!customer.portalLinked && customer.active && <button type="button" className="m-button outline" onClick={() => setDetail(false)}>Habilitar acceso al portal</button>}<button type="button" className="m-button" onClick={onClose}>Cerrar detalle</button></div>
     </> : <form onSubmit={save} noValidate><fieldset disabled={pending} className="m-form-grid">
       <Field id="customer-document" label="DNI" hint="Busca primero al cliente. Una cuenta personal puede tener una ficha independiente en cada negocio." required inputMode="numeric" maxLength={8} readOnly={!!customer} value={draft.document} onChange={(e) => change("document", e.target.value.replace(/\D/g, ""))} />
@@ -90,18 +109,11 @@ export function CustomerDialog({ customer: initialCustomer, detail: initialDetai
         <Field id="customer-name" label="Nombres y apellidos" hint="Comprueba que el nombre corresponde al DNI. Una cuenta existente conserva sus datos personales." required readOnly={!!(needsAccount && identity?.exists && identity.name?.trim())} maxLength={120} value={draft.name} onChange={(e) => change("name", e.target.value)} />
         <Field id="customer-phone" label="Teléfono" hint="Teléfono de contacto, de 7 a 9 dígitos sin prefijo del país." required readOnly={!!(needsAccount && identity?.exists && identity.phone)} type="tel" value={draft.phone} onChange={(e) => change("phone", e.target.value)} />
         {(!identity?.exists || customer?.portalLinked) && <Field id="customer-email" label="Correo de acceso" hint="Para una cuenta nueva, ingresa el correo del cliente. El correo de una cuenta vinculada no se cambia desde esta ficha." required type="email" readOnly={!!customer?.portalLinked} value={draft.email ?? ""} onChange={(e) => change("email", e.target.value)} />}
-        <div className="auth-field"><div className="auth-field-label"><label htmlFor="customer-currency">Moneda del crédito</label><FieldHelp id="customer-currency-hint" label="Moneda del crédito" text="La deuda y los pagos de esta ficha se expresan en esta moneda. Necesita un tope de tasas vigente." /></div><select id="customer-currency" aria-describedby="customer-currency-hint" value={draft.currency ?? "PEN"} onChange={(e) => change("currency", e.target.value)}><option value="PEN">Soles (PEN)</option><option value="USD">Dólares (USD)</option></select></div>
-        <Field id="customer-limit" label={`Límite de crédito (${draft.currency === "USD" ? "US$" : "S/"})`} hint="Capital máximo pendiente en este negocio." required type="number" min="0.01" step="0.01" value={draft.limit} onChange={(e) => change("limit", e.target.value)} />
-        <Field id="customer-installments" label="Máximo de cuotas" hint="Número máximo de cuotas mensuales permitido: de 1 a 36." required type="number" min="1" max="36" value={draft.maxInstallments} onChange={(e) => change("maxInstallments", Number(e.target.value))} />
-        <Field id="customer-cut" label="Día de corte" hint="Día de cierre del ciclo, del 1 al 30." required type="number" min="1" max="30" value={draft.cutDay} onChange={(e) => change("cutDay", Number(e.target.value))} />
-        <Field id="customer-cutoffTime" label="Hora de corte (Lima)" hint="Las compras posteriores a esta hora pasan al siguiente ciclo." required type="time" value={(draft.cutoffTime ?? "23:59").slice(0, 5)} onChange={(e) => change("cutoffTime", e.target.value)} />
-        <Field id="customer-pay" label="Día de pago" hint="Del 1 al 30; debe ser diferente al día de corte." required type="number" min="1" max="30" value={draft.payDay} onChange={(e) => change("payDay", Number(e.target.value))} />
-        <Field id="customer-rate" label="TEA compensatoria (%)" hint="Tasa anual efectiva de esta ficha, dentro del tope vigente de su moneda." required type="number" min="0" step="0.0000001" value={draft.annualRate} onChange={(e) => change("annualRate", e.target.value)} />
-        <Field id="customer-late-rate" label="TEA moratoria (%)" hint="Tasa anual efectiva por atraso, dentro del máximo moratorio vigente." required type="number" min="0" step="0.0000001" value={draft.annualLateRate} onChange={(e) => change("annualLateRate", e.target.value)} />
-        {needsAccount && <div className="m-span-all"><label className="auth-checkbox"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />He comprobado el DNI y confirmo que los datos corresponden a este cliente.</label></div>}
+        <div className="m-span-all">{!defaultsReady && !defaultsError && <p role="status">Cargando condiciones predeterminadas…</p>}{defaultsError && <p className="m-error" role="alert">{defaultsError} <button type="button" className="m-button small outline" onClick={() => setDefaultsAttempt((n) => n + 1)}>Reintentar carga</button></p>}{defaultsReady && <><p className="m-info">Las condiciones se pactan para esta ficha. Las ventas anteriores conservan sus tasas y cronogramas. Cambiar moneda o calendario requiere no tener obligaciones pendientes; el calendario también queda protegido si ya cerró el corte mensual.</p><ConditionsEditor key={customer?.id ?? `new-${defaultsAttempt}`} prefix="customer" value={draft.conditions!} onChange={(conditions) => { setDraft((previous) => customerWithConditions(previous, conditions)); setError(""); }} /></>}</div>
+        {needsAccount && <div className="m-span-all"><label className="auth-checkbox"><input type="checkbox" aria-describedby="identity-confirmation-hint" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />He comprobado el DNI y confirmo que los datos corresponden a este cliente.</label><FieldHelp id="identity-confirmation-hint" label="Comprobación de identidad" text="Comprueba presencialmente el DNI y los datos antes de asociar una cuenta al negocio." /></div>}
       </>}
       {error && <p role="alert" className="m-error m-span-all">{error}</p>}
-      <div className="m-dialog-actions m-span-all"><button type="button" className="m-button secondary" onClick={onClose}>Cancelar</button><button type="submit" className="m-button" disabled={!canPersist || !identified || pending || (needsAccount && !confirmed)} title={!canPersist ? merchantBackendMessage : undefined}>{pending ? "Guardando…" : "Guardar cliente"}</button></div>
+      <div className="m-dialog-actions m-span-all"><button type="button" className="m-button secondary" onClick={onClose}>Cancelar</button><button type="submit" className="m-button" disabled={!canPersist || !identified || !defaultsReady || pending || (needsAccount && !confirmed)} title={!canPersist ? merchantBackendMessage : undefined}>{pending ? "Guardando…" : "Guardar cliente"}</button></div>
     </fieldset></form>}
   </AuthDialog>;
 }

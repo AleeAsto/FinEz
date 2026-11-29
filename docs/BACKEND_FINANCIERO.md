@@ -147,3 +147,21 @@ Las pruebas PostgreSQL crean un cluster temporal, simulan solamente la interfaz 
 Los máximos del PDF se usan solo como fixtures académicos; no se presentan como topes vigentes. Pruebas adicionales: dos conexiones simultáneas, aislamiento de roles/tiendas, clientes de solo consulta, idempotencia, cambios históricos, precisión, cero intereses y centavos, instante exacto de corte y posterior, catch-up tras pagos y rechazo de parciales/doble pago.
 
 La verificación autenticada sobre Supabase real no se ejecutó: la configuración actual fue rechazada con HTTP 401. Las pruebas de navegador anónimas y la compilación no prueban un despliegue remoto.
+
+
+## Flujos del comerciante y migración 009
+
+Aplicar `202611290009_merchant_workflows.sql` después de 001–008. No se ejecutó en remoto durante esta implementación. Mantiene el cálculo existente y las políticas financieras; agrega:
+
+| Ruta | Contrato y autorización |
+| --- | --- |
+| GET `/api/businesses/mine` | Negocios de las membresías propias no revocadas, incluidos pendientes/inactivos. No concede acceso financiero a estos estados. |
+| PATCH `/api/businesses/mine` | `{ storeId, details: { commercialName, legalName, ruc, businessType, phone, address } }`. RPC `merchant_update_store`: identidad y membresía activas, negocio activo y bloqueo; solo datos comerciales, sin habilitación, moneda ni responsable. |
+| PATCH `/api/account` | `{ firstName, lastName, phone }`. RPC `update_own_profile`: solo la identidad autenticada. Los campos de roles, estado e identidad ajena se descartan; SQL solo actualiza las tres columnas permitidas. Devuelve sesión actualizada. |
+| POST `/api/account` | `{ currentPassword, password, confirmPassword }`. Verifica contraseña actual con Auth, cambia la propia y cierra otras sesiones. Nunca registra contraseñas en tablas o logs. Si falla el cierre posterior, devuelve advertencia de cambio ya realizado. |
+
+Las mutaciones verifican Origin e identidad en servidor; las RPC revalidan permisos. El workspace conserva autorización previa y añade `sales[].purchasedAt`, `sales[].conditions` históricas y `payments[].allocations`. No sustituye condiciones antiguas por defaults actuales. Las asignaciones siguen expresando compensatorio ordinario + atraso juntos en DB; la vista separa ordinario contractual y diferencia de atraso de las obligaciones canceladas íntegramente.
+
+Configuración guarda la plantilla completa mediante `POST /api/finance/defaults`; calendario y tasas comparten borrador, guardado y descarte. Las tasas originales son fracciones en transporte y porcentajes en formulario. Clientes nuevos cargan `store_defaults`; sin plantilla deben completar condiciones válidas. El guardado sigue verificando los topes del servidor.
+
+Cobros y detalle de corte consultan `GET /api/finance/quote` por fecha. Esta consulta liquida obligaciones actualmente pendientes; no es una reconstrucción de los pagos existentes a una fecha histórica. El comando de pago recalcula otra vez bajo bloqueo y rechaza un total desactualizado. El código del recibo procede de DB; el adaptador conserva su idempotencia hasta recuperar el pago persistido. No hay número de recibo editable, prepago, factura ni exportación.

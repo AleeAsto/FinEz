@@ -44,3 +44,21 @@ it("valida las restricciones del informe en el transporte", () => {
   expect(paymentSchema.safeParse({ customer_id: sid, payment_date: "2026-09-15", amount: "12.001", method: "CASH", idempotency_key: sid }).success).toBe(false);
   expect(saleSchema.safeParse({ id: sid, customer_id: sid, purchased_at: "2026-09-15T12:00:00-05:00", payment_mode: "SINGLE", down_payment: "0", installments_count: 1, items: [{ product_id: sid, quantity: "1.0001" }] }).success).toBe(false);
 });
+
+it("recupera el recibo persistido y conserva idempotencia tras fallo de lectura", async () => {
+  const commands: Record<string, unknown>[] = []; let reads = 0;
+  const payment = { id: "persisted-payment", receipt: "P-server", amount: "100.00" };
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+    if (url.includes("workspace")) {
+      reads += 1;
+      if (reads === 2) throw new Error("Lectura interrumpida");
+      return Response.json({ obligations: [{ id: "obligation", customerId: "customer" }], payments: [payment] });
+    }
+    const { data } = JSON.parse(String(init.body)); commands.push(data); return Response.json({ id: payment.id });
+  }));
+  const input = { obligationId: "obligation", date: "2026-09-15", amount: "100.00", method: "CASH" as const, reference: "recibido" };
+  await expect(merchantService.registerPayment(sid,input)).rejects.toThrow("Lectura interrumpida");
+  expect(await merchantService.registerPayment(sid,input)).toEqual(payment);
+  expect(commands[0]).toEqual(commands[1]);
+  expect(commands[0]).not.toHaveProperty("receipt");
+});
