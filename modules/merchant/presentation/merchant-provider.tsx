@@ -2,10 +2,10 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/modules/auth/presentation/auth-provider";
-import { merchantBackendMessage, merchantService } from "../application/merchant-service";
+import { merchantPersistenceAvailable, merchantService } from "../application/merchant-service";
 import type { Workspace } from "../domain/models";
 
-const MerchantContext = createContext<{ data: Workspace | null; error: string; reload: () => Promise<void> } | null>(null);
+const MerchantContext = createContext<{ data: Workspace | null; error: string; reload: () => Promise<void>; canPersist: boolean } | null>(null);
 export function useMerchant() {
   const value = useContext(MerchantContext);
   if (!value) throw new Error("MerchantProvider is required.");
@@ -37,7 +37,10 @@ export function MerchantProvider({ children }: { children: ReactNode }) {
     setState({ key: contextKey, data, error: "" });
   }
   if (!state || state.key !== contextKey) return <div className="m-loading" role="status">Preparando la información del negocio…</div>;
-  if (state.error) return <section role="status" className="m-error"><h1>Módulo no disponible</h1><p>{state.error}</p>{state.error !== merchantBackendMessage && <button type="button" onClick={() => void reload().catch((cause) => setState({ key: contextKey, data: null, error: cause instanceof Error ? cause.message : "No se pudieron cargar los datos." }))}>Reintentar</button>}</section>;
+  if (state.error) return <section role="alert" className="m-error"><h1>No se pudo verificar el acceso</h1><p>{state.error}</p><button type="button" onClick={() => void reload().catch((cause) => setState({ key: contextKey, data: null, error: cause instanceof Error ? cause.message : "No se pudieron cargar los datos." }))}>Reintentar</button></section>;
   if (!state.data || state.data.storeId !== storeId) return <div role="alert" className="m-error">No se recibió información autorizada para este negocio.</div>;
-  return <MerchantContext value={{ data: state.data, error: state.error, reload }}>{children}</MerchantContext>;
+  return <MerchantContext value={{ data: state.data, error: state.error, reload, canPersist: merchantPersistenceAvailable }}>
+    {!merchantPersistenceAvailable && <p className="m-info" role="status">Vista previa con listas vacías. Puedes explorar las pantallas y formularios; el guardado de estos módulos aún no está habilitado.</p>}
+    {children}
+  </MerchantContext>;
 }

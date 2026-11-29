@@ -4,12 +4,12 @@ import { useState, type FormEvent } from "react";
 import { AuthDialog, Field } from "@/modules/auth/presentation/auth-ui";
 import type { Customer } from "../domain/models";
 import { useMerchant } from "./merchant-provider";
-import { merchantService } from "../application/merchant-service";
+import { merchantBackendMessage, merchantService } from "../application/merchant-service";
 import { availableCredit, capitalPending, currency } from "../domain/finance";
 
 const defaults: Omit<Customer, "id"> = { name: "", document: "", phone: "", active: true, limit: "1500.00", maxInstallments: 6, cutDay: 10, payDay: 25, annualRate: "28.5", annualLateRate: "12", note: "Plazo regular 30d" };
 export function CustomerDialog({ customer, detail, onClose }: { customer?: Customer; detail?: boolean; onClose: () => void }) {
-  const { data, reload } = useMerchant();
+  const { data, reload, canPersist } = useMerchant();
   const [draft, setDraft] = useState<Omit<Customer, "id">>(customer ?? defaults);
   const [error, setError] = useState(""); const [pending, setPending] = useState(false);
   const change = (field: keyof typeof draft, value: string | number) => setDraft((previous) => ({ ...previous, [field]: value }));
@@ -32,7 +32,7 @@ export function CustomerDialog({ customer, detail, onClose }: { customer?: Custo
       <Field id="customer-installments" label="Máximo de cuotas" hint="Límite de cuotas mensuales permitido para nuevas ventas." required type="number" min="1" max="36" value={draft.maxInstallments} onChange={(e) => change("maxInstallments", Number(e.target.value))} />
       <Field id="customer-note" label="Descripción del crédito" hint="Descripción breve que se muestra junto al límite aprobado." value={draft.note} onChange={(e) => change("note", e.target.value)} />
       {error && <p role="alert" className="m-error m-span-all">{error}</p>}
-      <div className="m-dialog-actions m-span-all"><button type="button" className="m-button secondary" onClick={onClose}>Cancelar</button><button type="submit" className="m-button">{pending ? "Guardando…" : "Guardar cliente"}</button></div>
+      <div className="m-dialog-actions m-span-all"><button type="button" className="m-button secondary" onClick={onClose}>Cancelar</button><button type="submit" className="m-button" disabled={!canPersist || pending} title={!canPersist ? merchantBackendMessage : undefined}>{pending ? "Guardando…" : "Guardar cliente"}</button></div>
     </fieldset></form>}
   </AuthDialog>;
 }

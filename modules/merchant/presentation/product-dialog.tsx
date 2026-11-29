@@ -4,11 +4,11 @@ import { useState, type FormEvent } from "react";
 import { AuthDialog, Field } from "@/modules/auth/presentation/auth-ui";
 import type { Product } from "../domain/models";
 import { useMerchant } from "./merchant-provider";
-import { merchantService } from "../application/merchant-service";
+import { merchantBackendMessage, merchantService } from "../application/merchant-service";
 
 const defaults: Omit<Product, "id" | "code"> = { name: "", type: "PRODUCT", category: "Abarrotes", unit: "Unidad", cashPrice: "", creditPrice: "", active: true, installments: true, single: true };
 export function ProductDialog({ product, onClose }: { product?: Product; onClose: () => void }) {
-  const { data, reload } = useMerchant(); const [draft, setDraft] = useState<Omit<Product, "id" | "code">>(product ?? defaults);
+  const { data, reload, canPersist } = useMerchant(); const [draft, setDraft] = useState<Omit<Product, "id" | "code">>(product ?? defaults);
   const [pending, setPending] = useState(false); const [error, setError] = useState("");
   const change = (field: keyof typeof draft, value: string | boolean) => setDraft((previous) => ({ ...previous, [field]: value }));
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -26,6 +26,6 @@ export function ProductDialog({ product, onClose }: { product?: Product; onClose
     <Field id="product-credit" label="Precio de lista / crédito (S/)" hint="Precio de lista pactado para las ventas a crédito." required type="number" min="0.01" step="0.01" value={draft.creditPrice} onChange={(e) => change("creditPrice", e.target.value)} />
     <div className="m-span-all m-product-modes"><strong>Modalidades permitidas</strong><label><input type="checkbox" checked={draft.single} onChange={(e) => change("single", e.target.checked)} />Pago único</label><label><input type="checkbox" checked={draft.installments} onChange={(e) => change("installments", e.target.checked)} />Pago en cuotas</label></div>
     {error && <p role="alert" className="m-error m-span-all">{error}</p>}
-    <div className="m-dialog-actions m-span-all"><button type="button" className="m-button secondary" onClick={onClose}>Cancelar</button><button className="m-button" type="submit">{pending ? "Guardando…" : "Guardar artículo"}</button></div>
+    <div className="m-dialog-actions m-span-all"><button type="button" className="m-button secondary" onClick={onClose}>Cancelar</button><button className="m-button" type="submit" disabled={!canPersist || pending} title={!canPersist ? merchantBackendMessage : undefined}>{pending ? "Guardando…" : "Guardar artículo"}</button></div>
   </fieldset></form></AuthDialog>;
 }

@@ -1,13 +1,22 @@
 import type { MerchantService } from "../domain/models";
+import { authService } from "../../auth/application/auth-service";
 
-export const merchantBackendMessage = "Este módulo aún no está conectado a Supabase. Clientes, productos, ventas y cobros estarán disponibles cuando se implemente su persistencia real. Puedes usar Configuración y cambiar de negocio desde el menú.";
+export const merchantBackendMessage = "El guardado de clientes, productos, ventas y cobros aún no está disponible. No se ha registrado ningún cambio.";
+export const merchantPersistenceAvailable = false;
 
 async function unavailable(): Promise<never> {
   throw new Error(merchantBackendMessage);
 }
 
 export const merchantService: MerchantService = {
-  load: unavailable,
+  async load(storeId) {
+    const session = await authService.restoreSession();
+    const context = session?.contexts.find((item) => item.id === session.activeContextId);
+    if (context?.role !== "STORE_ADMIN" || context.store?.id !== storeId || context.store.status !== "ACTIVE") {
+      throw new Error("Tu sesión no permite administrar este negocio. Vuelve a iniciar sesión.");
+    }
+    return { version: 1, storeId, customers: [], products: [], sales: [], obligations: [], payments: [] };
+  },
   saveCustomer: unavailable,
   toggleCustomer: unavailable,
   saveProduct: unavailable,
