@@ -18,7 +18,7 @@ const editableCustomer = (customer: Omit<Customer, "id">) => ({
   ...customer, conditions: customer.conditions ? normalizeConditions(customer.conditions) : { ...emptyConditions, currency: customer.currency ?? "PEN", credit_limit: customer.limit, max_installments: customer.maxInstallments, cutoff_day: customer.cutDay, cutoff_time: customer.cutoffTime ?? "23:59", payment_day: customer.payDay, comp_rate_value: decimal(customer.annualRate).div(100).toFixed(), mora_rate_value: decimal(customer.annualLateRate).div(100).toFixed() }, annualRate: decimal(customer.annualRate).toFixed(), annualLateRate: decimal(customer.annualLateRate).toFixed(),
 });
 
-export function CustomerDialog({ customer: initialCustomer, detail: initialDetail, onClose }: { customer?: Customer; detail?: boolean; onClose: () => void }) {
+export function CustomerDialog({ customer: initialCustomer, detail: initialDetail, onClose, onSaved }: { customer?: Customer; detail?: boolean; onClose: () => void; onSaved: (result: CustomerSaveResult, refreshError?: string) => void }) {
   const { data, reload, canPersist } = useMerchant();
   const [customer, setCustomer] = useState(initialCustomer);
   const [detail, setDetail] = useState(initialDetail);
@@ -27,8 +27,6 @@ export function CustomerDialog({ customer: initialCustomer, detail: initialDetai
   const [identity, setIdentity] = useState<CustomerIdentity | null>(null);
   const [checkedDni, setCheckedDni] = useState("");
   const [confirmed, setConfirmed] = useState(false);
-  const [saved, setSaved] = useState<CustomerSaveResult | null>(null);
-  const [copied, setCopied] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -74,14 +72,12 @@ export function CustomerDialog({ customer: initialCustomer, detail: initialDetai
     setPending(true); setError("");
     try {
       const result = await merchantService.saveCustomer(data.storeId, draft, customer?.id, needsAccount ? { requestId, identityConfirmed: confirmed } : undefined);
-      setSaved(result); await reload();
+      let refreshError: string | undefined;
+      try { await reload(); }
+      catch { refreshError = "El cliente quedó guardado. No se pudo actualizar el listado; recarga la página antes de otra operación."; }
+      onSaved(result, refreshError);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo guardar el cliente."); }
     finally { setPending(false); }
-  }
-  async function copyCredentials() {
-    if (!saved?.credentials) return;
-    try { await navigator.clipboard.writeText(`FinEz\nCorreo: ${saved.credentials.email}\nContraseña provisional: ${saved.credentials.password}`); setCopied(true); }
-    catch { setError("No se pudo copiar. Puedes seleccionar y copiar las credenciales manualmente."); }
   }
   async function deleteFile() {
     if (!data || !customer || pending) return;
@@ -91,11 +87,8 @@ export function CustomerDialog({ customer: initialCustomer, detail: initialDetai
     finally { setPending(false); }
   }
 
-  return <AuthDialog className="m-wide-dialog" title={saved ? "Cliente guardado" : detail ? "Detalle del cliente" : customer ? "Editar cliente" : "Nuevo cliente"} onClose={() => { if (!pending) onClose(); }}>
-    {saved ? <div className="space-y-4"><p>La ficha y sus condiciones quedaron guardadas en este negocio.</p>
-      {saved.credentials ? <><p>Entrega estas credenciales al cliente. Tendrá que cambiar la contraseña antes de consultar su información.</p><dl className="m-detail-grid"><div><dt>Correo de acceso</dt><dd>{saved.credentials.email}</dd></div><div><dt>Contraseña provisional</dt><dd className="break-all font-mono select-all">{saved.credentials.password}</dd></div></dl><p className="auth-hint">Copia las credenciales antes de cerrar. No se guardan en el navegador ni se vuelven a mostrar al abrir la ficha.</p><button type="button" className="m-button outline" onClick={() => void copyCredentials()}>{copied ? "Credenciales copiadas" : "Copiar credenciales"}</button></> : <p>El cliente conserva su correo y contraseña. Al entrar, podrá seleccionar este negocio junto con los demás que tenga vinculados.</p>}
-      {error && <p role="alert" className="m-error">{error}</p>}<div className="m-dialog-actions"><button type="button" disabled={pending} className="m-button" onClick={onClose}>Cerrar</button></div>
-    </div> : deleting ? <><p>Se eliminará la ficha de {customer?.name} en este negocio. Su cuenta personal y las fichas de otros negocios se conservan.</p>{error && <p role="alert" className="m-error">{error}</p>}<div className="m-dialog-actions"><button type="button" disabled={pending} className="m-button secondary" onClick={() => setDeleting(false)}>Cancelar</button><button type="button" disabled={pending} className="m-button danger" onClick={() => void deleteFile()}>{pending ? "Eliminando…" : "Confirmar eliminación"}</button></div></> : detail && customer && data ? <>
+  return <AuthDialog className="m-wide-dialog" title={detail ? "Detalle del cliente" : customer ? "Editar cliente" : "Nuevo cliente"} onClose={() => { if (!pending) onClose(); }}>
+    {deleting ? <><p>Se eliminará la ficha de {customer?.name} en este negocio. Su cuenta personal y las fichas de otros negocios se conservan.</p>{error && <p role="alert" className="m-error">{error}</p>}<div className="m-dialog-actions"><button type="button" disabled={pending} className="m-button secondary" onClick={() => setDeleting(false)}>Cancelar</button><button type="button" disabled={pending} className="m-button danger" onClick={() => void deleteFile()}>{pending ? "Eliminando…" : "Confirmar eliminación"}</button></div></> : detail && customer && data ? <>
       <div className="m-customer-summary"><strong>{customer.name}</strong><p>DNI {customer.document} · {customer.phone}</p><p>{customer.portalLinked ? "Cuenta vinculada al portal" : "Todavía no tiene acceso al portal"}</p></div>
       <div className="m-summary-three"><div><small>Límite aprobado</small><strong>{currency(customer.limit)}</strong></div><div><small>Capital pendiente</small><strong>{currency(capitalPending(data, customer.id))}</strong></div><div><small>Crédito disponible</small><strong>{currency(availableCredit(data, customer))}</strong></div></div>
       <dl className="m-detail-grid"><div><dt>Día de corte</dt><dd>{customer.cutDay} de cada mes, {customer.cutoffTime ?? "23:59"}</dd></div><div><dt>Día de pago</dt><dd>{customer.payDay} de cada mes</dd></div><div><dt>Tasa compensatoria</dt><dd>TEA {decimal(customer.annualRate).toFixed(7)}%</dd></div><div><dt>Tasa moratoria</dt><dd>TEA {decimal(customer.annualLateRate).toFixed(7)}%</dd></div><div><dt>Plazo máximo</dt><dd>{customer.maxInstallments} cuotas</dd></div><div><dt>Estado</dt><dd>{customer.active ? "Activo" : "Inactivo"}</dd></div></dl>
