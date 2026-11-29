@@ -1,5 +1,13 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Corrección del cierre de sesión del superadministrador
+
+- Herramienta: Codex. Pedido: investigar el bucle entre login y administración tras cerrar sesión del superadministrador.
+- Hallazgo: el proveedor podía aplicar respuestas de restauración anteriores a un logout o cambio explícito de sesión. La navegación cliente con refresh conservaba el proveedor y podía reutilizar estado del panel.
+- Corrección: las restauraciones se versionan y se descartan si quedaron obsoletas; el logout bloquea restauraciones, descarta estado y realiza navegación completa a login tras éxito del servidor. Los avisos entre pestañas usan el mismo canal para evitar reaccionar al aviso propio. Un fallo de logout mantiene la sesión y permite reintentar.
+- Prueba de regresión: `tests/auth-session-browser.mjs` ejecuta los componentes reales con router y respuestas HTTP aislados. Cubre respuesta tardía tras un cambio explícito, logout del superadministrador con consulta pendiente, recarga y aviso entre pestañas. No escribe en Supabase ni prueba las credenciales reales del usuario.
+- Integrante responsable, aceptación final y porcentaje real de apoyo: por completar por el equipo.
+
 ## 29/11/2026 — Gestión de topes desde la interfaz
 
 - Herramienta: Codex. Pedido: implementar topes de tasas y dejar la revisión del formulario del cliente para después.
