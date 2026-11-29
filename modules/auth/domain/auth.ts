@@ -20,7 +20,7 @@ export interface StoreProfile {
   phone: string;
   address: string;
   currency: "PEN";
-  status: "ACTIVE" | "PENDING_APPROVAL";
+  status: "ACTIVE" | "PENDING_APPROVAL" | "INACTIVE";
 }
 
 export interface AuthSession {

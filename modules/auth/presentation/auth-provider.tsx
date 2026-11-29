@@ -25,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       finally { if (active) setReady(true); }
     }
     void restore();
-    const onStorage = (event: StorageEvent) => { if (event.key === null || event.key === "finez.demo.session.v1") void restore(); };
+    const onStorage = (event: StorageEvent) => { if (event.key === null || ["finez.demo.session.v1", "finez.demo.registrations.v1", "finez.demo.primary-business.v1"].includes(event.key)) void restore(); };
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", restore);
     return () => { active = false; window.removeEventListener("storage", onStorage); window.removeEventListener("focus", restore); };

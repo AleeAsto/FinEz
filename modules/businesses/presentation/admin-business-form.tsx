@@ -1,0 +1,30 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { CheckCircle2, LoaderCircle } from "lucide-react";
+import { AuthDialog, Field, focusError, PasswordField } from "@/modules/auth/presentation/auth-ui";
+import { businessTypes, fieldErrors, personalSchema, storeSchema } from "@/modules/auth/application/validation";
+import { businessAdministrationService } from "../application/administration-service";
+
+export function AdminBusinessForm({ onClose, onCreated }: { onClose: () => void; onCreated: () => Promise<void> }) {
+  const [store, setStore] = useState({ commercialName: "", legalName: "", ruc: "", businessType: "", phone: "", address: "", currency: "PEN" as const });
+  const [person, setPerson] = useState({ firstName: "", lastName: "", email: "", password: "", acceptedTerms: false });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (pending) return;
+    const business = storeSchema.safeParse(store);
+    const owner = personalSchema.safeParse({ ...person, phone: "", confirmPassword: person.password });
+    const nextErrors = { ...(!business.success ? fieldErrors(business.error) : {}), ...(!owner.success ? fieldErrors(owner.error) : {}), ...(!store.ruc ? { ruc: "Ingresa el RUC del establecimiento." } : {}) };
+    setErrors(nextErrors); setError("");
+    if (Object.keys(nextErrors).length || !business.success || !owner.success) { focusError(nextErrors, "admin-"); return; }
+    setPending(true);
+    try { await businessAdministrationService.registerStore({ ...owner.data, store: business.data }); setPerson((previous) => ({ ...previous, password: "" })); await onCreated(); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo registrar el negocio."); }
+    finally { setPending(false); }
+  }
+
+  return <AuthDialog title="Registrar nuevo establecimiento comercial" className="admin-business-dialog" onClose={() => { if (!pending) onClose(); }}><p>Da de alta un comercio y crea la cuenta de su administrador responsable.</p><form onSubmit={submit} noValidate aria-busy={pending}><fieldset disabled={pending} className="admin-create-fields"><h3><span>1</span>Datos del establecimiento</h3><div className="auth-grid"><Field id="admin-commercialName" label="Nombre comercial" required value={store.commercialName} onChange={(e) => setStore({ ...store, commercialName: e.target.value })} error={errors.commercialName} placeholder="Ej. Bodega San Juan" /><Field id="admin-legalName" label="Razón social" optional value={store.legalName} onChange={(e) => setStore({ ...store, legalName: e.target.value })} error={errors.legalName} /></div><div className="auth-grid"><Field id="admin-ruc" label="RUC (11 dígitos)" required inputMode="numeric" maxLength={11} value={store.ruc} onChange={(e) => setStore({ ...store, ruc: e.target.value.replace(/\D/g, "") })} error={errors.ruc} /><div className="auth-field"><label htmlFor="admin-businessType">Giro comercial<span className="auth-required"> *</span></label><select id="admin-businessType" required value={store.businessType} onChange={(e) => setStore({ ...store, businessType: e.target.value })} aria-invalid={!!errors.businessType} aria-describedby={errors.businessType ? "admin-businessType-error" : undefined}><option value="">Selecciona un giro comercial</option>{businessTypes.map((type) => <option key={type}>{type}</option>)}</select>{errors.businessType && <p className="auth-field-error" id="admin-businessType-error">{errors.businessType}</p>}</div></div><div className="auth-grid"><Field id="admin-phone" label="Teléfono del negocio" required type="tel" value={store.phone} onChange={(e) => setStore({ ...store, phone: e.target.value })} error={errors.phone} /><Field id="admin-currency" label="Moneda predeterminada" value="Soles peruanos (PEN - S/)" readOnly /></div><Field id="admin-address" label="Dirección comercial" optional value={store.address} onChange={(e) => setStore({ ...store, address: e.target.value })} error={errors.address} /><h3><span>2</span>Administrador responsable</h3><div className="auth-grid"><Field id="admin-firstName" label="Nombres" required value={person.firstName} onChange={(e) => setPerson({ ...person, firstName: e.target.value })} error={errors.firstName} /><Field id="admin-lastName" label="Apellidos completos" required value={person.lastName} onChange={(e) => setPerson({ ...person, lastName: e.target.value })} error={errors.lastName} /></div><div className="auth-grid"><Field id="admin-email" label="Correo del administrador" required type="email" autoComplete="off" value={person.email} onChange={(e) => setPerson({ ...person, email: e.target.value })} error={errors.email} /><PasswordField id="admin-password" label="Contraseña inicial" required autoComplete="new-password" value={person.password} onChange={(e) => setPerson({ ...person, password: e.target.value })} error={errors.password} /></div><p className="auth-hint">La contraseña requiere al menos 8 caracteres, una mayúscula, una minúscula y un número.</p><div><label className="auth-checkbox"><input id="admin-acceptedTerms" type="checkbox" checked={person.acceptedTerms} onChange={(e) => setPerson({ ...person, acceptedTerms: e.target.checked })} aria-invalid={!!errors.acceptedTerms} />Confirmo que estos datos son ficticios y se utilizarán en la demostración local.</label>{errors.acceptedTerms && <p className="auth-field-error">{errors.acceptedTerms}</p>}</div>{error && <p role="alert" className="auth-error">{error}</p>}<div className="admin-create-footer"><p>El establecimiento quedará activo y su administrador podrá iniciar sesión.</p><button type="button" className="auth-secondary" onClick={onClose}>Cancelar</button><button type="submit" className="admin-button">{pending ? <LoaderCircle size={16} className="auth-spin" /> : <CheckCircle2 size={16} />}{pending ? "Registrando…" : "Registrar negocio"}</button></div></fieldset></form></AuthDialog>;
+}
