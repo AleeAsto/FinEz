@@ -16,7 +16,7 @@ Al desplegar el selector, mostrar los negocios asociados al usuario junto con su
 
 El backend devolverá los contextos autorizados de la identidad autenticada a partir de membresías y asociaciones verificadas a clientes. Compartir un correo no basta para vincular cuentas ni conceder acceso. Cada operación y consulta deberá validar en servidor el usuario, el negocio y el rol seleccionados.
 
-El diseño `FinEz.erd` ya contempla `store_memberships` y `customers.user_id` para estas relaciones. Al implementar, separar identidad, lista de contextos permitidos y contexto activo en el modelo de sesión; el cambio de selector no debe crear cuentas adicionales ni mezclar datos entre negocios. El contexto de administración global seguirá siendo independiente de una tienda.
+El diseño `FinEz.erd` ya contempla `store_memberships` y `customer.user_id` para estas relaciones. Al implementar, separar identidad, lista de contextos permitidos y contexto activo en el modelo de sesión; el cambio de selector no debe crear cuentas adicionales ni mezclar datos entre negocios. El contexto de administración global seguirá siendo independiente de una tienda.
 
 Estado: idea documentada; selector de contextos todavía pendiente de implementación.
 

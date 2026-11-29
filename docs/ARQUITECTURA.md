@@ -40,30 +40,33 @@ Los nombres son orientativos. Route groups no generan prefijos de URL; usar segm
 Módulo `finance` independiente de React y DB: `rates`, `day-count`, `billing-cycle`, `single-payment`, `grace-period`, `french-method`, `late-interest`, `credit-limit`, `payment-allocation`, `rounding`, `types`. API pura y tipada con Decimal; test unitario por módulo y escenarios integrados. Un solo criterio para precios, días, tasas y redondeo. Servicios de ventas/cobros emplean resultados validados; DTOs decimales como string.
 
 ## Modelo relacional propuesto
-Adaptación del modelo original de ocho tablas para cuentas multitienda y cortes. Confirmar ERD final con migraciones.
+Adaptación de la propuesta previa de doce tablas para cuentas multitienda, condiciones históricas y cortes. El ERD actualizado contiene 15 tablas propias y la referencia externa a `auth.users`; recupera los nombres anteriores donde corresponde e incluye `rate_cap`. Detalles en `docs/BASE_DATOS.md` y `docs/FinEz.erd`. Confirmar el esquema final con migraciones.
 
 | Tabla | Datos/relaciones principales |
 |---|---|
 | auth.users (gestionada) | Identidad y credenciales Supabase Auth |
-| profiles | user_id FK Auth, nombres, contacto, estado, rol global controlado servidor |
-| stores | id, datos de establecimiento, giro, estado, moneda default, alta/baja |
+| user | user_id FK Auth, nombres, contacto, estado, rol global controlado servidor |
+| store | id, datos de establecimiento, giro, estado, moneda default, alta/baja |
 | store_memberships | store_id, user_id, rol comerciante, estado; unique(store_id,user_id) |
 | store_defaults | store_id, defaults de tasas, moneda, límite, plazo, corte/pago; no afectan contratos existentes |
-| customers | id, store_id, datos, user_id nullable para portal, estado; DNI único dentro de tienda cuando aplica |
-| credit_conditions | customer_id, moneda, límite, plazo, corte/pago, tasas y capitalización vigentes; versionar o snapshot |
-| products_services | id, store_id, nombre, tipo, unidad, marca, proveedor, imagen, precios y modalidades, estado |
-| credit_sales | id, store_id, customer_id, fechas, modalidad, moneda, principal, inicial, gracia, tasas/condiciones snapshot, estado |
-| credit_sale_items | sale_id, producto_id, cantidad, precios y descripción histórica |
+| customer | id, store_id, datos, user_id nullable para portal, estado; DNI único dentro de tienda cuando aplica |
+| credit_conditions | customer_id, moneda, límite, plazo, corte/pago, tasas y capitalización; versión inmutable, rate_cap_id y cap_validated_at |
+| product_service | id, store_id, nombre, tipo, unidad, marca, proveedor, imagen, precios y modalidades, estado |
+| credit_sale | id, store_id, customer_id, fechas, modalidad, moneda, principal, inicial, gracia, tasas/condiciones snapshot, rate_cap_id, cap_validated_at, estado |
+| credit_sale_item | sale_id, producto_id, cantidad, precios y descripción histórica |
 | payment_schedule | sale_id, número, vencimiento, saldo inicial, interés, amortización, cuota, saldo final, estado |
-| billing_statements | store_id, customer_id, ciclo, corte, vencimiento, moneda, totales snapshot, unique por cliente/ciclo |
-| billing_statement_items | statement_id, schedule_id, capital/interés/tasas snapshot; referencias a obligaciones; no duplicar deuda |
-| payments | id, store_id, customer_id, fecha efectiva, monto, moneda, medio, referencia, operador, idempotency_key |
+| payment_statement | store_id, customer_id, ciclo, corte, vencimiento, moneda, totales snapshot, unique por cliente/ciclo |
+| statement_item | statement_id, schedule_id, capital/interés/tasas snapshot; referencias a obligaciones; no duplicar deuda |
+| payment | id, store_id, customer_id, fecha efectiva, monto, moneda, medio, referencia, operador, idempotency_key |
 | payment_allocations | payment_id, schedule_id, concepto, importe, días de mora y tasa aplicada cuando corresponda |
+| rate_cap | moneda, vigencia, topes compensatorio/moratorio TEA, fuente, created_by; FK con moneda desde condiciones y ventas |
+
+`user` representa el perfil público vinculado a Supabase Auth, sin contraseñas propias; en PostgreSQL se referencia como `public."user"`. Las membresías separadas y `customer.user_id` permiten los múltiples contextos del selector de negocio. `audit_log` se excluye del alcance actual: el enunciado exige persistir las operaciones, sin exigir expresamente una bitácora general de acciones.
 
 Un cliente tiene muchas ventas; venta muchas líneas y obligaciones; pago muchas imputaciones; corte muchas obligaciones. Un usuario puede tener múltiples membresías y asociaciones verificadas a clientes. Los roles efectivos se obtienen de relaciones autorizadas, no de inputs del cliente. Evitar tablas duplicadas para saldos si se pueden derivar de cronogramas e imputaciones; si hay saldos materializados, mantenerlos atómicamente.
 
 ## Seguridad y consistencia
-- RLS en todas las tablas expuestas. Comerciante solo stores autorizadas; cliente solo registros de su customer_id; global solo gestión de tiendas/responsables. No aceptar store_id arbitrario sin verificar relación. Validar también en backend y funciones SQL.
+- RLS en todas las tablas expuestas. Comerciante solo store autorizadas; cliente solo registros de su customer_id; global solo gestión de tiendas/responsables. No aceptar store_id arbitrario sin verificar relación. Validar también en backend y funciones SQL.
 - FK/constraints coherentes entre tienda, cliente, venta, cuota y pago (FK compuestas o validación transaccional). Numeric exacto para dinero/tasas, unique por operación y cuotas. Estados válidos, no borrados físicos con historia.
 - Venta: adquirir bloqueo de cliente/cupo, recalcular/validar y persistir venta + ítems + schedule de forma atómica. Pago: bloquear obligaciones, verificar montos/estado, insertar pago + asignaciones y actualizar estados atómicamente. No simular transacción con varias llamadas Supabase independientes. Usar RPC PostgreSQL transaccional con permisos restrictivos, o conexión DB server-side transaccional. Si cálculo Decimal ocurre antes del RPC, verificar versión/saldo bajo bloqueo y rechazar conflictos; no confiar en monto arbitrario del navegador.
 - Corte: proceso idempotente por cliente/ciclo, con unique y transacción. Programador real (Supabase Cron u otro scheduler permitido) ejecuta periódicamente y recupera cortes pendientes. Generar snapshot conforme al instante de corte usando historial de operaciones; no incluir transacciones posteriores ni excluir pagos que ocurrieron después del corte. Probar ejecuciones tardías. Si scheduler no está disponible, documentar limitación y ejecutar catch-up al consultar, sin afirmar que eso cumple generación automática puntual.

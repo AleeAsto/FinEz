@@ -2,6 +2,8 @@
 
 ## 29/11/2026 — Codex
 
+- Ajuste del ERD solicitado por el usuario: agregar `rate_cap` por la observación del profesor sobre validación del tope, recuperar los nombres de las tablas del modelo previo donde corresponde y mantener `audit_log` fuera del alcance. Documentación y referencias actualizadas; sin ejecutar migraciones ni modificar el código de la aplicación.
+
 - Pedido adicional: incorporar ayuda minimalista en los campos y luego mostrarla mediante iconos «i» con tooltip. Se añadieron asociaciones accesibles, soporte de hover/teclado/tacto y verificación en las pruebas existentes; revisión visual en escritorio y móvil. No se cambió la lógica del login ni del registro.
 
 - Pedido: revisar el avance de login del compañero y crear el diseño de base de datos en formato `.erd` para ERD Editor de VS Code.

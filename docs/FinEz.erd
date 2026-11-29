@@ -42,7 +42,8 @@
       "table_billing_statements",
       "table_billing_statement_items",
       "table_payments",
-      "table_payment_allocations"
+      "table_payment_allocations",
+      "table_rate_cap"
     ],
     "relationshipIds": [
       "fk_profiles_user_id",
@@ -69,7 +70,10 @@
       "fk_payments_customer_id_store_id",
       "fk_payments_store_id_received_by",
       "fk_payment_allocations_payment_id_store_id_customer_id",
-      "fk_payment_allocations_schedule_id_store_id_customer_id"
+      "fk_payment_allocations_schedule_id_store_id_customer_id",
+      "fk_rate_cap_created_by",
+      "fk_credit_conditions_rate_cap_id_currency",
+      "fk_credit_sale_rate_cap_id_currency"
     ],
     "indexIds": [
       "index_uq_customers_id_store",
@@ -92,7 +96,9 @@
       "index_uq_payment_concept",
       "index_ix_schedule_due",
       "index_ix_sales_purchase",
-      "index_ix_payments_date"
+      "index_ix_payments_date",
+      "index_uq_rate_cap_id_currency",
+      "index_uq_rate_cap_currency_from"
     ],
     "memoIds": [
       "memo_scope",
@@ -120,7 +126,7 @@
       },
       "table_profiles": {
         "id": "table_profiles",
-        "name": "profiles",
+        "name": "user",
         "logicalName": "Perfiles de usuario",
         "comment": "Sin store_id: administrador global independiente de tiendas. Rol global controlado exclusivamente por el servidor.",
         "columnIds": [
@@ -141,7 +147,7 @@
       },
       "table_stores": {
         "id": "table_stores",
-        "name": "stores",
+        "name": "store",
         "logicalName": "Establecimientos",
         "comment": "Alta pública pendiente; revisión global. Baja lógica conserva historia.",
         "columnIds": [
@@ -217,7 +223,7 @@
       },
       "table_customers": {
         "id": "table_customers",
-        "name": "customers",
+        "name": "customer",
         "logicalName": "Clientes por establecimiento",
         "comment": "Identidad comercial aislada por tienda. user_id nullable habilita portal mediante vinculación verificada.",
         "columnIds": [
@@ -266,7 +272,9 @@
           "table_credit_conditions_mora_period_days",
           "table_credit_conditions_mora_capitalization_days",
           "table_credit_conditions_created_by",
-          "table_credit_conditions_created_at"
+          "table_credit_conditions_created_at",
+          "table_credit_conditions_rate_cap_id",
+          "table_credit_conditions_cap_validated_at"
         ],
         "ui": {
           "x": 1600,
@@ -276,7 +284,7 @@
       },
       "table_products_services": {
         "id": "table_products_services",
-        "name": "products_services",
+        "name": "product_service",
         "logicalName": "Catálogo de productos y servicios",
         "comment": "Sin inventario. Dos precios numéricos y modalidades por artículo; baja lógica.",
         "columnIds": [
@@ -307,7 +315,7 @@
       },
       "table_credit_sales": {
         "id": "table_credit_sales",
-        "name": "credit_sales",
+        "name": "credit_sale",
         "logicalName": "Ventas a crédito",
         "comment": "Contrato histórico: referencia versión inmutable de condiciones; fecha y algoritmo auditables. Servidor recalcula antes de persistir.",
         "columnIds": [
@@ -339,7 +347,9 @@
           "table_credit_sales_calculation_snapshot",
           "table_credit_sales_status",
           "table_credit_sales_created_by",
-          "table_credit_sales_created_at"
+          "table_credit_sales_created_at",
+          "table_credit_sales_rate_cap_id",
+          "table_credit_sales_cap_validated_at"
         ],
         "ui": {
           "x": 100,
@@ -349,7 +359,7 @@
       },
       "table_credit_sale_items": {
         "id": "table_credit_sale_items",
-        "name": "credit_sale_items",
+        "name": "credit_sale_item",
         "logicalName": "Detalle histórico vendido",
         "comment": "Conserva descripción, marca, proveedor, unidad y ambos precios aunque cambie el catálogo.",
         "columnIds": [
@@ -403,7 +413,7 @@
       },
       "table_billing_statements": {
         "id": "table_billing_statements",
-        "name": "billing_statements",
+        "name": "payment_statement",
         "logicalName": "Listados inmutables al corte",
         "comment": "Snapshot histórico, no saldo maestro. Atrasos actualizados se liquidan aparte; no reescribir el corte por pagos posteriores.",
         "columnIds": [
@@ -427,7 +437,7 @@
       },
       "table_billing_statement_items": {
         "id": "table_billing_statement_items",
-        "name": "billing_statement_items",
+        "name": "statement_item",
         "logicalName": "Obligaciones incluidas al corte",
         "comment": "Una referencia por obligación y corte. Atrasos remiten a la obligación original; no crean deuda adicional.",
         "columnIds": [
@@ -453,7 +463,7 @@
       },
       "table_payments": {
         "id": "table_payments",
-        "name": "payments",
+        "name": "payment",
         "logicalName": "Registro manual de cobros",
         "comment": "Pago recibido por el negocio, sin pasarela bancaria. Registro e imputaciones atómicos e idempotentes.",
         "columnIds": [
@@ -498,6 +508,30 @@
           "x": 2350,
           "y": 3150,
           "color": "#059669"
+        }
+      },
+      "table_rate_cap": {
+        "id": "table_rate_cap",
+        "name": "rate_cap",
+        "logicalName": "Topes de tasas por moneda y vigencia",
+        "comment": "Versiones de topes de referencia para validar tasas en servidor. Administrado globalmente; conservar los topes utilizados. No contiene valores de tasas inventados.",
+        "columnIds": [
+          "table_rate_cap_id",
+          "table_rate_cap_currency",
+          "table_rate_cap_valid_from",
+          "table_rate_cap_valid_until",
+          "table_rate_cap_max_compensatory_tea",
+          "table_rate_cap_max_moratory_tea",
+          "table_rate_cap_source_url",
+          "table_rate_cap_source_reference",
+          "table_rate_cap_published_at",
+          "table_rate_cap_created_by",
+          "table_rate_cap_created_at"
+        ],
+        "ui": {
+          "x": 2350,
+          "y": 1950,
+          "color": "#dc2626"
         }
       }
     },
@@ -2019,6 +2053,130 @@
         "dataType": "timestamptz",
         "options": 8,
         "default": "now()"
+      },
+      "table_rate_cap_id": {
+        "id": "table_rate_cap_id",
+        "tableId": "table_rate_cap",
+        "name": "id",
+        "dataType": "uuid",
+        "options": 10,
+        "comment": "Identificador de la versión del tope",
+        "default": "gen_random_uuid()"
+      },
+      "table_rate_cap_currency": {
+        "id": "table_rate_cap_currency",
+        "tableId": "table_rate_cap",
+        "name": "currency",
+        "dataType": "char(3)",
+        "options": 8,
+        "comment": "PEN o USD"
+      },
+      "table_rate_cap_valid_from": {
+        "id": "table_rate_cap_valid_from",
+        "tableId": "table_rate_cap",
+        "name": "valid_from",
+        "dataType": "date",
+        "options": 8,
+        "comment": "Inicio inclusivo de vigencia"
+      },
+      "table_rate_cap_valid_until": {
+        "id": "table_rate_cap_valid_until",
+        "tableId": "table_rate_cap",
+        "name": "valid_until",
+        "dataType": "date",
+        "options": 8,
+        "comment": "Fin exclusivo de vigencia"
+      },
+      "table_rate_cap_max_compensatory_tea": {
+        "id": "table_rate_cap_max_compensatory_tea",
+        "tableId": "table_rate_cap",
+        "name": "max_compensatory_tea",
+        "dataType": "numeric(30,20)",
+        "options": 8,
+        "comment": "Tope compensatorio TEA como fracción, no porcentaje entero"
+      },
+      "table_rate_cap_max_moratory_tea": {
+        "id": "table_rate_cap_max_moratory_tea",
+        "tableId": "table_rate_cap",
+        "name": "max_moratory_tea",
+        "dataType": "numeric(30,20)",
+        "options": 8,
+        "comment": "Tope moratorio TEA como fracción, independiente de la tasa pactada"
+      },
+      "table_rate_cap_source_url": {
+        "id": "table_rate_cap_source_url",
+        "tableId": "table_rate_cap",
+        "name": "source_url",
+        "dataType": "text",
+        "options": 8,
+        "comment": "URL oficial consultada para los límites y su vigencia"
+      },
+      "table_rate_cap_source_reference": {
+        "id": "table_rate_cap_source_reference",
+        "tableId": "table_rate_cap",
+        "name": "source_reference",
+        "dataType": "varchar(160)",
+        "options": 8,
+        "comment": "Nombre de publicación o disposición de referencia"
+      },
+      "table_rate_cap_published_at": {
+        "id": "table_rate_cap_published_at",
+        "tableId": "table_rate_cap",
+        "name": "published_at",
+        "dataType": "date",
+        "options": 0,
+        "comment": "Fecha de publicación si consta en la fuente"
+      },
+      "table_rate_cap_created_by": {
+        "id": "table_rate_cap_created_by",
+        "tableId": "table_rate_cap",
+        "name": "created_by",
+        "dataType": "uuid",
+        "options": 8,
+        "comment": "Identidad del administrador global que registró el tope"
+      },
+      "table_rate_cap_created_at": {
+        "id": "table_rate_cap_created_at",
+        "tableId": "table_rate_cap",
+        "name": "created_at",
+        "dataType": "timestamptz",
+        "options": 8,
+        "comment": "Fecha de registro en el sistema",
+        "default": "now()"
+      },
+      "table_credit_conditions_rate_cap_id": {
+        "id": "table_credit_conditions_rate_cap_id",
+        "tableId": "table_credit_conditions",
+        "name": "rate_cap_id",
+        "dataType": "uuid",
+        "options": 8,
+        "comment": "Tope histórico con el que se validaron las tasas"
+      },
+      "table_credit_conditions_cap_validated_at": {
+        "id": "table_credit_conditions_cap_validated_at",
+        "tableId": "table_credit_conditions",
+        "name": "cap_validated_at",
+        "dataType": "timestamptz",
+        "options": 8,
+        "comment": "Instante de validación; fecha local America/Lima dentro de vigencia",
+        "default": "now()"
+      },
+      "table_credit_sales_rate_cap_id": {
+        "id": "table_credit_sales_rate_cap_id",
+        "tableId": "table_credit_sales",
+        "name": "rate_cap_id",
+        "dataType": "uuid",
+        "options": 8,
+        "comment": "Tope histórico con el que se validaron las tasas"
+      },
+      "table_credit_sales_cap_validated_at": {
+        "id": "table_credit_sales_cap_validated_at",
+        "tableId": "table_credit_sales",
+        "name": "cap_validated_at",
+        "dataType": "timestamptz",
+        "options": 8,
+        "comment": "Instante de validación; fecha local America/Lima dentro de vigencia",
+        "default": "now()"
       }
     },
     "relationshipEntities": {
@@ -2515,12 +2673,70 @@
             "table_payment_allocations_customer_id"
           ]
         }
+      },
+      "fk_rate_cap_created_by": {
+        "id": "fk_rate_cap_created_by",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_profiles",
+          "columnIds": [
+            "table_profiles_user_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_rate_cap",
+          "columnIds": [
+            "table_rate_cap_created_by"
+          ]
+        }
+      },
+      "fk_credit_conditions_rate_cap_id_currency": {
+        "id": "fk_credit_conditions_rate_cap_id_currency",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_rate_cap",
+          "columnIds": [
+            "table_rate_cap_id",
+            "table_rate_cap_currency"
+          ]
+        },
+        "end": {
+          "tableId": "table_credit_conditions",
+          "columnIds": [
+            "table_credit_conditions_rate_cap_id",
+            "table_credit_conditions_currency"
+          ]
+        }
+      },
+      "fk_credit_sale_rate_cap_id_currency": {
+        "id": "fk_credit_sale_rate_cap_id_currency",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_rate_cap",
+          "columnIds": [
+            "table_rate_cap_id",
+            "table_rate_cap_currency"
+          ]
+        },
+        "end": {
+          "tableId": "table_credit_sales",
+          "columnIds": [
+            "table_credit_sales_rate_cap_id",
+            "table_credit_sales_currency"
+          ]
+        }
       }
     },
     "indexEntities": {
       "index_uq_customers_id_store": {
         "id": "index_uq_customers_id_store",
-        "name": "uq_customers_id_store",
+        "name": "uq_customer_id_store",
         "tableId": "table_customers",
         "indexColumnIds": [
           "index_uq_customers_id_store_0",
@@ -2530,7 +2746,7 @@
       },
       "index_uq_products_services_id_store": {
         "id": "index_uq_products_services_id_store",
-        "name": "uq_products_services_id_store",
+        "name": "uq_product_service_id_store",
         "tableId": "table_products_services",
         "indexColumnIds": [
           "index_uq_products_services_id_store_0",
@@ -2540,7 +2756,7 @@
       },
       "index_uq_credit_sales_id_store": {
         "id": "index_uq_credit_sales_id_store",
-        "name": "uq_credit_sales_id_store",
+        "name": "uq_credit_sale_id_store",
         "tableId": "table_credit_sales",
         "indexColumnIds": [
           "index_uq_credit_sales_id_store_0",
@@ -2561,7 +2777,7 @@
       },
       "index_uq_credit_sales_scope": {
         "id": "index_uq_credit_sales_scope",
-        "name": "uq_credit_sales_scope",
+        "name": "uq_credit_sale_scope",
         "tableId": "table_credit_sales",
         "indexColumnIds": [
           "index_uq_credit_sales_scope_0",
@@ -2583,7 +2799,7 @@
       },
       "index_uq_billing_statements_scope": {
         "id": "index_uq_billing_statements_scope",
-        "name": "uq_billing_statements_scope",
+        "name": "uq_payment_statement_scope",
         "tableId": "table_billing_statements",
         "indexColumnIds": [
           "index_uq_billing_statements_scope_0",
@@ -2594,7 +2810,7 @@
       },
       "index_uq_payments_scope": {
         "id": "index_uq_payments_scope",
-        "name": "uq_payments_scope",
+        "name": "uq_payment_scope",
         "tableId": "table_payments",
         "indexColumnIds": [
           "index_uq_payments_scope_0",
@@ -2730,7 +2946,7 @@
       },
       "index_ix_payments_date": {
         "id": "index_ix_payments_date",
-        "name": "ix_payments_date",
+        "name": "ix_payment_date",
         "tableId": "table_payments",
         "indexColumnIds": [
           "index_ix_payments_date_0",
@@ -2738,6 +2954,26 @@
           "index_ix_payments_date_2"
         ],
         "unique": false
+      },
+      "index_uq_rate_cap_id_currency": {
+        "id": "index_uq_rate_cap_id_currency",
+        "name": "uq_rate_cap_id_currency",
+        "tableId": "table_rate_cap",
+        "indexColumnIds": [
+          "index_uq_rate_cap_id_currency_0",
+          "index_uq_rate_cap_id_currency_1"
+        ],
+        "unique": true
+      },
+      "index_uq_rate_cap_currency_from": {
+        "id": "index_uq_rate_cap_currency_from",
+        "name": "uq_rate_cap_currency_from",
+        "tableId": "table_rate_cap",
+        "indexColumnIds": [
+          "index_uq_rate_cap_currency_from_0",
+          "index_uq_rate_cap_currency_from_1"
+        ],
+        "unique": true
       }
     },
     "indexColumnEntities": {
@@ -3058,12 +3294,36 @@
         "indexId": "index_ix_payments_date",
         "columnId": "table_payments_payment_date",
         "orderType": 1
+      },
+      "index_uq_rate_cap_id_currency_0": {
+        "id": "index_uq_rate_cap_id_currency_0",
+        "indexId": "index_uq_rate_cap_id_currency",
+        "columnId": "table_rate_cap_id",
+        "orderType": 1
+      },
+      "index_uq_rate_cap_id_currency_1": {
+        "id": "index_uq_rate_cap_id_currency_1",
+        "indexId": "index_uq_rate_cap_id_currency",
+        "columnId": "table_rate_cap_currency",
+        "orderType": 1
+      },
+      "index_uq_rate_cap_currency_from_0": {
+        "id": "index_uq_rate_cap_currency_from_0",
+        "indexId": "index_uq_rate_cap_currency_from",
+        "columnId": "table_rate_cap_currency",
+        "orderType": 1
+      },
+      "index_uq_rate_cap_currency_from_1": {
+        "id": "index_uq_rate_cap_currency_from_1",
+        "indexId": "index_uq_rate_cap_currency_from",
+        "columnId": "table_rate_cap_valid_from",
+        "orderType": 1
       }
     },
     "memoEntities": {
       "memo_scope": {
         "id": "memo_scope",
-        "value": "FinEz - diseño propuesto, no migración aplicada. PostgreSQL / Supabase. 15 entidades. Sin Reportes, inventario, impuestos ni pasarela. La tabla auth.users pertenece a Supabase; no exportar su CREATE TABLE.",
+        "value": "FinEz - diseño propuesto, no migración aplicada. PostgreSQL / Supabase. 16 entidades. Sin Reportes, inventario, impuestos ni pasarela. La tabla auth.users pertenece a Supabase; no exportar su CREATE TABLE.",
         "ui": {
           "x": 100,
           "y": 20,
@@ -3074,7 +3334,7 @@
       },
       "memo_security": {
         "id": "memo_security",
-        "value": "RLS y servidor: GLOBAL_ADMIN = profiles.is_global_admin; MERCHANT = membresía activa; CUSTOMER = customers.user_id verificado. Un usuario puede tener varios contextos. Desactivar conserva historia; no guardar contraseñas en tablas públicas.",
+        "value": "RLS y servidor: GLOBAL_ADMIN = user.is_global_admin; MERCHANT = membresía activa; CUSTOMER = customer.user_id verificado. Un usuario puede tener varios contextos. Desactivar conserva historia; no guardar contraseñas en tablas públicas.",
         "ui": {
           "x": 1550,
           "y": 20,
