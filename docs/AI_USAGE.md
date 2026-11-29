@@ -1,5 +1,12 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Codex
+
+- Pedido: revisar el avance de login del compañero y crear el diseño de base de datos en formato `.erd` para ERD Editor de VS Code.
+- Aportes: revisión del commit e3ae689, ejecución de build/lint/TypeScript y pruebas existentes de login/navegación; informe en REVISION_LOGIN.md y diseño propuesto FinEz.erd con notas en BASE_DATOS.md.
+- Verificación del artefacto: esquema oficial de ERD Editor y apertura/serialización con el motor de la extensión instalada; claves, referencias y tipos revisados.
+- No se modificó el código del login, no se conectó Supabase ni se aplicaron migraciones. Aceptación del equipo, integrante responsable y porcentaje real: pendientes de completar por el equipo.
+
 ## 28/11/2026 — Codex
 
 - Pedido: primera etapa incremental de FinEz; estructura modular, exploración Figma, estilos compartidos, navegación y layouts por rol. Sin backend, cálculos, CRUD ni Reportes; sin commits ni push.
