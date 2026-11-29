@@ -1,5 +1,9 @@
 # Comprobaciones de la primera etapa
 
+## Actualización 29/11/2026: ayudas de autenticación
+
+`tests/auth.mjs` comprueba que cada input/select visible de login, registro personal, negocio y recuperación tiene una ayuda no vacía y vinculada con `aria-describedby`, accesible mediante un icono «i». Verifica apertura por hover y teclado, cierre con Escape y disponibilidad al aparecer errores. Un contexto con pantalla táctil emulada comprueba apertura al tocar, cierre al tocar fuera y posición dentro del ancho de pantalla. Build, TypeScript, ESLint y las pruebas de autenticación y navegación pasan; revisadas capturas de escritorio y móvil. El servidor y los navegadores temporales se cierran al finalizar.
+
 Sin pruebas financieras ni dependencias nuevas. `navigation.mjs` comprueba comportamiento real de la aplicación con Playwright y Edge en modo headless. Requiere un servidor activo y que el paquete `playwright` sea resoluble, desde una instalación disponible o mediante `NODE_PATH`. También admite Chrome con `PLAYWRIGHT_CHANNEL=chrome`.
 
 ```powershell

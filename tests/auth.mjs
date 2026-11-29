@@ -16,7 +16,7 @@ const screenshot = async (name) => {
   await page.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, name), fullPage: true, animations: "disabled" });
 };
 async function login(identifier, remember = false) {
-  await page.getByLabel("Correo electrónico o DNI / RUC").fill(identifier);
+  await page.getByLabel("Correo electrónico o DNI / RUC").and(page.locator("input")).fill(identifier);
   await page.locator('input[name="password"]:visible').fill("FinEz2026!");
   await page.getByRole("checkbox").setChecked(remember);
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
@@ -26,14 +26,38 @@ async function logout() {
   await page.waitForURL("**/login");
   await page.getByRole("heading", { name: "Inicia sesión en FinEz" }).waitFor();
 }
+async function checkFieldHelp(scope = page) {
+  const fields = await scope.locator("input:visible, select:visible").evaluateAll((nodes) => nodes.map((node) => {
+    const hintId = `${node.id}-hint`;
+    const hint = document.getElementById(hintId);
+    return { id: node.id, linked: (node.getAttribute("aria-describedby") || "").split(" ").includes(hintId), tooltip: hint?.getAttribute("role") === "tooltip", text: hint?.textContent?.trim() };
+  }));
+  assert.ok(fields.length > 0);
+  for (const field of fields) {
+    assert.ok(field.linked && field.tooltip && field.text, `Ayuda ausente o inaccesible: ${field.id}`);
+    const trigger = scope.locator(`button.auth-help-trigger[aria-describedby="${field.id}-hint"]`);
+    const tooltip = page.locator(`[id="${field.id}-hint"]`);
+    await trigger.hover();
+    await tooltip.waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    await tooltip.waitFor({ state: "hidden" });
+  }
+}
 try {
   await page.goto(baseURL);
   await page.waitForURL("**/login");
   await page.getByRole("heading", { name: "Inicia sesión en FinEz" }).waitFor();
+  await checkFieldHelp();
+  await page.getByRole("button", { name: "Ayuda sobre contraseña", exact: true }).focus();
+  await page.locator("#login-password-hint").waitFor({ state: "visible" });
+  await page.keyboard.press("Escape");
+  await page.locator("#login-password-hint").waitFor({ state: "hidden" });
   await screenshot("auth-login-desktop.png");
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   assert.equal(await page.locator("#login-identifier").getAttribute("aria-invalid"), "true");
-  await page.getByLabel("Correo electrónico o DNI / RUC").fill("admin@finez.demo");
+  await checkFieldHelp();
+  assert.ok((await page.locator("#login-identifier").getAttribute("aria-describedby")).includes("login-identifier-error"));
+  await page.getByLabel("Correo electrónico o DNI / RUC").and(page.locator("input")).fill("admin@finez.demo");
   await page.locator('input[name="password"]:visible').fill("incorrecta");
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   await page.getByRole("alert").filter({ hasText: "no son correctos" }).waitFor();
@@ -41,6 +65,7 @@ try {
   assert.equal(await page.locator('input[name="password"]:visible').getAttribute("type"), "text");
   await page.getByRole("button", { name: "Ocultar contraseña", exact: true }).click();
   await page.getByRole("button", { name: "¿Olvidaste tu contraseña?" }).click();
+  await checkFieldHelp(page.getByRole("dialog"));
   await page.locator("#recovery-email").fill("demo@example.com");
   await page.getByRole("button", { name: "Solicitar recuperación" }).click();
   await page.getByRole("status").filter({ hasText: "No se ha enviado" }).waitFor();
@@ -62,30 +87,33 @@ try {
   await page.waitForURL("**/login");
   await page.getByRole("link", { name: /Crear cuenta de administrador/ }).click();
   await page.getByRole("heading", { name: "Crea tu cuenta en FinEz" }).waitFor();
+  await checkFieldHelp();
   await screenshot("auth-register-personal-desktop.png");
   await page.getByRole("button", { name: "Continuar al paso 2" }).click();
   assert.equal(await page.locator("#firstName").getAttribute("aria-invalid"), "true");
-  await page.getByLabel("Nombres", { exact: false }).fill("Lucía");
-  await page.getByLabel("Apellidos completos").fill("Torres Pérez");
+  await page.getByLabel("Nombres", { exact: false }).and(page.locator("input")).fill("Lucía");
+  await page.getByLabel("Apellidos completos").and(page.locator("input")).fill("Torres Pérez");
   const email = `lucia.${Date.now()}@example.com`;
   await page.locator("#email:visible").fill(email);
   await page.locator('input[name="password"]:visible').fill("FinEz2026!");
   await page.locator("#confirmPassword:visible").fill("OtraClave1");
-  await page.getByLabel("Acepto las condiciones").check();
+  await page.getByLabel("Acepto las condiciones").and(page.locator("input")).check();
   await page.getByRole("button", { name: "Continuar al paso 2" }).click();
   await page.getByText("Las contraseñas no coinciden.", { exact: true }).waitFor();
   await page.locator("#confirmPassword:visible").fill("FinEz2026!");
   await page.getByRole("button", { name: "Continuar al paso 2" }).click();
   await page.getByRole("heading", { name: "Registra tu primer negocio" }).waitFor();
+  await checkFieldHelp();
   await page.getByRole("button", { name: "Volver al paso 1" }).click();
   assert.equal(await page.locator("#firstName").inputValue(), "Lucía");
   await page.getByRole("button", { name: "Continuar al paso 2" }).click();
   await screenshot("auth-register-business-desktop.png");
   await page.getByRole("button", { name: "Finalizar registro", exact: true }).click();
   assert.equal(await page.locator("#commercialName").getAttribute("aria-invalid"), "true");
-  await page.getByLabel("Nombre comercial").fill("Panadería de Lucía");
-  await page.getByLabel("Giro comercial").selectOption("Panadería");
-  await page.getByLabel("Teléfono del negocio").fill("987654321");
+  await checkFieldHelp();
+  await page.getByLabel("Nombre comercial").and(page.locator("input")).fill("Panadería de Lucía");
+  await page.getByLabel("Giro comercial").and(page.locator("select")).selectOption("Panadería");
+  await page.getByLabel("Teléfono del negocio").and(page.locator("input")).fill("987654321");
   await page.getByRole("button", { name: "Finalizar registro", exact: true }).click();
   await page.getByRole("heading", { name: "Tu negocio está un paso más cerca" }).waitFor();
   const saved = await page.evaluate(() => localStorage.getItem("finez.demo.registrations.v1"));
@@ -108,8 +136,24 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.goto(`${baseURL}/registro`);
   await page.getByRole("heading", { name: "Crea tu cuenta en FinEz" }).waitFor();
+  await checkFieldHelp();
   await screenshot("auth-register-mobile.png");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    const touchPage = await touchContext.newPage();
+    await touchPage.goto(`${baseURL}/login`);
+    const help = touchPage.getByRole("button", { name: "Ayuda sobre contraseña", exact: true });
+    await help.tap();
+    const tooltip = touchPage.locator("#login-password-hint");
+    await tooltip.waitFor({ state: "visible" });
+    const bounds = await tooltip.boundingBox();
+    assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390);
+    if (process.env.SCREENSHOT_DIR) await touchPage.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, "auth-help-mobile.png") });
+    await touchPage.touchscreen.tap(8, 8);
+    await tooltip.waitFor({ state: "hidden" });
+  } finally { await touchContext.close(); }
 
   // Expired or structurally invalid local sessions cannot render protected content.
   await page.evaluate(() => { sessionStorage.setItem("finez.demo.session.v1", JSON.stringify({ user: { role: "SYSTEM_ADMIN" }, expiresAt: Date.now() + 10000 })); });

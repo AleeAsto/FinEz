@@ -2,6 +2,8 @@
 
 ## 29/11/2026 — Codex
 
+- Pedido adicional: incorporar ayuda minimalista en los campos y luego mostrarla mediante iconos «i» con tooltip. Se añadieron asociaciones accesibles, soporte de hover/teclado/tacto y verificación en las pruebas existentes; revisión visual en escritorio y móvil. No se cambió la lógica del login ni del registro.
+
 - Pedido: revisar el avance de login del compañero y crear el diseño de base de datos en formato `.erd` para ERD Editor de VS Code.
 - Aportes: revisión del commit e3ae689, ejecución de build/lint/TypeScript y pruebas existentes de login/navegación; informe en REVISION_LOGIN.md y diseño propuesto FinEz.erd con notas en BASE_DATOS.md.
 - Verificación del artefacto: esquema oficial de ERD Editor y apertura/serialización con el motor de la extensión instalada; claves, referencias y tipos revisados.

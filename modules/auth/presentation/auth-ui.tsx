@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { BadgeCheck, ChartNoAxesCombined, Check, Eye, EyeOff, LockKeyhole, ShieldCheck, Store, WalletCards, X } from "lucide-react";
+import { BadgeCheck, ChartNoAxesCombined, Check, Eye, EyeOff, Info, LockKeyhole, ShieldCheck, Store, WalletCards, X } from "lucide-react";
 
 export function AuthFrame({ children, step, name }: { children: ReactNode; step?: 1 | 2; name?: string }) {
   const register = !!step;
@@ -27,12 +27,69 @@ export function AuthFrame({ children, step, name }: { children: ReactNode; step?
   </section>;
 }
 
-export function Field({ label, error, hint, optional, icon, className = "", ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string; optional?: boolean; icon?: ReactNode }) {
-  const id = props.id ?? props.name;
-  return <div className={`auth-field ${className}`}><label htmlFor={id}>{label}{props.required ? <span className="auth-required"> *</span> : optional ? <span className="auth-optional"> (Opcional)</span> : null}</label><div className={`auth-input-wrap ${icon ? "with-icon" : ""}`}>{icon && <span className="auth-input-icon">{icon}</span>}<input {...props} id={id} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined} /></div>{error ? <p id={`${id}-error`} className="auth-field-error">{error}</p> : hint ? <p id={`${id}-hint`} className="auth-hint">{hint}</p> : null}</div>;
+export function FieldHelp({ id, label, text }: { id: string; label: string; text: string }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const tooltip = useRef<HTMLSpanElement>(null);
+  const focused = useRef(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function show() {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setOpen(true);
+  }
+
+  function leave() {
+    if (!focused.current) closeTimer.current = setTimeout(() => setOpen(false), 120);
+  }
+
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+
+  useEffect(() => {
+    const tip = tooltip.current;
+    const button = trigger.current;
+    if (!tip || !button) return;
+    if (!open) { tip.hidePopover(); return; }
+
+    tip.showPopover();
+    const anchor = button.getBoundingClientRect();
+    const bounds = tip.getBoundingClientRect();
+    tip.style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - bounds.width - 8))}px`;
+    tip.style.top = `${anchor.bottom + 8 + bounds.height <= window.innerHeight ? anchor.bottom + 8 : Math.max(8, anchor.top - bounds.height - 8)}px`;
+
+    const dismiss = () => setOpen(false);
+    const outside = (event: PointerEvent) => {
+      if (!button.contains(event.target as Node) && !tip.contains(event.target as Node)) dismiss();
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); dismiss(); }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    window.addEventListener("resize", dismiss);
+    window.addEventListener("scroll", dismiss, true);
+    return () => {
+      tip.hidePopover();
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+      window.removeEventListener("resize", dismiss);
+      window.removeEventListener("scroll", dismiss, true);
+    };
+  }, [open]);
+
+  return <>
+    <button ref={trigger} type="button" className="auth-help-trigger" aria-label={`Ayuda sobre ${label.toLowerCase()}`} aria-describedby={id} onMouseEnter={show} onMouseLeave={leave} onFocus={() => { focused.current = true; show(); }} onBlur={() => { focused.current = false; setOpen(false); }} onClick={show}><Info size={14} aria-hidden="true" /></button>
+    <span ref={tooltip} id={id} role="tooltip" popover="manual" className="auth-tooltip" onMouseEnter={show} onMouseLeave={leave}>{text}</span>
+  </>;
 }
 
-export function PasswordField({ label = "Contraseña", ...props }: InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string }) {
+export function Field({ label, error, hint, optional, icon, className = "", ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint: string; optional?: boolean; icon?: ReactNode }) {
+  const id = props.id ?? props.name;
+  const describedBy = [props["aria-describedby"], `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
+  return <div className={`auth-field ${className}`}><div className="auth-field-label"><label htmlFor={id}>{label}{props.required ? <span className="auth-required"> *</span> : optional ? <span className="auth-optional"> (Opcional)</span> : null}</label><FieldHelp id={`${id}-hint`} label={label} text={hint} /></div><div className={`auth-input-wrap ${icon ? "with-icon" : ""}`}>{icon && <span className="auth-input-icon">{icon}</span>}<input {...props} id={id} aria-invalid={!!error} aria-describedby={describedBy} /></div>{error && <p id={`${id}-error`} className="auth-field-error">{error}</p>}</div>;
+}
+
+export function PasswordField({ label = "Contraseña", ...props }: InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string; hint: string }) {
   const [visible, setVisible] = useState(false);
   const id = props.id ?? props.name;
   return <div className="auth-password"><Field {...props} label={label} type={visible ? "text" : "password"} /><button type="button" aria-label={`${visible ? "Ocultar" : "Mostrar"} ${label.toLowerCase()}`} aria-pressed={visible} aria-controls={id} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>;

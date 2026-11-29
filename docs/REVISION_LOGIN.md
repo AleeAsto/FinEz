@@ -4,11 +4,13 @@ Fecha: 29/11/2026. Revisión del commit `e3ae689` (`feat: iam views and mock use
 
 ## Resultado
 
-El flujo funciona como demostración local. No equivale a autenticación ni autorización reales, y su propia interfaz/README lo advierten. No encontré fallos bloqueantes en los recorridos de demostración ejecutados. Hay un incumplimiento de ayuda por campo y varias decisiones que deberán cambiar antes de conectar datos reales.
+El flujo funciona como demostración local. No equivale a autenticación ni autorización reales, y su propia interfaz/README lo advierten. No encontré fallos bloqueantes en los recorridos de demostración ejecutados. El incumplimiento inicial de ayuda por campo se corrigió el 29/11/2026 a petición del usuario; las decisiones de integración con datos reales siguen pendientes.
 
-## Hallazgo que corregir
+## Hallazgo corregido tras la revisión
 
-### P2 — Falta ayuda electrónica en varios campos
+### P2 — Ayuda electrónica en cada campo
+
+Estado actual: corregido. Login, ambos pasos del registro y recuperación incluyen un icono «i» junto a cada etiqueta, incluidos selectores y casillas. A petición del usuario, la ayuda se muestra en un tooltip al pasar el cursor, enfocar el botón con teclado o tocarlo en móvil; se cierra con Escape, al salir, al tocar fuera o al desplazar la pantalla. `Field` y `PasswordField` exigen una ayuda en sus props y conservan su asociación mediante `aria-describedby` aunque aparezcan errores. Se verificaron asociaciones, apertura/cierre y límites de pantalla en navegador. Se conserva a continuación la descripción del hallazgo original.
 
 Ubicación: `modules/auth/presentation/auth-ui.tsx`, líneas 30–38; llamadas en `login-form.tsx` y `registration-form.tsx`.
 
