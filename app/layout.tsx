@@ -4,6 +4,7 @@ import "./globals.css";
 import "./auth.css";
 import "./admin.css";
 import "./merchant.css";
+import "./customer.css";
 import { AuthProvider } from "@/modules/auth/presentation/auth-provider";
 
 const jakarta = Plus_Jakarta_Sans({

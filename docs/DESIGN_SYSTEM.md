@@ -1,5 +1,7 @@
 # FinEz: sistema de diseño de la etapa visual
 
+Actualización 29/11/2026: el portal usa `CustomerShell` y `CustomerPortal` en `modules/customer/presentation`, con estilos acotados por prefijo `c-` en `app/customer.css`. Se conserva el header horizontal de 80 px, ancho máximo de 1280 px y tarjetas de 12 px del frame `43:7896`. `BusinessSelector` incorpora una variante compacta y los iconos del portal se registran en `FigmaIcon` con sus dimensiones SVG originales. El detalle usa `dialog` nativo y las pestañas admiten flechas, Home y End.
+
 Fuente: contexto de diseño y capturas MCP de `43:4659` (Configuración), `51:10791` (Ventas/listados), contrastados con Inicio, Clientes, Autenticación, Portal y Administración global. Consultado el 28/11/2026. Véase FIGMA_MAP.md para el inventario y las adaptaciones acordadas.
 
 ## Tokens de color

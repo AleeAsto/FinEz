@@ -1,5 +1,14 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Portal del cliente según Figma
+
+- Herramienta: Codex. Pedido: ajustar la pantalla de consulta del cliente al diseño de Figma.
+- Referencia de solo lectura: frame `43:7896`. Encabezado horizontal con selector de negocio, identidad y salida; bienvenida, metadatos del ciclo, tres tarjetas financieras, compromiso de pago y pestañas de obligaciones, compras y pagos. Iconos originales descargados en `public/figma/portal`, reutilizando `FigmaIcon` y el selector de contextos existente.
+- Se conserva la carga autorizada por `protectPage` y la RPC `financial_workspace`. Presentación adaptable a móvil, detalle de compra con cronograma en diálogo nativo, navegación de pestañas por teclado y estados sin datos/condiciones. Los listados históricos siguen disponibles debajo del historial.
+- Adaptaciones: sin exportación, conforme al alcance del MVP. Crédito disponible calculado con capital pendiente, según la regla existente; las cuotas pactadas se distinguen de los recargos por atraso. No se inventa una sincronización ni una fecha de corte cuando no existe snapshot; los recargos vencidos se determinan al cobro.
+- Validación: TypeScript, ESLint, build y 20 pruebas Vitest correctos. Chrome sin interfaz, con ruta temporal y datos ficticios (retirada al finalizar): escritorio a 1280 px y móvil a 390/320 px; pestañas, teclado, detalle, Escape, pagos, vencidos, estados vacíos, carga de SVG y ausencia de desbordamiento horizontal de página. No se utilizaron cuentas reales ni se escribieron datos remotos. El recorrido autenticado real queda por comprobar con una cuenta de cliente.
+- Integrante responsable y porcentaje real de apoyo: completar por el equipo.
+
 ## 29/11/2026 — Sincronización de metadatos de cuentas nuevas
 
 - Pedido: resolver el error genérico al crear una cuenta de cliente tras corregir los permisos.

@@ -66,7 +66,7 @@ El archivo usa principalmente frames, textos y vectores anidados. Las repeticion
 4. Selector nativo accesible con un único negocio temporal. No simula cambios de negocio ni inventa negocios adicionales.
 5. Mi cuenta pertenece a Configuración y no tiene entrada independiente en el sidebar. El avatar navega a Configuración. Cerrar sesión se muestra en rojo (texto e icono) y permanece deshabilitado hasta implementar autenticación; no se simula un logout.
 6. Móvil: menú modal con Escape, cierre al navegar y foco administrado por `dialog`; adaptación añadida porque los frames consultados son de escritorio.
-7. Autenticación, portal y administrador global son referencias simplificadas con layouts separados; sus diseños completos quedan pendientes.
+7. Actualización 29/11/2026: `/portal` implementa la composición del frame `43:7896` con datos reales, encabezado horizontal y selector de contexto compacto. Se añaden adaptación móvil, estados vacíos y consulta de cronogramas en diálogo. Los listados históricos siguen disponibles bajo las pestañas. Se omite la exportación por alcance del MVP y los valores de ejemplo del diseño se sustituyen por los contratos y movimientos del cliente; no se simulan fechas de sincronización ni importes moratorios definitivos. El detalle modal es una adaptación de la funcionalidad existente; no se afirma haber reproducido el frame independiente `43:7419`.
 
 ## Fuentes académicas y diferencias
 
