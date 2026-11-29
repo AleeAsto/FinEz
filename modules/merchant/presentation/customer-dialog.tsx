@@ -113,7 +113,7 @@ export function CustomerDialog({ customer: initialCustomer, detail: initialDetai
         {needsAccount && <div className="m-span-all"><label className="auth-checkbox"><input type="checkbox" aria-describedby="identity-confirmation-hint" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />He comprobado el DNI y confirmo que los datos corresponden a este cliente.</label><FieldHelp id="identity-confirmation-hint" label="Comprobación de identidad" text="Comprueba presencialmente el DNI y los datos antes de asociar una cuenta al negocio." /></div>}
       </>}
       {error && <p role="alert" className="m-error m-span-all">{error}</p>}
-      <div className="m-dialog-actions m-span-all"><button type="button" className="m-button secondary" onClick={onClose}>Cancelar</button><button type="submit" className="m-button" disabled={!canPersist || !identified || !defaultsReady || pending || (needsAccount && !confirmed)} title={!canPersist ? merchantBackendMessage : undefined}>{pending ? "Guardando…" : "Guardar cliente"}</button></div>
+      <div className="m-dialog-actions m-span-all"><button type="submit" className="m-button" disabled={!canPersist || !identified || !defaultsReady || pending || (needsAccount && !confirmed)} title={!canPersist ? merchantBackendMessage : undefined}>{pending ? "Guardando…" : "Guardar cliente"}</button></div>
     </fieldset></form>}
   </AuthDialog>;
 }

@@ -68,13 +68,13 @@ export function BusinessActionDialog({ action, registration, onClose, onSaved }:
       <Field id="edit-address" hint="Dirección del establecimiento; puedes dejarla vacía." label="Dirección comercial" optional maxLength={240} value={draft.address} onChange={(event) => change("address", event.target.value)} error={errors.address} />
       <div className="admin-edit-owner"><strong>Administrador responsable</strong><p>{owner.firstName} {owner.lastName} · {owner.email}</p></div>
       {error && <p role="alert" className="auth-error">{error}</p>}
-      <div className="admin-dialog-footer"><button type="button" className="auth-secondary" onClick={onClose}>Cancelar</button><button type="submit" className="admin-button">{pending ? <LoaderCircle size={16} className="auth-spin" /> : <Check size={16} />}{pending ? "Guardando…" : "Guardar cambios"}</button></div>
+      <div className="admin-dialog-footer"><button type="submit" className="admin-button">{pending ? <LoaderCircle size={16} className="auth-spin" /> : <Check size={16} />}{pending ? "Guardando…" : "Guardar cambios"}</button></div>
     </fieldset></form>}
     {action === "deactivate" && <>
       <div className="admin-deactivate-owner"><span>ADMINISTRADOR ASIGNADO</span><strong>{owner.firstName} {owner.lastName}</strong><small>{owner.email}</small></div>
       <div className="admin-deactivate-warning"><ShieldAlert size={21} /><p>El espacio de administración del negocio quedará bloqueado. Los clientes vinculados conservarán la consulta de su historial. Los datos y registros se conservarán.</p></div>
       {error && <p role="alert" className="auth-error">{error}</p>}
-      <div className="admin-dialog-footer"><button type="button" className="auth-secondary" disabled={pending} onClick={onClose}>Cancelar</button><button type="button" className="admin-danger-button" disabled={pending} onClick={() => void deactivate()}>{pending ? <LoaderCircle size={16} className="auth-spin" /> : <AlertTriangle size={16} />}{pending ? "Desactivando…" : "Confirmar desactivación"}</button></div>
+      <div className="admin-dialog-footer"><button type="button" className="admin-danger-button" disabled={pending} onClick={() => void deactivate()}>{pending ? <LoaderCircle size={16} className="auth-spin" /> : <AlertTriangle size={16} />}{pending ? "Desactivando…" : "Confirmar desactivación"}</button></div>
     </>}
   </AuthDialog>;
 }

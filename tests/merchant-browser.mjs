@@ -50,7 +50,7 @@ try {
         await dialog.locator("#customer-document").fill("12345678");
         assert.ok(await dialog.getByRole("button", { name: "Buscar DNI", exact: true }).isEnabled());
         assert.ok(await dialog.getByRole("button", { name: "Guardar cliente", exact: true }).isDisabled());
-        await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
+        await dialog.getByRole("button", { name: "Cerrar diálogo", exact: true }).click();
       }
       if (route === "productos") {
 
@@ -58,7 +58,7 @@ try {
         const dialog = page.getByRole("dialog", { name: "Nuevo producto o servicio", exact: true });
         await dialog.locator("#product-name").fill("Borrador sin guardar");
         assert.ok(await dialog.getByRole("button", { name: "Guardar artículo", exact: true }).isEnabled());
-        await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
+        await dialog.getByRole("button", { name: "Cerrar diálogo", exact: true }).click();
       }
     }
     await page.goto(`${base}/negocio/configuracion`);

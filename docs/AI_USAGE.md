@@ -1,5 +1,21 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Cierre explícito de formularios
+
+- Pedido: evitar el cierre accidental de formularios y usar la X para cerrarlos.
+- Cambio: el diálogo compartido ignora clics fuera, sobre su espacio vacío y Escape. Se retiraron botones Cancelar que cerraban formularios modales; se conservan guardados exitosos y acciones internas de retroceso/descarte. El menú móvil mantiene su comportamiento independiente.
+- Se actualizó la comprobación de interfaz existente para conservar el borrador tras Escape/clic fuera y cerrar mediante X. Sin cambios de datos remotos.
+- Integrante responsable y porcentaje real de apoyo: por completar por el equipo.
+
+
+## 29/11/2026 — Diagnóstico de clave inválida al guardar cliente
+
+- Pedido: investigar y resolver el error genérico de Supabase mostrado al guardar un cliente.
+- Evidencia de solo lectura: Auth con clave pública HTTP 200; Auth y REST LIMIT 0 con clave privada HTTP 401, `Invalid API key`. No se consultaron filas personales ni se crearon cuentas, pagos o ventas. La configuración privada actual está rechazada; no se comprobó el esquema ni el alta autenticada.
+- Aportes: mensaje específico para clave inválida en el adaptador HTTP y prueba de regresión. `.env.example` contenía credenciales y se sustituyó por placeholders; `.env.local` se conservó. Se actualizó PENDIENTES.md con el bloqueo confirmado y los pasos del responsable para corregirlo.
+- Integrante responsable, aceptación y porcentaje real de apoyo: por completar por el equipo.
+
+
 ## 29/11/2026 — Implementación de los flujos aprobados del comerciante
 
 - Herramienta: Codex. Pedido: aplicar todos los cambios de la propuesta de trece flujos, respetar la estructura y actualizar pendientes.

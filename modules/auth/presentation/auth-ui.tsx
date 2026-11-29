@@ -105,7 +105,7 @@ export function AuthDialog({ title, children, onClose, className = "" }: { title
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => { ref.current?.showModal(); }, []);
-  return <dialog ref={ref} className={`auth-dialog ${className}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}><div className="auth-dialog-heading"><h2 id={titleId}>{title}</h2><button type="button" onClick={onClose} aria-label="Cerrar diálogo"><X size={20} /></button></div>{children}</dialog>;
+  return <dialog ref={ref} className={`auth-dialog ${className}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); event.stopPropagation(); }}><div className="auth-dialog-heading"><h2 id={titleId}>{title}</h2><button type="button" onClick={onClose} aria-label="Cerrar diálogo"><X size={20} /></button></div>{children}</dialog>;
 }
 
 export function AccessNotice() { return <p className="auth-access-notice">Acceso seguro · cada negocio requiere habilitación del administrador global.</p>; }

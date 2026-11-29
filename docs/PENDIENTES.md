@@ -1,5 +1,20 @@
 # FinEz — Estado y pendientes reales
 
+## Ajuste de formularios: cierre mediante X
+
+29/11/2026. Los formularios modales compartidos ya no se cierran al pulsar Escape ni al hacer clic fuera o en un espacio vacío del diálogo. El cierre manual se hace con la X; se conservan cierres automáticos tras guardar correctamente. El menú móvil es independiente. No requiere migración. Verificado con los componentes reales y HTTP aislado en escritorio y móvil: Escape y clic fuera conservan el borrador, y la X lo cierra.
+
+
+## Diagnóstico actual: alta de cliente bloqueada por clave administrativa
+
+29/11/2026. Comprobación remota de solo lectura, sin consultar filas de clientes: la clave pública responde HTTP 200 en Auth; la clave privada configurada en `SUPABASE_SECRET_KEY` devuelve HTTP 401 con `Invalid API key` tanto en Auth como en REST. Por tanto, no se pudo comprobar el esquema con esa clave. No atribuir este error a las tasas de la captura ni a una migración faltante sin más evidencia.
+
+- Corregido el mensaje genérico: una clave API rechazada se identifica como problema de conexión/configuración, no de datos financieros.
+- Pendiente del responsable del proyecto: configurar en `.env.local` una clave privada válida del mismo proyecto que la URL y reiniciar Next.js; si se usa un despliegue, actualizar también su entorno privado y desplegar de nuevo.
+- Mantener abierto el formulario y reintentar tras resolver la configuración para conservar la clave de solicitud. No borrar cuentas ni crear otra con el mismo correo para intentar resolverlo.
+- Se retiraron valores de credenciales de `.env.example`, que vuelve a ser una plantilla. No se modificó `.env.local`, ninguna cuenta, contraseña ni datos remotos. No se verificó una nueva alta autenticada.
+
+
 Actualización: 29/11/2026. Implementación del backend basada en `FinEz.erd`, el informe adjunto `SI642_2026-20_Grupo5_NombreDelProyecto (4).pdf`, §§6.1, 6.3 y 6.4, y el enunciado. Esta revisión sustituye el estado anterior de listas vacías y guardado deshabilitado.
 
 ## Actualización: flujos del administrador de negocio completados en código

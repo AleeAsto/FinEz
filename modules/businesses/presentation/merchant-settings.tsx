@@ -49,7 +49,7 @@ function StoreEditor({ store, onClose, onSaved }: { store: StoreProfile; onClose
     <SelectField id="store-type" label="Giro comercial" hint="Actividad principal del establecimiento." value={draft.businessType} onChange={(e) => change("businessType", e.target.value)}>{businessTypes.map((type) => <option key={type}>{type}</option>)}</SelectField>
     <Field id="store-phone" label="Teléfono" hint="De 7 a 9 dígitos, sin prefijo de país." required value={draft.phone} onChange={(e) => change("phone", e.target.value)} />
     <Field id="store-address" label="Dirección" hint="Ubicación del local, si corresponde." optional maxLength={240} value={draft.address} onChange={(e) => change("address", e.target.value)} />
-    {error && <p className="m-error" role="alert">{error}</p>}<div className="m-dialog-actions"><button type="button" className="m-button secondary" onClick={onClose}>Cancelar</button><button className="m-button">{pending ? "Guardando…" : "Guardar datos"}</button></div>
+    {error && <p className="m-error" role="alert">{error}</p>}<div className="m-dialog-actions"><button className="m-button">{pending ? "Guardando…" : "Guardar datos"}</button></div>
   </fieldset></form></AuthDialog>;
 }
 function DefaultsForm({ storeId, section }: { storeId: string; section: "calendar" | "rates" }) {

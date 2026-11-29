@@ -29,6 +29,11 @@ describe("fronteras HTTP y contratos de autenticación", () => {
     expect(() => checkDatabase({ code: "23505", message: "private constraint contents" })).toThrow("RUC");
     expect(() => checkDatabase({ code: "42501", message: "private policy contents" })).toThrow("autorización");
   });
+  it("identifica una clave API rechazada sin confundirla con tasas o credenciales del cliente", () => {
+    expect(() => checkDatabase({ message: "Invalid API key" })).toThrow("clave API inválida");
+    try { checkDatabase({ message: "Invalid API key" }); }
+    catch (error) { expect(error).toHaveProperty("status", 503); }
+  });
   it("el registro no acepta roles privilegiados como parte del contrato", () => {
     const data = registrationSchema.parse({ firstName: "Ana", lastName: "Pérez", email: "ana@example.test", phone: "", password: "Testing123!", acceptedTerms: true,
       requestId: "20000000-0000-4000-8000-000000000001", role: "SYSTEM_ADMIN", is_global_admin: true,
