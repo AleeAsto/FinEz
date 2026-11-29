@@ -1,5 +1,11 @@
 import type { AuthService } from "../domain/auth";
-import { demoAuthService } from "../infrastructure/demo-auth-service";
+import { apiRequest, registrationAttempt } from "@/lib/api-client";
 
-// Single composition point for the future HTTP/Supabase adapter.
-export const authService: AuthService = demoAuthService;
+const attempt = registrationAttempt();
+export const authService: AuthService = {
+  login: (input) => apiRequest("/api/auth/login", "POST", input),
+  register: (input) => apiRequest("/api/auth/register", "POST", { ...input, requestId: attempt(input) }),
+  restoreSession: () => apiRequest("/api/auth/session"),
+  logout: () => apiRequest("/api/auth/logout", "POST"),
+  requestPasswordReset: (email) => apiRequest("/api/auth/reset", "POST", { email }),
+};

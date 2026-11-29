@@ -1,5 +1,20 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Restablecimiento autorizado del superadmin
+
+- Tras confirmar `invalid_credentials` y recibir autorización explícita, se estableció la contraseña indicada por el usuario en la identidad existente mediante Supabase Auth Admin API. No se borró la cuenta ni se modificaron perfiles, negocios o membresías.
+- Login por contraseña verificado correctamente con la clave pública del proyecto. Perfil ACTIVE y global; RPC de contextos devuelve SYSTEM_ADMIN. Se cerró únicamente la sesión de diagnóstico y se quitó el campo temporal de `.env.local`. Sin contraseñas/tokens en los resultados o documentación. La prueba fue por API; no se afirma una nueva prueba de navegador.
+
+## 29/11/2026 — Diagnóstico del login remoto
+
+- Se confirmó una identidad Auth con proveedor email, correo confirmado, sin bloqueo ni inicio de sesión exitoso previo. No se leyó ni cambió la contraseña. La lectura administrativa del perfil devolvió 403/42501 (`permission denied for table user`); eso no demuestra ausencia del perfil ni permite confirmar el permiso global.
+- El login convertía todos los errores Auth en credenciales incorrectas. Se separaron credenciales inválidas, correo no confirmado, cuenta bloqueada, límite de intentos y fallo del servicio; el diagnóstico de servidor registra solo código/estado. Se añadió una prueba de regresión. Falta que el usuario vuelva a intentar el login para identificar el error real; no se afirma acceso exitoso.
+
+## 29/11/2026 — Comprobación de conexión configurada por el usuario
+
+- Se leyó `.env.local` sin exponer valores de claves. Auth remoto respondió HTTP 200 y la clave administrativa fue aceptada. Se comprobó que no existen usuarios Auth ni tablas FinEz expuestas (GET HTTP 404/PGRST205). Una consulta HEAD inicial no permitió determinar existencia; se corroboró mediante GET antes de informar el resultado.
+- Pendiente: aplicar la migración versionada y crear el administrador global; no se crearon usuarios ni se modificó el esquema remoto durante esta comprobación.
+
 ## 29/11/2026 — Codex
 
 - Ajuste del ERD solicitado por el usuario: agregar `rate_cap` por la observación del profesor sobre validación del tope, recuperar los nombres de las tablas del modelo previo donde corresponde y mantener `audit_log` fuera del alcance. Documentación y referencias actualizadas; sin ejecutar migraciones ni modificar el código de la aplicación.
@@ -21,3 +36,17 @@
 - Decisiones: layout persistente de negocio; referencias separadas de autenticación, administración global y portal; identidades temporales solo para representar negocio/usuario; funciones de negocio pendientes.
 - Aceptación, correcciones adicionales y razones: pendientes de revisión del equipo.
 - Integrante responsable y porcentaje real de apoyo: por completar por el equipo; no se estiman ni atribuyen automáticamente.
+
+## 29/11/2026 — Codex: integración incremental Supabase
+
+- Pedido: sustituir autenticación/persistencia locales en login, registro y administración; mantener interfaz y preparar múltiples contextos, servidor y RLS. El usuario confirmó que no existe proyecto Supabase y pidió instrucciones para crearlo sin otro repositorio.
+- Aporte: migración de cuatro tablas propias, trigger de alta atómica, RPC y políticas RLS; rutas Next.js, cookies SSR, selector y solicitud de negocio adicional, recuperación y cambio de contraseña; .env.example y guía de configuración. Sin contraseñas propias, cuentas demo migradas, módulos financieros, Reportes ni audit_log.
+- Correcciones: conservar adaptador demo como histórico fuera de composición; corregir ayuda faltante en diálogos administrativos; documentar ajustes ERD antes de escribir SQL; usar la clave secret solo en servidor. Corregidos selector de campo de la prueba de navegador y aviso de enlace inválido conforme a ESLint.
+- Verificación: build, TypeScript, ESLint, cuatro pruebas Vitest, PostgreSQL 18 efímero para migración/RLS/transacciones y Edge headless escritorio/móvil sin backend configurado. No se verificaron Auth/correo Supabase remotos ni persistencia entre sesiones autenticadas reales.
+- Herramientas: Codex, terminal local, documentación Next.js instalada, documentación oficial Supabase y Playwright del runtime. No se modificaron dependencias ni lockfile, ni se hicieron commits/push.
+- Aceptación del equipo, integrante responsable y porcentaje real: pendientes de completar por el equipo.
+
+## 29/11/2026 — Cambio de entorno solicitado
+
+- Se comprobó la disponibilidad local: Docker ausente y WSL sin instalar. Se ejecutó Supabase CLI 3.4.0, sin login ni vínculo remoto; el arranque local falló por falta de Docker.
+- El usuario canceló la preparación local y eligió Supabase en la nube. Se retiraron únicamente los scripts, configuración local y fixtures recién añadidos; se restauró la plantilla de entorno para nube y se conservaron la integración, migración y cambios previos. No se instaló Docker/WSL ni se creó un proyecto remoto.

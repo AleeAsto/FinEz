@@ -35,10 +35,8 @@ export function BusinessAdministration() {
       finally { if (current) setLoading(false); }
     }
     void load();
-    const onStorage = (event: StorageEvent) => { if (event.key === null || ["finez.demo.registrations.v1", "finez.demo.primary-business.v1"].includes(event.key)) void load(); };
-    window.addEventListener("storage", onStorage);
     window.addEventListener("focus", load);
-    return () => { current = false; window.removeEventListener("storage", onStorage); window.removeEventListener("focus", load); };
+    return () => { current = false; window.removeEventListener("focus", load); };
   }, []);
 
   async function refresh() {
@@ -56,7 +54,7 @@ export function BusinessAdministration() {
     try {
       await businessAdministrationService.activateStore(registration.store.id);
       setRegistrations(await businessAdministrationService.listRegistrations());
-      setNotice(`${registration.store.commercialName} está activo. ${registration.owner.email} ya puede iniciar sesión con su contraseña de registro.`);
+      setNotice(`${registration.store.commercialName} está activo. ${registration.owner.email} ya tiene habilitado el espacio de gestión.`);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo activar el negocio."); }
     finally { setActivating(null); }
   }
@@ -106,7 +104,7 @@ export function BusinessAdministration() {
       </tbody></table></div>
       <div className="admin-table-footer"><p>Mostrando <strong>{visible.length ? offset + 1 : 0} – {offset + rows.length}</strong> de <strong>{visible.length}</strong> negocios registrados</p><nav aria-label="Paginación de negocios"><button type="button" onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1}><ChevronLeft size={13} />Anterior</button>{pageNumbers.map((number) => <button type="button" key={number} className={number === currentPage ? "current" : ""} aria-current={number === currentPage ? "page" : undefined} aria-label={`Página ${number}`} onClick={() => setPage(number)}>{number}</button>)}<button type="button" onClick={() => setPage(currentPage + 1)} disabled={currentPage === pages}>Siguiente<ChevronRight size={13} /></button></nav></div>
     </section>
-    <div className="admin-bottom-note"><Info size={20} /><p>Los comercios registrados gestionan sus créditos en soles (S/), con las condiciones y tasas pactadas para cada cliente.</p><span>ENTORNO DE DEMOSTRACIÓN <i /></span></div>
+    <div className="admin-bottom-note"><Info size={20} /><p>Los comercios registrados gestionan sus créditos en soles (S/), con las condiciones y tasas pactadas para cada cliente.</p><span>SUPABASE <i /></span></div>
     {createOpen && <AdminBusinessForm onClose={() => setCreateOpen(false)} onCreated={async () => { setCreateOpen(false); clearFilters(); await refresh(); setNotice("Negocio registrado y activado. Su administrador ya puede iniciar sesión."); }} />}
     {selection && <BusinessActionDialog key={`${selection.action}-${selection.registration.store.id}`} action={selection.action} registration={selection.registration} onClose={() => setSelection(null)} onSaved={async (message) => { setSelection(null); await refresh(); setNotice(message); }} />}
   </section>;

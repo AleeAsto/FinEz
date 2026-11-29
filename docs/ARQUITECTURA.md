@@ -83,3 +83,9 @@ Un cliente tiene muchas ventas; venta muchas líneas y obligaciones; pago muchas
 - Fase 5: `npm run build`, `npx tsc --noEmit`, lint según package.json, `npx vitest run`, demo y README con pasos reproducibles. Si falta servicio externo, reportar qué pruebas no se ejecutaron. Actualizar ERD y documentación final a lo realmente implementado.
 
 No crear módulo independiente de reportes ni exportaciones, no hacer cambios destructivos, no añadir infraestructura compleja. Mantener commits pequeños y coherentes. Separar datos de demostración de producción.
+
+## Estado incremental de Supabase (29/11/2026)
+
+Integración de identidad y administración implementada en este mismo Next.js, sin servidor ni repositorio adicionales. Route Handlers en `app/api`, verificación de identidad en `modules/auth/application/server-session.ts`, clientes exclusivos del servidor en `lib/supabase`, renovación en `proxy.ts`, RLS/RPC en migración versionada. `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` identifica el proyecto; `SUPABASE_SECRET_KEY` es la credencial privilegiada exclusiva del servidor para altas globales. No se requieren credenciales DB en runtime. Las APIs verifican Origin y autorización en cada operación; las guardas visuales/layouts complementan la capa de datos.
+
+La integración y pruebas locales están preparadas; el proyecto Supabase remoto todavía no existe. `docs/SUPABASE.md` concentra configuración, pasos de migración, políticas y límites verificados. El resto del modelo financiero sigue pendiente.
