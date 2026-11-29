@@ -1,13 +1,15 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { FieldHelp } from "@/modules/auth/presentation/auth-ui";
 
 export function PageHeading({ title, description, children, eyebrow, titleBadge }: { title: string; description?: string; children?: ReactNode; eyebrow?: string; titleBadge?: ReactNode }) {
   return <div className="m-page-heading">{eyebrow && <p className="m-eyebrow">{eyebrow}</p>}<div><div><div className="m-title-with-badge"><h1>{title}</h1>{titleBadge}</div>{description && <p>{description}</p>}</div>{children && <div className="m-heading-actions">{children}</div>}</div></div>;
 }
 export function SearchBox({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (value: string) => void }) {
-  return <div className="m-search"><Search size={17} /><input type="search" aria-label={label} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} /></div>;
+  const helpId = useId();
+  return <div className="m-search"><Search size={17} /><input type="search" aria-describedby={helpId} aria-label={label} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} /><FieldHelp id={helpId} label={label} text="Escribe parte de los datos indicados para filtrar la lista. Borra el texto para volver a mostrar todos los registros." /></div>;
 }
 export function Tabs({ options, value, onChange, label = "Filtros" }: { options: { value: string; label: string; count?: number }[]; value: string; onChange: (value: string) => void; label?: string }) {
   return <div className="m-tabs" role="group" aria-label={label}>{options.map((option) => <button key={option.value} type="button" aria-pressed={value === option.value} className={value === option.value ? "selected" : ""} onClick={() => onChange(option.value)}>{option.label}{option.count !== undefined && <span>{option.count}</span>}</button>)}</div>;

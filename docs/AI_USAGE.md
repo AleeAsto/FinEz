@@ -1,5 +1,13 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Integración de feat/business-admin-flow en develop
+
+- Pedido: mergear la rama actual a develop y resolver conflictos si fuese necesario.
+- Se actualizó develop local con origin/develop y se combinaron seis archivos en conflicto. Se conservaron selector compacto/portal, imágenes y vista previa del catálogo, ProductInput con código opcional y normalización de textos, junto con validaciones financieras, ayudas y cierre explícito de formularios. Se conservaron ambos registros de documentación.
+- Integración local, sin push ni cambios de Supabase. Verificación del resultado mediante TypeScript, build, ESLint y Vitest; resultados comunicados al finalizar.
+- Integrante responsable y porcentaje real: por completar por el equipo.
+
+
 ## 29/11/2026 — Campos completos del catálogo
 
 - Herramienta: Codex. Pedido: incorporar los campos de productos ausentes en el formulario básico.
@@ -15,6 +23,40 @@
 - Adaptaciones: sin exportación, conforme al alcance del MVP. Crédito disponible calculado con capital pendiente, según la regla existente; las cuotas pactadas se distinguen de los recargos por atraso. No se inventa una sincronización ni una fecha de corte cuando no existe snapshot; los recargos vencidos se determinan al cobro.
 - Validación: TypeScript, ESLint, build y 20 pruebas Vitest correctos. Chrome sin interfaz, con ruta temporal y datos ficticios (retirada al finalizar): escritorio a 1280 px y móvil a 390/320 px; pestañas, teclado, detalle, Escape, pagos, vencidos, estados vacíos, carga de SVG y ausencia de desbordamiento horizontal de página. No se utilizaron cuentas reales ni se escribieron datos remotos. El recorrido autenticado real queda por comprobar con una cuenta de cliente.
 - Integrante responsable y porcentaje real de apoyo: completar por el equipo.
+
+## 29/11/2026 — Cierre explícito de formularios
+
+- Pedido: evitar el cierre accidental de formularios y usar la X para cerrarlos.
+- Cambio: el diálogo compartido ignora clics fuera, sobre su espacio vacío y Escape. Se retiraron botones Cancelar que cerraban formularios modales; se conservan guardados exitosos y acciones internas de retroceso/descarte. El menú móvil mantiene su comportamiento independiente.
+- Se actualizó la comprobación de interfaz existente para conservar el borrador tras Escape/clic fuera y cerrar mediante X. Sin cambios de datos remotos.
+- Integrante responsable y porcentaje real de apoyo: por completar por el equipo.
+
+
+## 29/11/2026 — Diagnóstico de clave inválida al guardar cliente
+
+- Pedido: investigar y resolver el error genérico de Supabase mostrado al guardar un cliente.
+- Evidencia de solo lectura: Auth con clave pública HTTP 200; Auth y REST LIMIT 0 con clave privada HTTP 401, `Invalid API key`. No se consultaron filas personales ni se crearon cuentas, pagos o ventas. La configuración privada actual está rechazada; no se comprobó el esquema ni el alta autenticada.
+- Aportes: mensaje específico para clave inválida en el adaptador HTTP y prueba de regresión. `.env.example` contenía credenciales y se sustituyó por placeholders; `.env.local` se conservó. Se actualizó PENDIENTES.md con el bloqueo confirmado y los pasos del responsable para corregirlo.
+- Integrante responsable, aceptación y porcentaje real de apoyo: por completar por el equipo.
+
+
+## 29/11/2026 — Implementación de los flujos aprobados del comerciante
+
+- Herramienta: Codex. Pedido: aplicar todos los cambios de la propuesta de trece flujos, respetar la estructura y actualizar pendientes.
+- Aportes: Configuración completa, editor común de condiciones/tasas y defaults reales en el alta por DNI; catálogo completo; cuenta corriente de cliente; contrato histórico, filtros/detalles al corte, liquidación consultada al servidor y recibos con imputaciones. Migración 009 para datos comerciales y perfil propios con autorización SQL y enriquecimiento histórico del workspace. Sin cambiar el motor financiero ni ampliar los módulos excluidos.
+- Correcciones: conservar la clave de cobro hasta recuperar el recibo tras una respuesta ambigua; impedir elevación de rol, edición ajena y cambio de habilitación desde edición comercial; excluir membresías revocadas; evitar que defaults tardíos reemplacen condiciones de una ficha encontrada; permitir tres decimales en cantidades y separar pago único del selector de cuotas; IDs únicos en diálogos anidados y ayuda cerrada oculta pese a estilos de tablas. Retirado Exportar del historial por el alcance acordado.
+- Verificación: build de producción, TypeScript, ESLint, 23 pruebas Vitest; PostgreSQL 18 temporal con nueve migraciones, escenarios A/B, RLS, edición propia y concurrencia. Edge headless escritorio/móvil con componentes reales y API aislada para los nuevos flujos; revisión de capturas. Build real sin sesión: ayudas y rechazo CSRF/anónimo de APIs nuevas. La prueba autenticada de lectura existente se actualizó, pero no se ejecutó contra cuentas remotas.
+- Entorno: el sandbox bloqueó inicialmente PostgreSQL y Edge; se repitieron con permisos de ejecución. Un fallo de Turbopack al iniciar su proceso CSS se corrigió regenerando solo cachés de compilación comprobadas dentro del workspace; se conservó la configuración. No se alteraron variables privadas ni se añadieron dependencias.
+- No se aplicaron migraciones ni se crearon/modificaron cuentas, contraseñas o movimientos en Supabase remoto. Pendiente aplicar 009 y verificar recorridos autenticados, topes y Cron reales. Sin commit ni push; se conservaron cambios previos en tmp/pdfs.
+- Aceptación final, integrante responsable y porcentaje real: por completar por el equipo; no se inventan.
+
+## 29/11/2026 — Propuesta de flujos del administrador de negocio
+
+- Herramienta: Codex. Pedido: revisar el proyecto, los Markdown de docs, el informe actual y Figma mockup por mockup; proponer flujos con sus activadores antes de implementar y actualizar pendientes.
+- Aportes: revisión estática de rutas, formularios, servicios y migraciones; contraste con enunciado e informe actual (5), de 55 páginas, disponible en Descargas; revisión individual de los 16 frames del comerciante en Chrome, con autorización del usuario y sin editar Figma. Se usaron las habilidades de gestión de plugins, PDF y uso del navegador; el plugin de Figma no está conectado.
+- Resultado: propuesta por aprobar en PENDIENTES.md, diferenciando operaciones existentes de formularios, consultas y conexiones pendientes; actualización de evidencia de FIGMA_MAP.md. Se conservan restricciones de roles, historia, prepago diferido y módulos excluidos. Sin cambios de código, dependencias, datos/Auth remotos, commits ni push.
+- Verificación: inspección estática y visual de Figma; lectura de restricciones y casos del informe. No se ejecutaron compilación ni pruebas ni se confirmó despliegue remoto durante esta fase documental.
+- Aceptación, integrante responsable y porcentaje real: pendientes del usuario/equipo; no se estiman automáticamente.
 
 ## 29/11/2026 — Sincronización de metadatos de cuentas nuevas
 

@@ -6,7 +6,7 @@ const amount = z.string().regex(/^\d{1,10}(\.\d{1,2})?$/, "Indica un importe vá
 const rate = z.string().regex(/^\d{1}(\.\d{1,16})?$/, "Indica la tasa como fracción decimal, por ejemplo 0.24.");
 const period = z.union([z.literal(1), z.literal(30), z.literal(60), z.literal(90), z.literal(180), z.literal(360)]);
 export const conditionsSchema = z.object({
-  currency: z.enum(["PEN", "USD"]), credit_limit: amount,
+  currency: z.enum(["PEN", "USD"]), credit_limit: amount.pipe(z.string().refine((v) => decimal(v).gt(0), "El límite debe ser mayor que cero.")),
   max_installments: z.number().int().min(1).max(36),
   cutoff_day: z.number().int().min(1).max(30), cutoff_time: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/),
   payment_day: z.number().int().min(1).max(30),
@@ -32,7 +32,12 @@ export const productSchema = z.object({
   description: z.string().max(120).optional(), brand: z.string().max(80).optional(), supplier: z.string().max(160).optional(),
   image_url: z.union([z.url().startsWith("https://").max(255), z.literal("")]).optional(),
   cash_price: amount, credit_price: amount, allow_single_payment: z.boolean(), allow_installments: z.boolean(),
-}).refine((v) => v.allow_single_payment || v.allow_installments, "Habilita alguna modalidad.");
+}).refine((v) => v.allow_single_payment || v.allow_installments, "Habilita alguna modalidad.")
+  .superRefine((v, ctx) => {
+    if (!amount.safeParse(v.cash_price).success || !amount.safeParse(v.credit_price).success) return;
+    if (!decimal(v.cash_price).gt(0)) ctx.addIssue({ code: "custom", path: ["cash_price"], message: "El precio al contado debe ser mayor que cero." });
+    if (decimal(v.credit_price).lt(v.cash_price)) ctx.addIssue({ code: "custom", path: ["credit_price"], message: "El precio de lista debe ser igual o mayor al contado." });
+  });
 export const saleSchema = z.object({
   id: z.uuid(), customer_id: z.uuid(), purchased_at: z.iso.datetime({ offset: true }),
   payment_mode: z.enum(["SINGLE", "INSTALLMENTS"]), down_payment: amount,

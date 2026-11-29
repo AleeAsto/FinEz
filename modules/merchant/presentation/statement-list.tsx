@@ -1,23 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { currency, dateLabel, settle, sum, today } from "../domain/finance";
-import type { Workspace } from "../domain/models";
+import { useId, useState } from "react";
+import { AuthDialog, Field } from "@/modules/auth/presentation/auth-ui";
+import { currency, dateLabel, decimal, today } from "../domain/finance";
+import type { Sale, Statement, Workspace } from "../domain/models";
+import { SelectField } from "./conditions-editor";
+import { Badge, EmptyRow } from "./ui";
+import { SaleDetail } from "./sale-detail";
+import { Liquidation, useFinancialQuote } from "./liquidation";
 
-export function StatementList({ data }: { data: Workspace }) {
-  return <section className="m-panel"><h2>Listados históricos al corte</h2><p className="m-muted">Cada listado conserva los importes originales. La liquidación actual se calcula aparte, sin sumar nuevamente los atrasos de otros listados.</p>
-    {!data.statements?.length && <p>No hay cortes generados. Su generación requiere el proceso programado de Supabase.</p>}
-    {data.statements?.map((statement) => {
-      const customer = data.customers.find((c) => c.id === statement.customer_id);
-      const current = data.obligations.filter((q) => q.customerId === statement.customer_id && !q.paid && q.dueDate <= today());
-      return <details key={statement.id}><summary>{customer?.name} · Corte {new Date(statement.cutoff_at).toLocaleString("es-PE", { timeZone: "America/Lima" })} · Original: {currency(statement.total_snapshot, statement.currency)}</summary>
-        <p>Fecha de pago: {dateLabel(statement.payment_date)}. Liquidación de las obligaciones exigibles hoy: {currency(sum(current.map((q) => settle(q, today()).amount)), statement.currency)}.</p>
-        <div className="m-table-scroll"><table className="m-table"><thead><tr><th>COMPRA</th><th>TIPO</th><th>VENCIMIENTO</th><th>CAPITAL</th><th>INTERÉS ORIGINAL</th><th>TOTAL ORIGINAL</th></tr></thead><tbody>{statement.items.map((item) => {
-          const q = data.obligations.find((q) => q.id === item.schedule_id); const s = data.sales.find((s) => s.id === q?.saleId);
-          return <tr key={item.id}><td>{s ? `${dateLabel(s.date)} · ${s.code}` : "—"}</td><td>{item.item_kind === "ARREARS" ? "Atraso anterior" : "Ciclo"}</td><td>{dateLabel(q?.dueDate ?? "")}</td><td>{currency(item.principal_snapshot, statement.currency)}</td><td>{currency(item.ordinary_interest_snapshot, statement.currency)}</td><td>{currency(item.total_snapshot, statement.currency)}</td></tr>;
-        })}</tbody></table></div>
-        {current[0] && <Link className="m-button small" href={`/negocio/cobros/registro?obligacion=${current[0].id}`}>Revisar liquidación y cobrar</Link>}
-      </details>;
-    })}
-  </section>;
+export function StatementList({ data, customerId }: { data: Workspace; customerId?: string }) {
+  const prefix = useId(); const [customer, setCustomer] = useState(customerId ?? ""), [period, setPeriod] = useState(""), [status, setStatus] = useState(""), [selected, setSelected] = useState<Statement | null>(null);
+  const state = (s: Statement) => { const pending = s.items.map((i) => data.obligations.find((q) => q.id === i.schedule_id)).filter((q) => q && !q.paid); return !pending.length ? "PAID" : pending.some((q) => q!.dueDate < today()) ? "OVERDUE" : "PENDING"; };
+  const statements = (data.statements ?? []).filter((s) => (!customer || s.customer_id === customer) && (!period || s.cycle_month.slice(0,7) === period) && (!status || state(s) === status));
+  return <section className="m-panel"><h2>Listados de pago al corte</h2><p className="m-muted">Cada listado conserva los importes del cierre. Los pagos posteriores se reflejan en la liquidación actual; los atrasos referenciados no generan deuda duplicada.</p><div className="m-form-grid">
+    {!customerId && <SelectField id={`${prefix}-customer`} label="Cliente" hint="Selecciona una ficha del negocio para consultar sus cierres mensuales." value={customer} onChange={(e) => setCustomer(e.target.value)}><option value="">Todos los clientes</option>{data.customers.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.document}</option>)}</SelectField>}
+    <SelectField id={`${prefix}-period`} label="Periodo del corte" hint="Mes al que pertenece el cierre, que puede diferir del mes de compra o de pago." value={period} onChange={(e) => setPeriod(e.target.value)}><option value="">Todos los periodos</option>{[...new Set((data.statements ?? []).filter((s) => !customer || s.customer_id === customer).map((s) => s.cycle_month.slice(0,7)))].sort().reverse().map((p) => <option key={p}>{p}</option>)}</SelectField>
+    <SelectField id={`${prefix}-state`} label="Estado actual" hint="Se deriva de las obligaciones del listado y sus pagos; el original del cierre se conserva." value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Todos</option><option value="PENDING">Pendiente</option><option value="OVERDUE">Vencido</option><option value="PAID">Pagado</option></SelectField>
+  </div><div className="m-table-scroll"><table className="m-table"><thead><tr><th>CLIENTE</th><th>CORTE (LIMA)</th><th>PAGO PACTADO</th><th>TOTAL ORIGINAL</th><th>ESTADO ACTUAL</th><th>ACCIÓN</th></tr></thead><tbody>{statements.length ? statements.map((s) => <tr key={s.id}><td>{data.customers.find((c) => c.id === s.customer_id)?.name}</td><td>{new Date(s.cutoff_at).toLocaleString("es-PE",{timeZone:"America/Lima"})}</td><td>{dateLabel(s.payment_date)}</td><td>{currency(s.total_snapshot,s.currency)}</td><td><Badge tone={state(s) === "PAID" ? "green" : state(s) === "OVERDUE" ? "red" : "blue"}>{state(s) === "PAID" ? "Pagado" : state(s) === "OVERDUE" ? "Vencido" : "Pendiente"}</Badge></td><td><button type="button" className="m-button small" onClick={() => setSelected(s)}>Ver detalle</button></td></tr>) : <EmptyRow columns={6}>No hay listados para estos filtros. Los cortes se generan mediante el proceso programado.</EmptyRow>}</tbody></table></div>{selected && <StatementDetail data={data} statement={selected} onClose={() => setSelected(null)} />}</section>;
+}
+function StatementDetail({ data, statement: s, onClose }: { data: Workspace; statement: Statement; onClose: () => void }) {
+  const [date, setDate] = useState(today()), [sale, setSale] = useState<Sale | null>(null);
+  const { quote, error, retry } = useFinancialQuote(data.storeId,s.customer_id,date);
+  return <AuthDialog title="Detalle del listado al corte" className="m-sale-dialog" onClose={onClose}><p>{data.customers.find((c) => c.id === s.customer_id)?.name} · {new Date(s.cutoff_at).toLocaleString("es-PE",{timeZone:"America/Lima"})} · Pago pactado: {dateLabel(s.payment_date)}</p><h3 className="m-section-title">Original inmutable del cierre</h3><div className="m-table-scroll"><table className="m-table"><thead><tr><th>COMPRA / ARTÍCULOS</th><th>ORIGEN</th><th>MODALIDAD / CUOTA</th><th>VENCIMIENTO</th><th>DÍAS</th><th>CAPITAL</th><th>INTERÉS</th><th>TOTAL</th><th>ACCIÓN</th></tr></thead><tbody>{s.items.map((i) => {
+    const q = data.obligations.find((q) => q.id === i.schedule_id), sale = data.sales.find((sale) => sale.id === q?.saleId);
+    return <tr key={i.id}><td>{dateLabel(sale?.date ?? "")} · {sale?.code}<small>{sale?.items.map((item) => item.name).join(", ")}</small><small>TED comp. {i.comp_ted_snapshot ? decimal(i.comp_ted_snapshot).mul(100).toFixed(7) + "%" : "—"} · mora {i.mora_ted_snapshot ? decimal(i.mora_ted_snapshot).mul(100).toFixed(7) + "%" : "—"}</small></td><td>{i.item_kind === "ARREARS" ? "Atraso anterior" : "Ciclo"}</td><td>{sale?.mode === "SINGLE" ? "Pago único" : `Cuota ${q?.number}/${sale?.schedule.length}`}</td><td>{dateLabel(i.due_date_snapshot ?? q?.dueDate ?? "")}</td><td>{i.calculation_days ?? "—"}</td><td>{currency(i.principal_snapshot,s.currency)}</td><td>{currency(i.ordinary_interest_snapshot,s.currency)}</td><td>{currency(i.total_snapshot,s.currency)}</td><td>{sale && <button type="button" className="m-button small outline" onClick={() => setSale(sale)}>Ver venta</button>}</td></tr>;
+  })}</tbody></table></div><p><strong>Total original: {currency(s.total_snapshot,s.currency)}</strong></p><h3 className="m-section-title">Liquidación actualizada del cliente</h3><p className="m-muted">Incluye todas las obligaciones pendientes exigibles a la fecha, también las de otros cortes. No se suma al total original.</p><Field id={`statement-date-${s.id}`} label="Fecha de liquidación" hint="Consulta el total exigible según pagos registrados actualmente. La liquidación no reescribe el cierre ni reconstruye pagos ya realizados." type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} />{error && <p role="alert" className="m-error">{error} <button type="button" onClick={retry} className="m-button small outline">Reintentar</button></p>}{!error && !quote && <p role="status">Consultando liquidación…</p>}{quote && <Liquidation data={data} quote={quote} currencyCode={s.currency} />}<div className="m-dialog-actions"><button type="button" className="m-button secondary" onClick={onClose}>Cerrar detalle</button>{quote && quote.rows.length > 0 && <Link className="m-button" href={`/negocio/cobros/registro?cliente=${s.customer_id}&fecha=${date}`}>Registrar cobro</Link>}</div>{sale && <SaleDetail sale={sale} onClose={() => setSale(null)} />}</AuthDialog>;
 }

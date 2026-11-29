@@ -152,3 +152,5 @@
   .auth-login-link { font-size:11px; }
 }
 @media (prefers-reduced-motion:reduce) { .auth-spin { animation:none; } .auth-progress > span,.auth-field input { transition:none; } }
+
+.auth-tooltip:not(:popover-open) { display:none; }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { checkOrigin, checkDatabase, failure } from "../lib/http";
-import { loginSchema, registrationSchema } from "../modules/auth/application/validation";
+import { loginSchema, registrationSchema, profileSchema, changePasswordSchema } from "../modules/auth/application/validation";
 import { loginError } from "../modules/auth/application/login-error";
 
 describe("fronteras HTTP y contratos de autenticación", () => {
@@ -29,6 +29,11 @@ describe("fronteras HTTP y contratos de autenticación", () => {
     expect(() => checkDatabase({ code: "23505", message: "private constraint contents" })).toThrow("RUC");
     expect(() => checkDatabase({ code: "42501", message: "private policy contents" })).toThrow("autorización");
   });
+  it("identifica una clave API rechazada sin confundirla con tasas o credenciales del cliente", () => {
+    expect(() => checkDatabase({ message: "Invalid API key" })).toThrow("clave API inválida");
+    try { checkDatabase({ message: "Invalid API key" }); }
+    catch (error) { expect(error).toHaveProperty("status", 503); }
+  });
   it("el registro no acepta roles privilegiados como parte del contrato", () => {
     const data = registrationSchema.parse({ firstName: "Ana", lastName: "Pérez", email: "ana@example.test", phone: "", password: "Testing123!", acceptedTerms: true,
       requestId: "20000000-0000-4000-8000-000000000001", role: "SYSTEM_ADMIN", is_global_admin: true,
@@ -38,4 +43,10 @@ describe("fronteras HTTP y contratos de autenticación", () => {
     expect(data).not.toHaveProperty("is_global_admin");
     expect(data.store).not.toHaveProperty("status");
   });
+});
+
+it("perfil propio no transporta privilegios y el cambio exige una contraseña diferente y confirmada", () => {
+  expect(profileSchema.parse({ firstName: "Ana", lastName: "Pérez", phone: "987654321", is_global_admin: true, status: "INACTIVE", userId: "other" })).toEqual({ firstName: "Ana", lastName: "Pérez", phone: "987654321" });
+  expect(changePasswordSchema.safeParse({ currentPassword: "Testing123!", password: "Testing123!", confirmPassword: "Testing123!" }).success).toBe(false);
+  expect(changePasswordSchema.safeParse({ currentPassword: "Testing123!", password: "Testing456!", confirmPassword: "different" }).success).toBe(false);
 });

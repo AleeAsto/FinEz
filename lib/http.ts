@@ -13,6 +13,7 @@ export function checkOrigin(request: NextRequest) {
 
 export function checkDatabase(error: { code?: string; message: string } | null) {
   if (!error) return;
+  if (/invalid api key/i.test(error.message)) throw new HttpError("Supabase rechazó la conexión por una clave API inválida. El administrador debe corregir la configuración antes de reintentar.", 503);
   if (error.code === "42501") throw new HttpError("No tienes autorización para esta operación.", 403);
   if (error.code === "23505") throw new HttpError("El documento, código, RUC o clave de solicitud ya están registrados.", 409);
   if (error.code === "22023") throw new HttpError(error.message, 422);

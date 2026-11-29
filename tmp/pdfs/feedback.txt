@@ -1,5 +1,5 @@
 
-=== PAGINA PDF 1 ===
+--- PAGINA PDF 1 ---
 0.5 1 0.5 1 2 1 1
 DEFINICIONES GENERALES Y CONCEPTOS BÁSICOS MARCO LEGAL MARCO TEÓRICO 
 Carátula Introducción Índice Objetivo del estudiante
@@ -30,7 +30,7 @@ BUEN NIVEL
 EXCELENTE 
 (1)
 
-=== PAGINA PDF 2 ===
+--- PAGINA PDF 2 ---
 N° GRUPO
 5
 2 2 2 2 2 2 1 20
@@ -87,7 +87,7 @@ BUEN NIVEL
 EXCELENTE 
 (2)
 
-=== PAGINA PDF 3 ===
+--- PAGINA PDF 3 ---
 RETROALIMENTACIÓN
 Grupo 5:
  El informe tiene 42 páginas, y su índice termina en la página 6, por lo tanto,  
@@ -130,6 +130,6 @@ y efectiva). Además, su tabla producto debe estar separado precio contado y
 precio lista crédito, y recuerden el administrador del sistema es quien maneja la 
 plataforma y da de alta las tiendas, por lo tanto, no pertenece a ninguna tienda. 
 
-=== PAGINA PDF 4 ===
+--- PAGINA PDF 4 ---
 Sin embargo, en su tabla de usuarios el campo de la tienda (id_store) es  
 obligatorio; debe poder quedar vacío para ese usuario.

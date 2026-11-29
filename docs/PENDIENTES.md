@@ -1,15 +1,67 @@
 # FinEz — Estado y pendientes reales
 
+## Ajuste de formularios: cierre mediante X
+
+29/11/2026. Los formularios modales compartidos ya no se cierran al pulsar Escape ni al hacer clic fuera o en un espacio vacío del diálogo. El cierre manual se hace con la X; se conservan cierres automáticos tras guardar correctamente. El menú móvil es independiente. No requiere migración. Verificado con los componentes reales y HTTP aislado en escritorio y móvil: Escape y clic fuera conservan el borrador, y la X lo cierra.
+
+
+## Diagnóstico actual: alta de cliente bloqueada por clave administrativa
+
+29/11/2026. Comprobación remota de solo lectura, sin consultar filas de clientes: la clave pública responde HTTP 200 en Auth; la clave privada configurada en `SUPABASE_SECRET_KEY` devuelve HTTP 401 con `Invalid API key` tanto en Auth como en REST. Por tanto, no se pudo comprobar el esquema con esa clave. No atribuir este error a las tasas de la captura ni a una migración faltante sin más evidencia.
+
+- Corregido el mensaje genérico: una clave API rechazada se identifica como problema de conexión/configuración, no de datos financieros.
+- Pendiente del responsable del proyecto: configurar en `.env.local` una clave privada válida del mismo proyecto que la URL y reiniciar Next.js; si se usa un despliegue, actualizar también su entorno privado y desplegar de nuevo.
+- Mantener abierto el formulario y reintentar tras resolver la configuración para conservar la clave de solicitud. No borrar cuentas ni crear otra con el mismo correo para intentar resolverlo.
+- Se retiraron valores de credenciales de `.env.example`, que vuelve a ser una plantilla. No se modificó `.env.local`, ninguna cuenta, contraseña ni datos remotos. No se verificó una nueva alta autenticada.
+
+
 Actualización: 29/11/2026. Implementación del backend basada en `FinEz.erd`, el informe adjunto `SI642_2026-20_Grupo5_NombreDelProyecto (4).pdf`, §§6.1, 6.3 y 6.4, y el enunciado. Esta revisión sustituye el estado anterior de listas vacías y guardado deshabilitado.
 
-### Actualización posterior: interfaz de topes
+## Actualización: flujos del administrador de negocio completados en código
+
+29/11/2026. El usuario aprobó la propuesta de trece flujos de la revisión anterior y pidió implementarlos manteniendo la estructura del proyecto. Se reutilizaron las referencias de los 16 frames del comerciante revisados individualmente y el informe actual (5), de 55 páginas. Se conservan el motor financiero, las capas, la API financiera y el aislamiento por negocio.
+
+| Flujo y activador | Resultado implementado |
+| --- | --- |
+| Configuración → Mis negocios | Tarjetas reales, datos/estados, selección de contexto autorizado, edición comercial y solicitud adicional pendiente de habilitación global. Se omiten membresías revocadas; el comerciante no activa ni da de baja establecimientos. |
+| Configuración → Condiciones de crédito → Guardar condiciones | Lectura y escritura de la plantilla completa mediante `store_defaults`; moneda, límite, máximo de cuotas y calendario. Descartar restaura lo guardado. Solo afecta nuevas fichas. |
+| Configuración → Tasas de interés | Editor compartido nominal/efectiva, porcentaje, periodo y capitalización independientes, equivalencias TEA/TEM/TED y consulta de topes. El servidor valida vigencia y máximos al guardar. Las dos pestañas comparten una plantilla y un guardado completo. |
+| Configuración → Mi cuenta → Guardar datos personales | Nombres, apellidos y teléfono propios; correo de consulta. Refresco de la sesión sin exponer modificación de roles o identidad ajena. |
+| Mi cuenta → Actualizar contraseña | Contraseña actual, nueva y confirmación; validación, comprobación con Auth y cierre de otras sesiones. Si el cierre falla después del cambio se informa que la contraseña sí cambió. No es recuperación por correo. |
+| Clientes → Nuevo cliente → Buscar DNI / Editar | Se mantiene alta/reutilización por DNI, identidad presencial y contraseña provisional solo para cuentas nuevas. Se cargan defaults reales y se editan condiciones completas; sin plantilla se exige completar el límite. Una búsqueda de ficha existente conserva sus propias condiciones. |
+| Clientes → Detalle → Compras / Obligaciones / Listados / Pagos | Cuenta corriente con movimientos del cliente y navegación a contrato, cronograma, corte, liquidación y recibo. Diálogos anidados con identificadores accesibles únicos. |
+| Clientes → Inactivos / Activar / Desactivar / Habilitar acceso | Filtro explícito de inactivos y recorridos existentes conservados. Se mantiene eliminación exclusiva de fichas sin movimientos, protección de historia y credenciales existentes. |
+| Productos y servicios → Nuevo / Editar | Código, descripción, marca, proveedor e imagen HTTPS, junto con precios y modalidades existentes. Permite limpiar campos opcionales; valida lista ≥ contado y alguna modalidad habilitada. |
+| Inicio o Ventas → Nueva venta → Registrar / Historial → Ver venta | Cantidades de hasta tres decimales, ayudas, moneda y capitalización correctas. Confirmación con código persistido y acceso al contrato; detalle con fecha/hora y condiciones históricas. Pago único no depende del número seleccionado para cuotas. |
+| Ventas → Listados de pago al corte → Ver detalle | Filtros por cliente, periodo y estado; snapshot con artículos, cuota, días/tasas y atrasos separados. Liquidación del servidor por fecha, diferenciada del original, con acceso a venta y cobro contextual. |
+| Cobros → Cobrar / Registrar cobro desde cliente o listado | Liquidación del servidor de todas las obligaciones exigibles; desglose por obligación. Rechazo de parciales/excedentes y futuras según MVP. Confirmación con recibo generado por servidor y capital liberado; se retira el número editable ignorado por backend. |
+| Cobros → Historial de pagos → Ver detalle / Cliente → Pagos | Recibo interno con referencia, medio, moneda, fecha, obligaciones e imputaciones. Se distingue compensatorio ordinario/de atraso; capital liberado separado del importe total. |
+
+### Migración necesaria y estado remoto
+
+- Nueva migración: `supabase/migrations/202611290009_merchant_workflows.sql`. Agrega RPC autorizadas de negocios propios y perfil, y enriquece el workspace con condiciones históricas de ventas y asignaciones de pagos. No cambia fórmulas ni contratos existentes.
+- **Aplicar la 009 en el Supabase del equipo antes de usar los nuevos flujos.** Verificar también que 006–008 estén aplicadas. Esta tarea no ejecutó migraciones, cambios de contraseña ni escrituras de negocio remotas.
+- La lectura remota anónima del build se comprobó en las pruebas de acceso, sin cuentas. No se verificaron edición autenticada de perfil/negocio, creación de clientes, ventas, cobros, topes vigentes o Cron reales en esta tarea.
+- El 401 documentado más abajo corresponde a una comprobación anterior y no acredita el estado actual de las claves ni del esquema. El usuario informó antes que había aplicado migraciones; no sustituye verificar el conjunto actual hasta la 009.
+
+### Comprobaciones de esta implementación
+
+- `npm run build`: correcto con Turbopack; incluye TypeScript. Un fallo inicial al iniciar su proceso CSS se resolvió regenerando únicamente `.next/build` y `.next/cache`; no se cambió el bundler ni la configuración del proyecto.
+- `npx tsc --noEmit` y `npm run lint`: correctos. `git diff --check`: correcto.
+- `npx vitest run`: 23 pruebas en cinco archivos; incluye perfil sin privilegios, validación de cambio de contraseña, pago único/cantidades de tres decimales e idempotencia del cobro tras fallo de lectura.
+- `node tests/database.mjs` con PostgreSQL 18 temporal: nueve migraciones, casos A/B, historia, cortes, RLS y concurrencia correctos. Nuevos casos de edición propia, rechazo entre tiendas/global sin membresía, ausencia de elevación de privilegios y exclusión de membresías revocadas.
+- `node tests/merchant-workflows-browser.mjs`: componentes reales, HTTP aislado, escritorio 1280×900 y móvil 390×844. Configuración, guardado de defaults, tasas nominales, perfil, contraseña, alta por DNI con defaults, edición, inactivos, detalles anidados, catálogo, venta decimal, corte y recibo. No es una prueba integrada de Supabase Auth/DB. Capturas revisadas en `tmp/merchant-workflows/`.
+- `node tests/backend-browser.mjs`: build de producción sin sesión, escritorio/móvil; ayudas, validaciones, ausencia de fallback local y rechazo de origen ajeno/escrituras anónimas, incluidas las APIs nuevas.
+- Corregidos durante la revisión: diálogos con IDs repetidos, ayudas cerradas que un selector CSS volvía visibles y campo de cantidad demasiado angosto para decimales. Se actualizó el recorrido de lectura `tests/merchant-browser.mjs` para el alta por DNI y el nuevo título de Configuración; no se ejecutó contra cuentas remotas.
+
+### Histórico: interfaz de topes (anterior a esta implementación)
 
 - El usuario informa que ya aplicó las migraciones; el bloqueo remoto descrito más abajo corresponde a la revisión anterior y no se ha vuelto a comprobar en esta tarea.
 - Implementada la gestión global en `/admin/topes`: registro por moneda/vigencia, fuente obligatoria, porcentaje TEA y máximo moratorio automático (15 % del máximo compensatorio), más historial y estados de vigencia.
 - Implementada consulta de solo lectura para negocios en Configuración. La API y PostgreSQL mantienen la autorización global de escritura y el rechazo de vigencias superpuestas.
 - No se cargaron topes ni datos remotos. Sigue pendiente registrar los valores y fuentes correspondientes, verificar el recorrido autenticado en Supabase, activar/verificar Cron y revisar el formulario del cliente.
 
-### Actualización posterior: cuentas de cliente por DNI
+### Histórico: cuentas de cliente por DNI (anterior a esta implementación)
 
 - Implementados búsqueda por DNI, alta/reutilización de cuenta, credenciales provisionales, cambio obligatorio antes del acceso financiero y selector lateral de negocios. Las fichas antiguas sin cuenta se habilitan desde Detalle. Una ficha sin ventas, pagos ni cortes puede eliminarse conservando la identidad personal.
 - Requiere aplicar `202611290006_customer_accounts.sql`. No se aplicó ni se probó en remoto, ni se crearon cuentas en esta tarea. Compilación, tipos y lint correctos; el usuario realizará el recorrido manual. No se añadieron pruebas ni infraestructura de navegador por petición del usuario.
@@ -34,7 +86,7 @@ Actualización de catálogo: formulario con código opcional, marca, descripció
 | Integración web | El servicio del comerciante lee y guarda mediante `/api/finance`; no usa listas locales como sustituto de la DB. Listados muestran snapshots persistidos. Dashboard y Cobros separan monedas. Precio contado y hora de compra ajustados al nuevo informe. |
 | Alta global | Finalización verificada en servidor: coteja solicitud/identidad originales, completa activación pendiente y no reactiva bajas posteriores al reintentar. |
 
-## Bloqueo de puesta en marcha remota
+## Comprobación remota anterior y puesta en marcha
 
 La comprobación **de solo lectura** `node scripts/check-financial-backend.mjs` devolvió HTTP 401 para las quince tablas: la clave configurada fue rechazada. Eso **no demuestra que falten tablas**; impide comprobar su existencia. No se aplicaron migraciones, no se registraron topes ni se modificaron cuentas o negocios remotos. No se cambiaron las variables locales del usuario.
 
@@ -52,14 +104,14 @@ Contrato de API y despliegue: [BACKEND_FINANCIERO.md](BACKEND_FINANCIERO.md).
 
 | Prioridad | Pendiente | Situación concreta |
 | --- | --- | --- |
-| P0 despliegue | Credenciales y migraciones remotas | Bloqueo HTTP 401 descrito arriba; la verificación local no equivale a despliegue. |
+| P0 despliegue | Migraciones remotas | Aplicar 009 y verificar historial 001–009. El 401 descrito arriba es histórico; no se revalidaron credenciales autenticadas en esta tarea. |
 | P0 despliegue | Topes reales y Cron | Código y script listos; falta fuente vigente, alta de topes, activación del job y evidencia de ejecución remota. |
 | P0 integración | Recorridos autenticados reales | Faltan pruebas de escritura con cuentas del equipo y aislamiento sobre Supabase real. No se crearon datos de negocio remotos para esta revisión. |
 | P0 política Auth | Registro sin envío de correos | La recuperación por correo sigue retirada; `signUp` y confirmación de registro permanecen. Decidir/configurar la política de confirmación del proyecto sin permitir que el registro público active negocios. No se alteró Auth remoto. |
-| P1 interfaz | Variables completas del backend | La API soporta nominal/efectiva, periodos, capitalización, moneda, hora de corte, defaults y atributos completos del catálogo. Los formularios actuales todavía necesitan controles para todas esas variables; el editor actual de cliente mantiene sus tasas originales si no se modifican y permite editarlas como TEA. |
-| P0 integración | Alta y acceso de clientes | Flujo por DNI implementado; aplicar migración 006 y verificar manualmente cliente nuevo, cuenta reutilizada, primer ingreso y cambio de negocio. No se vinculan cuentas por correo ni fichas antiguas automáticamente. |
-| P1 interfaz | Configuración y Mi cuenta | API de defaults lista; conectar los controles visuales de defaults y edición de perfil. No afirmar que Configuración ya permite editar todos los parámetros. |
-| P1 calidad | Ayudas y revisión visual autenticada | Completar ayudas por campo de las vistas existentes y verificar los nuevos listados/portal con datos reales en escritorio y móvil. |
+| P0 integración | Formularios completos y consultas | Implementados controles completos de condiciones/catálogo y detalles financieros; pendientes recorridos autenticados con datos reales después de aplicar 009. |
+| P0 integración | Alta y acceso de clientes | Flujo por DNI implementado; verificar migraciones 006–009 y probar manualmente cliente nuevo, cuenta reutilizada, primer ingreso y cambio de negocio. No se vinculan cuentas por correo ni fichas antiguas automáticamente. |
+| P0 integración | Configuración y Mi cuenta | Interfaz y APIs implementadas; aplicar 009 y comprobar lectura/escritura, permisos y cambio de contraseña reales. |
+| P1 calidad | Ayudas y revisión visual autenticada | Ayudas completadas y UI del comerciante verificada con HTTP aislado; pendiente revisión autenticada de comerciante/portal con datos reales en escritorio y móvil. |
 | Entrega | Evidencias y documentación académica | Completar responsable y porcentaje real de IA, video, capturas e informe final. |
 
 ## Decisiones y diferencias explícitas
@@ -70,7 +122,7 @@ Contrato de API y despliegue: [BACKEND_FINANCIERO.md](BACKEND_FINANCIERO.md).
 - Las condiciones anteriores y contratos nunca se reescriben. Cambio de moneda requiere no tener obligaciones pendientes; cambios de calendario requieren no tener obligaciones pendientes ni corte del mes ya cerrado. Se permite reducir el límite; eso no libera deuda ni autoriza ventas por encima del disponible.
 - El cobro ordinario comprende todas las obligaciones vencidas/exigibles a la fecha efectiva, sin incluir cuotas futuras. No se implementa prepago: el informe lo menciona, pero sigue fuera del MVP acordado en REQUISITOS/AGENTS. Tampoco se implementan Reportes, audit_log, inventario, impuestos, pasarela de pagos, exportaciones nuevas ni recuperación de contraseña.
 
-## Evidencia de esta revisión
+## Evidencia de la implementación financiera anterior
 
 - Build de producción, TypeScript y ESLint: correctos.
 - Vitest: 17 pruebas, cuatro archivos, incluyendo los dos escenarios recalculados y protección del código de vinculación.

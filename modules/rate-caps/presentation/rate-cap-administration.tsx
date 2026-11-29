@@ -62,7 +62,7 @@ function RateCapForm({ onClose, onCreated }: { onClose: () => void; onCreated: (
       <Field id="cap-source_url" label="Enlace a la fuente" hint="URL HTTPS del documento que permite comprobar los valores y su vigencia." required type="url" value={draft.source_url} onChange={(e) => change("source_url", e.target.value)} error={errors.source_url} />
       <p className="auth-hint">Revisa moneda, fechas y fuente antes de guardar. Las vigencias se conservan como historial para las condiciones y ventas que las utilizan.</p>
       {error && <p role="alert" className="auth-error">{error}</p>}
-      <div className="admin-create-footer"><button type="button" className="auth-secondary" onClick={onClose}>Cancelar</button><button type="submit" className="admin-button">{pending ? "Guardando…" : "Registrar tope"}</button></div>
+      <div className="admin-create-footer"><button type="submit" className="admin-button">{pending ? "Guardando…" : "Registrar tope"}</button></div>
     </fieldset></form>
   </AuthDialog>;
 }
