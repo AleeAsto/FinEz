@@ -1,8 +1,17 @@
 import { z } from "zod";
-import type { AuthService, AuthSession, AuthUser, StoreProfile } from "../domain/auth";
+import type { AuthUser, StoreProfile as RealStoreProfile } from "../domain/auth";
 import { loginSchema, personalSchema, storeSchema } from "../application/validation";
 import type { BusinessAdministrationService } from "@/modules/businesses/domain/administration";
 
+type StoreProfile = Omit<RealStoreProfile, "currency"> & { currency: "PEN" };
+interface AuthSession { user: AuthUser; store: StoreProfile | null; expiresAt: number }
+interface AuthService {
+  login(input: import("../domain/auth").LoginInput): Promise<AuthSession>;
+  register(input: import("../domain/auth").RegistrationInput): Promise<{ email: string; status: "PENDING_APPROVAL" }>;
+  restoreSession(): Promise<AuthSession | null>;
+  logout(): Promise<void>;
+  requestPasswordReset(email: string): Promise<void>;
+}
 const SESSION_KEY = "finez.demo.session.v1";
 const ACCOUNTS_KEY = "finez.demo.registrations.v1";
 const DEMO_STORE_KEY = "finez.demo.primary-business.v1";

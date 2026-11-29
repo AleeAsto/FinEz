@@ -1,5 +1,11 @@
 import type { BusinessAdministrationService } from "../domain/administration";
-import { demoBusinessAdministrationService } from "@/modules/auth/infrastructure/demo-auth-service";
+import { apiRequest, registrationAttempt } from "@/lib/api-client";
 
-// Replace this adapter with the real administrative API alongside AuthService.
-export const businessAdministrationService: BusinessAdministrationService = demoBusinessAdministrationService;
+const attempt = registrationAttempt();
+export const businessAdministrationService: BusinessAdministrationService = {
+  listRegistrations: () => apiRequest("/api/businesses"),
+  registerStore: (input) => apiRequest("/api/businesses", "POST", { ...input, requestId: attempt(input) }),
+  updateStore: (storeId, details) => apiRequest("/api/businesses", "PATCH", { storeId, details }),
+  activateStore: (storeId) => apiRequest("/api/businesses", "PATCH", { storeId, enabled: true }),
+  deactivateStore: (storeId) => apiRequest("/api/businesses", "PATCH", { storeId, enabled: false }),
+};

@@ -107,7 +107,7 @@ export function AuthDialog({ title, children, onClose, className = "" }: { title
   return <dialog ref={ref} className={`auth-dialog ${className}`} aria-labelledby="auth-dialog-title" onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}><div className="auth-dialog-heading"><h2 id="auth-dialog-title">{title}</h2><button type="button" onClick={onClose} aria-label="Cerrar diálogo"><X size={20} /></button></div>{children}</dialog>;
 }
 
-export function DemoNotice() { return <p className="auth-demo-notice">Demostración local · utiliza únicamente datos ficticios.</p>; }
+export function DemoNotice() { return <p className="auth-demo-notice">Acceso seguro · cada negocio requiere habilitación del administrador global.</p>; }
 
 export function focusError(errors: Record<string, string>, prefix = "") {
   const first = Object.keys(errors)[0];

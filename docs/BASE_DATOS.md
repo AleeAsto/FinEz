@@ -1,6 +1,6 @@
 # Diseño de base de datos de FinEz
 
-Fecha: 29/11/2026. Archivo: [FinEz.erd](FinEz.erd). Es un diseño propuesto para PostgreSQL y Supabase, todavía sin migraciones ni conexión aplicada.
+Fecha: 29/11/2026. Archivo: [FinEz.erd](FinEz.erd). El ERD describe el modelo completo; la etapa de identidad y negocios tiene una migración versionada, probada en PostgreSQL temporal, todavía sin proyecto Supabase remoto. Pasos y decisiones de implementación en [SUPABASE.md](SUPABASE.md).
 
 ## Abrir el diagrama
 
@@ -109,4 +109,10 @@ El editor no representa por sí solo toda la seguridad ni las restricciones. Al 
 
 El SQL automático del editor no incorpora estas reglas, RLS ni funciones, y puede generar nombres de FK repetidos al existir varias relaciones entre el mismo par de tablas. Además, la referencia `auth.users` es gestionada por Supabase y debe apuntar a ese schema real, no a una tabla pública cuyo nombre contenga un punto. Por eso la exportación requiere adaptar orden de índices/FK, nombres, schemas y permisos antes de convertirse en migraciones.
 
-Fuentes: REQUISITOS, ARQUITECTURA, REGLAS_FINANCIERAS, enunciado, informe y retroalimentación local. El diseño corrige los problemas señalados por el profesor: administrador global independiente, precios numéricos separados, escalas decimales y dos tasas diferenciadas por cliente. No se aplicó ningún cambio a una base de datos.
+Fuentes: REQUISITOS, ARQUITECTURA, REGLAS_FINANCIERAS, enunciado, informe y retroalimentación local. El diseño corrige los problemas señalados por el profesor: administrador global independiente, precios numéricos separados, escalas decimales y dos tasas diferenciadas por cliente. La migración de identidad/negocios se aplicó únicamente a PostgreSQL temporal de pruebas; no existe aún conexión a Supabase remoto.
+
+## Implementación incremental de identidad y negocios
+
+El diseño incorpora `store.registration_key` (UUID único para reintentos), `activated_at` y `deactivated_at`, documentados antes de crear la migración. El artefacto actual tiene 220 columnas y 24 índices; la validación del editor descrita al inicio corresponde a la revisión original de 217 columnas. Las referencias JSON de los campos/índices añadidos se verificaron, sin repetir en esta etapa la apertura en la extensión.
+
+`202611290001_identity_stores.sql` implementa únicamente `user`, `store`, `store_memberships` y `customer`, RLS y RPC de esta etapa. Usa texto con CHECK donde corresponde a estados y límites del diseño. No crea tablas financieras, defaults ni rate_cap. La confirmación de correo pertenece a Auth; una cuenta confirmada puede entrar a `/acceso` aun sin contextos operativos y esperar habilitación global.

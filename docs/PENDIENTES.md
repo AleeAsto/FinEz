@@ -1,6 +1,6 @@
 # Arquitectura pendiente de implementación
 
-La primera etapa solo implementa la presentación y la navegación. Estas notas describen las capas futuras; sus carpetas se crearán cuando contengan código real.
+Actualización 29/11/2026: integración Supabase de identidad y administración preparada en el mismo repositorio; migración/RLS probadas en PostgreSQL local. Falta crear el proyecto remoto y completar la verificación externa. Véase [SUPABASE.md](SUPABASE.md). Los módulos financieros siguen pendientes.
 
 ## Selector de negocio y contexto de acceso
 
@@ -18,9 +18,9 @@ El backend devolverá los contextos autorizados de la identidad autenticada a pa
 
 El diseño `FinEz.erd` ya contempla `store_memberships` y `customer.user_id` para estas relaciones. Al implementar, separar identidad, lista de contextos permitidos y contexto activo en el modelo de sesión; el cambio de selector no debe crear cuentas adicionales ni mezclar datos entre negocios. El contexto de administración global seguirá siendo independiente de una tienda.
 
-Estado: idea documentada; selector de contextos todavía pendiente de implementación.
+Estado: selector y contexto activo implementados mediante relaciones verificadas, API de servidor y cookie HttpOnly. Pendiente de comprobar con Auth Supabase remoto y asociaciones reales de ensayo.
 
-Los layouts de administración global y portal incorporarán las comprobaciones `GLOBAL_ADMIN` y `CUSTOMER` en el servidor cuando se implemente autenticación. Por ahora no aplican permisos ni representan sesiones reales.
+Los layouts protegidos verifican sesión/contexto en servidor. Las APIs y RPC aplican permisos independientemente de las guardas visuales. Auth remoto todavía requiere configuración.
 
 ## Módulos funcionales
 
@@ -37,11 +37,11 @@ Cada módulo reúne su presentación específica y, cuando se implementen, sus c
 | `billing` | Listados históricos al corte | Sales, finance y persistencia |
 | `finance` | Cálculo puro y centralizado | Decimal.js, sin React ni DB |
 
-Esta etapa solo contiene la presentación del contexto del negocio y la navegación. Las páginas permanecen en `app/`; los componentes comunes en `components/`. Las carpetas adicionales se crean al incorporar código real. No hay módulo de Reportes.
+Además de presentación/navegación, identidad y administración ya usan la integración preparada de Supabase. Las páginas permanecen en `app/`; los componentes comunes en `components/`. Las carpetas adicionales se crean al incorporar código real. No hay módulo de Reportes.
 
 ## Capa de aplicación y dominio
 
-Ubicación reservada para los casos de uso del negocio, validaciones y coordinación con persistencia. No contiene implementación en esta etapa visual. La identidad de `modules/businesses/presentation/preview-context.ts` es exclusivamente temporal y no concede acceso.
+Ubicación reservada para los casos de uso del negocio, validaciones y coordinación con persistencia. Identidad/contextos y administración global ya tienen casos de uso y adaptadores HTTP/SQL; los módulos financieros siguen sin implementar. La identidad de `modules/businesses/presentation/preview-context.ts` es exclusivamente temporal y no concede acceso.
 
 Al añadir servicios, mantener las reglas sin dependencias de React. Los adaptadores de Next.js (Server Actions o Route Handlers) delegarán en esta capa; el servidor verificará identidad y relaciones autorizadas. Los defaults de negocio no modificarán condiciones de clientes ni contratos existentes.
 
@@ -53,8 +53,8 @@ Reglas de referencia: `docs/REGLAS_FINANCIERAS.md`; escenarios y pruebas futuras
 
 ## Capa de persistencia pendiente
 
-Ubicación para consultas y adaptadores de persistencia exclusivos del servidor. No hay cliente Supabase, conexión, migraciones, seeds ni acceso a variables de entorno en esta etapa. La configuración existente y las dependencias instaladas se conservan.
+Ubicación para consultas y adaptadores de persistencia exclusivos del servidor. Ya existen cliente Supabase de servidor, migración de identidad/negocios y variables documentadas. La conexión remota aún no está configurada; no se crearon seeds de cuentas ni tablas financieras. La configuración existente y las dependencias instaladas se conservan.
 
-Cuando se implemente, el acceso partirá de casos de uso autorizados, con RLS y transacciones para ventas y cobros; no se importará persistencia desde componentes cliente. Las migraciones vivirán en `supabase/migrations/` al existir un esquema real. El administrador global no pertenecerá obligatoriamente a una tienda.
+Cuando se implemente, el acceso partirá de casos de uso autorizados, con RLS y transacciones para ventas y cobros; no se importará persistencia desde componentes cliente. La migración de identidad/negocios ya vive en `supabase/migrations/`. El administrador global no pertenecerá obligatoriamente a una tienda.
 
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { BusinessSelector } from "./business-selector";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/ui/brand";
 import { useAuth } from "@/modules/auth/presentation/auth-provider";
@@ -14,7 +15,7 @@ export function ReferenceShell({ children, role, home }: { children: ReactNode; 
       </header>
       <main className="mx-auto max-w-7xl space-y-6 p-6 sm:p-8">
         <p className="text-[11px] font-bold tracking-wide text-accent uppercase">{role}</p>
-        {children}
+        <BusinessSelector />{children}
       </main>
     </div>
   );

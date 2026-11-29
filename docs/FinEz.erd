@@ -98,7 +98,8 @@
       "index_ix_sales_purchase",
       "index_ix_payments_date",
       "index_uq_rate_cap_id_currency",
-      "index_uq_rate_cap_currency_from"
+      "index_uq_rate_cap_currency_from",
+      "index_uq_store_registration"
     ],
     "memoIds": [
       "memo_scope",
@@ -164,7 +165,10 @@
           "table_stores_reviewed_by",
           "table_stores_reviewed_at",
           "table_stores_created_at",
-          "table_stores_updated_at"
+          "table_stores_updated_at",
+          "table_stores_registration_key",
+          "table_stores_activated_at",
+          "table_stores_deactivated_at"
         ],
         "ui": {
           "x": 1600,
@@ -2177,6 +2181,27 @@
         "options": 8,
         "comment": "Instante de validación; fecha local America/Lima dentro de vigencia",
         "default": "now()"
+      },
+      "table_stores_registration_key": {
+        "id": "table_stores_registration_key",
+        "tableId": "table_stores",
+        "name": "registration_key",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_stores_activated_at": {
+        "id": "table_stores_activated_at",
+        "tableId": "table_stores",
+        "name": "activated_at",
+        "dataType": "timestamptz",
+        "options": 0
+      },
+      "table_stores_deactivated_at": {
+        "id": "table_stores_deactivated_at",
+        "tableId": "table_stores",
+        "name": "deactivated_at",
+        "dataType": "timestamptz",
+        "options": 0
       }
     },
     "relationshipEntities": {
@@ -2974,6 +2999,15 @@
           "index_uq_rate_cap_currency_from_1"
         ],
         "unique": true
+      },
+      "index_uq_store_registration": {
+        "id": "index_uq_store_registration",
+        "name": "uq_store_registration",
+        "tableId": "table_stores",
+        "indexColumnIds": [
+          "index_uq_store_registration_0"
+        ],
+        "unique": true
       }
     },
     "indexColumnEntities": {
@@ -3317,6 +3351,12 @@
         "id": "index_uq_rate_cap_currency_from_1",
         "indexId": "index_uq_rate_cap_currency_from",
         "columnId": "table_rate_cap_valid_from",
+        "orderType": 1
+      },
+      "index_uq_store_registration_0": {
+        "id": "index_uq_store_registration_0",
+        "indexId": "index_uq_store_registration",
+        "columnId": "table_stores_registration_key",
         "orderType": 1
       }
     },

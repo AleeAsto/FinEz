@@ -19,7 +19,7 @@ export interface StoreProfile {
   businessType: string;
   phone: string;
   address: string;
-  currency: "PEN";
+  currency: "PEN" | "USD";
   status: "ACTIVE" | "PENDING_APPROVAL" | "INACTIVE";
 }
 
@@ -27,6 +27,19 @@ export interface AuthSession {
   user: AuthUser;
   store: StoreProfile | null;
   expiresAt: number;
+  contexts: AccessContext[];
+  activeContextId: string | null;
+}
+
+export interface AccessContext {
+  id: string;
+  role: UserRole;
+  store: StoreProfile | null;
+  customerId?: string;
+}
+
+export function sessionHome(session: AuthSession) {
+  return session.activeContextId ? roleHome[session.user.role] : "/acceso";
 }
 
 export interface LoginInput {
@@ -45,7 +58,6 @@ export interface RegistrationInput {
   store: Omit<StoreProfile, "id" | "status">;
 }
 
-// Replace the adapter, not the forms, when the real API is available.
 export interface AuthService {
   login(input: LoginInput): Promise<AuthSession>;
   register(input: RegistrationInput): Promise<{ email: string; status: "PENDING_APPROVAL" }>;

@@ -6,14 +6,14 @@ import { merchantNavigation } from "@/modules/businesses/presentation/navigation
 import { useAuth } from "@/modules/auth/presentation/auth-provider";
 
 export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
-  const { session, logout } = useAuth();
+  const { logout } = useAuth();
   return (
     <div className="flex h-full min-h-0 flex-col justify-between bg-surface shadow-sidebar">
       <div className="min-h-0 overflow-y-auto pb-4">
         <div className="flex h-(--header-height) items-center justify-between px-5">
           <Brand />
         </div>
-        <BusinessSelector name={session?.store?.commercialName ?? ""} />
+        <BusinessSelector />
         <div className="pt-2"><Navigation items={merchantNavigation} onNavigate={onNavigate} /></div>
       </div>
       <div className="p-3">
