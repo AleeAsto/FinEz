@@ -21,11 +21,20 @@ export async function POST(request: NextRequest) {
     const session = await requireGlobalAdmin();
     const input = registrationSchema.parse(await request.json());
     const supabase = await serverSupabase(true);
-    const { data: previous, error: lookupError } = await supabase.from("store").select("id,created_by").eq("registration_key", input.requestId).maybeSingle();
+    async function complete() {
+      const { data, error } = await supabase.rpc("complete_business_registration", {
+        request_key: input.requestId,
+        expected_owner: { email: input.email, first_name: input.firstName, last_name: input.lastName, phone: input.phone },
+        expected_store: input.store,
+      });
+      checkDatabase(error);
+      if (data.status !== "ACTIVE") throw new HttpError("El negocio está inactivo. Su alta anterior no permite reactivarlo automáticamente.", 409);
+      return { ok: true, id: data.id };
+    }
+    const { data: previous, error: lookupError } = await supabase.from("store").select("id").eq("registration_key", input.requestId).maybeSingle();
     checkDatabase(lookupError);
     if (previous) {
-      if (previous.created_by !== session.user.id) throw new HttpError("La solicitud pertenece a otro administrador.", 409);
-      return json({ ok: true });
+      return json(await complete());
     }
     const admin = administrativeSupabase();
     const { error } = await admin.auth.admin.createUser({ email: input.email, password: input.password,
@@ -33,12 +42,12 @@ export async function POST(request: NextRequest) {
       user_metadata: { first_name: input.firstName, last_name: input.lastName, phone: input.phone, initial_store: input.store, registration_key: input.requestId },
     });
     if (error) {
-      const { data: committed, error: retryError } = await supabase.from("store").select("id,created_by").eq("registration_key", input.requestId).maybeSingle();
+      const { data: committed, error: retryError } = await supabase.from("store").select("id").eq("registration_key", input.requestId).maybeSingle();
       checkDatabase(retryError);
-      if (committed?.created_by === session.user.id) return json({ ok: true });
+      if (committed) return json(await complete());
       throw new HttpError("No se pudo crear el responsable y su negocio. El correo debe corresponder a una identidad nueva y el RUC no debe estar registrado. Puedes reintentar la misma solicitud.", 409);
     }
-    return json({ ok: true }, 201);
+    return json(await complete(), 201);
   } catch (error) { return failure(error); }
 }
 

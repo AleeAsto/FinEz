@@ -14,7 +14,11 @@ export function checkOrigin(request: NextRequest) {
 export function checkDatabase(error: { code?: string; message: string } | null) {
   if (!error) return;
   if (error.code === "42501") throw new HttpError("No tienes autorización para esta operación.", 403);
-  if (error.code === "23505") throw new HttpError("El RUC o la solicitud ya están registrados.", 409);
+  if (error.code === "23505") throw new HttpError("El documento, código, RUC o clave de solicitud ya están registrados.", 409);
+  if (error.code === "22023") throw new HttpError(error.message, 422);
+  if (["23514", "23502", "22P02", "22003", "22007", "22008"].includes(error.code ?? "")) throw new HttpError("Los datos no cumplen las restricciones del modelo. Revisa importes, fechas, tasas y campos obligatorios.", 422);
+  if (error.code === "23P01") throw new HttpError("La vigencia se superpone con un periodo ya registrado.", 409);
+  if (error.code === "23503") throw new HttpError("La operación referencia datos que no pertenecen a este negocio o cliente.", 422);
   if (error.code === "P0002") throw new HttpError("No se encontró el negocio.", 404);
   throw new HttpError("No se pudo completar la operación en Supabase. Comprueba la configuración y reintenta.", 503);
 }

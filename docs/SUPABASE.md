@@ -1,10 +1,12 @@
 # Supabase: etapa de identidad y establecimientos
 
-Estado actual (29/11/2026): proyecto remoto configurado. Login global, listado de negocios, recarga de sesión, navegador independiente y logout verificados en navegador de escritorio y móvil. El listado usa los registros remotos; después de esa comprobación se creó un negocio de prueba por solicitud separada. Se retiraron los adaptadores y cuentas demo locales; no se crearon ni borraron cuentas en esta revisión. Los módulos del comerciante muestran las vistas con listas vacías intencionadas y formularios accesibles; su guardado real sigue pendiente. Detalles y pruebas en [REVISION_INTEGRACION.md](REVISION_INTEGRACION.md).
+## Actualización del backend financiero (29/11/2026)
 
-## Decisiones previas a la migración (29/11/2026)
+Se añadieron las migraciones 002–005 del modelo completo y su backend transaccional, probados con PostgreSQL temporal. La comprobación remota actual, exclusivamente de lectura, devolvió HTTP 401: no se pudo validar el esquema y no se cambió Supabase. Antes de usar los formularios, corregir las claves, aplicar migraciones, registrar topes reales y activar Cron. Instrucciones: [BACKEND_FINANCIERO.md](BACKEND_FINANCIERO.md). Estado y verificaciones actuales: [PENDIENTES.md](PENDIENTES.md).
 
-Se implementa únicamente el subconjunto `user`, `store`, `store_memberships` y `customer` del ERD. Las tablas financieras y `rate_cap` se difieren. `auth.users` sigue siendo gestionada por Supabase. El perfil no contiene correo ni contraseña: el correo autorizado se obtiene de Auth.
+## Contexto de las revisiones anteriores
+
+Estado actual (29/11/2026): proyecto remoto configurado. Login global, listado de negocios, recarga de sesión, navegador independiente y logout verificados en navegador de escritorio y móvil. El listado usa los registros remotos; después de esa comprobación se creó un nPaD. Las tablas financieras y `rate_cap` se difieren. `auth.users` sigue siendo gestionada por Supabase. El perfil no contiene correo ni contraseña: el correo autorizado se obtiene de Auth.
 
 Ajustes al diseño antes de aplicar SQL: `store.registration_key` UUID único identifica reintentos de altas; `activated_at` y `deactivated_at` conservan la última transición además de `reviewed_at`. Membresías pendientes pasan a activas al habilitar la tienda; una baja de tienda conserva las membresías y bloquea el contexto administrador por el estado de tienda. Los clientes verificados conservan consulta histórica de tiendas inactivas, nunca pendientes. `customer.user_id` solo se establece por operación interna con evidencia de verificación: ninguna ruta pública permite vincularlo ni usa coincidencias de correo.
 

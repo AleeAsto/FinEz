@@ -1,5 +1,18 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Backend financiero según ERD e informe (4)
+
+- Herramienta: Codex. Pedido: implementar el backend respetando la base propuesta, sus variables y las restricciones del informe; incorporar PENDIENTES.md y actualizarlo al terminar.
+- Se leyó el informe adjunto (55 páginas), con extracción completa y revisión visual de la página 17; se contrastaron entradas de §§6.1, fórmulas de 6.3 y ambos juegos de 6.4 con el enunciado y el ERD. El informe nuevo fija precio contado, días 1–30 y plazo máximo 36; se corrigió la política provisional antigua basada en lista.
+- Aportes: once tablas pendientes y cuatro migraciones adicionales, restricciones/RLS, funciones numéricas puras y transacciones para catálogo/clientes/defaults/ventas/cobros/cortes; endpoints validados y conexión del adaptador real; snapshots, portal de lectura y API de vinculación firmada; finalización consistente del alta global. Sin contraseñas propias ni nuevas variables públicas.
+- Decisión técnica: recálculo autoritativo con PostgreSQL numeric dentro de la transacción, con potencias a 50 decimales de trabajo. Decimal.js sigue en validación y preview; el cliente no suministra totales contractuales autorizados. Se documentó en BACKEND_FINANCIERO.md.
+- Correcciones durante la implementación: alias de import para Vitest; expectativas de escenarios actualizadas al contado; comprobación independiente de suma 500.76 del caso A; preservación de moneda por contrato e indicadores separados; se impide cambiar calendario con obligaciones/corte cerrado; se preserva desactivación global al reintentar altas.
+- Verificación: PostgreSQL 18 temporal con todas las migraciones, CRUD, fixtures A/B, topes, RLS, history/catch-up, pagos y bloqueos; conexiones independientes para cupo y doble cobro. Build, TypeScript, ESLint y 17 pruebas Vitest correctos. Edge headless anónimo escritorio/móvil: login/ayudas y denegaciones de CSRF y operaciones financieras/vinculación sin sesión. No se prueba la UI financiera autenticada contra remoto.
+- Comprobación remota exclusivamente de lectura: LIMIT 0 devolvió HTTP 401 para las tablas; no permitió comprobar el esquema. No se aplicaron migraciones ni se modificaron datos o Auth remotos. Permanecen pendientes claves válidas, despliegue, topes oficiales, Cron y pruebas autenticadas.
+- Se actualizaron PENDIENTES.md, README, BASE_DATOS, REGLAS_FINANCIERAS y la guía de backend. Se conservaron los cambios previos del usuario en entorno y documentación; sin commits ni push. No se amplió al prepago ni a los módulos excluidos del MVP.
+- Aceptación final, integrante responsable y porcentaje real de apoyo: por completar por el equipo.
+
+
 ## 29/11/2026 — Auditoría de pendientes, fórmulas y retiro de recuperación
 
 - Pedido: revisar qué falta, localizar cálculos de backend y quitar «¿Olvidaste tu contraseña?» porque no se implementará recuperación por correo.

@@ -4,12 +4,18 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Banknote, CalendarDays, CheckCheck, ShoppingCart, TriangleAlert, WalletCards } from "lucide-react";
 import { useMerchant } from "./merchant-provider";
-import { calendarDays, currency, decimal, obligationState, settle, sum, today } from "../domain/finance";
+import { calendarDays, currency as formatCurrency, decimal, obligationState, settle, sum, today } from "../domain/finance";
 import { Badge, PageHeading, Tabs } from "./ui";
 
 export function Dashboard() {
-  const { data } = useMerchant(); const [filter, setFilter] = useState("ALL");
-  if (!data) return null;
+  const { data: workspace } = useMerchant();
+  const [currencyCode, setCurrencyCode] = useState("PEN");
+  const currency = (value: Parameters<typeof formatCurrency>[0]) => formatCurrency(value, currencyCode);
+  const [filter, setFilter] = useState("ALL");
+  if (!workspace) return null;
+  const customers = workspace.customers.filter((c) => (c.currency ?? "PEN") === currencyCode);
+  const ids = new Set(customers.map((c) => c.id));
+  const data = { ...workspace, customers, obligations: workspace.obligations.filter((q) => (q.currency ?? "PEN") === currencyCode && ids.has(q.customerId)), payments: workspace.payments.filter((p) => (p.currency ?? "PEN") === currencyCode) };
   const currentDate = today();
   const unpaid = data.obligations.filter((item) => !item.paid).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const late = unpaid.filter((item) => item.dueDate < currentDate);
@@ -24,6 +30,7 @@ export function Dashboard() {
   const paymentHref = (id: string) => `/negocio/cobros/registro?obligacion=${encodeURIComponent(id)}`;
   return <div className="m-dashboard">
     <PageHeading title="Dashboard General"><Link className="m-button secondary" href="/negocio/cobros"><Banknote size={19} />Registrar cobro</Link><Link className="m-button" href="/negocio/ventas/nueva"><ShoppingCart size={18} />+ Nueva venta a crédito</Link></PageHeading>
+    <label>Moneda de los indicadores <select value={currencyCode} onChange={(e) => setCurrencyCode(e.target.value)}><option value="PEN">Soles (PEN)</option><option value="USD">Dólares (USD)</option></select></label>
     <div className="m-metrics">
       <section className="m-metric"><WalletCards /><h2>TOTAL POR COBRAR</h2><strong>{currency(total)}</strong><div className="m-metric-footer"><span>Cap. <b>{currency(capital)}</b></span><span>Intereses <b>{currency(interest)}</b></span></div></section>
       <section className="m-metric"><CalendarDays /><h2>COBROS DEL DÍA</h2><strong>{currency(sum(data.payments.filter((item) => item.date === currentDate).map((item) => item.amount)))}</strong><p>{data.payments.filter((item) => item.date === currentDate).length} cobros hoy</p></section>

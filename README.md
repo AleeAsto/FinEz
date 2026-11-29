@@ -20,7 +20,9 @@ Abre [FinEz](http://localhost:3000). El acceso es mediante una cuenta real de Su
 
 Autenticación SSR, contextos por identidad y administración global de negocios utilizan Supabase. Las solicitudes públicas requieren habilitación global. Las membresías y asociaciones verificadas determinan el acceso; conocer un correo no vincula una ficha de cliente.
 
-Las vistas de clientes, productos, ventas y cobros conservan el trabajo de presentación y simulación del equipo, pero su persistencia real sigue pendiente. Muestran sus pantallas y formularios con listas vacías explícitas. El guardado está deshabilitado hasta conectar el backend, sin usar datos locales. Configuración, selector y cierre de sesión siguen accesibles. El motor de simulación no equivale a registro de operaciones en el backend.
+El backend financiero ya cuenta con migraciones, RLS y operaciones transaccionales para clientes, condiciones, catálogo, ventas, cronogramas, cortes y cobros. Las vistas leen y guardan mediante la API; las operaciones se recalculan en PostgreSQL. El portal consulta exclusivamente datos vinculados a su identidad.
+
+**Puesta en marcha pendiente:** aplicar las migraciones, registrar topes vigentes y habilitar Cron en el Supabase del equipo. La comprobación remota de esta revisión devolvió HTTP 401; los tests locales no equivalen a despliegue. Consulta [el contrato y despliegue del backend](docs/BACKEND_FINANCIERO.md) y [los pendientes reales](docs/PENDIENTES.md).
 
 Consulta la revisión de integración y sus límites en [docs/REVISION_INTEGRACION.md](docs/REVISION_INTEGRACION.md).
 

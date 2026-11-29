@@ -1,6 +1,8 @@
 # Diseño de base de datos de FinEz
 
-Fecha: 29/11/2026. Archivo: [FinEz.erd](FinEz.erd). El ERD describe el modelo completo; la etapa de identidad y negocios tiene una migración versionada, probada en PostgreSQL temporal, todavía sin proyecto Supabase remoto. Pasos y decisiones de implementación en [SUPABASE.md](SUPABASE.md).
+Actualización 29/11/2026: [FinEz.erd](FinEz.erd) mantiene el modelo completo. Las migraciones 001–005 implementan las quince tablas propias, RLS y servicios financieros. La verificación local de PostgreSQL pasó; la inspección remota devolvió HTTP 401, por lo que no se confirma aquí su aplicación en Supabase. Contrato, reglas y evidencia: [BACKEND_FINANCIERO.md](BACKEND_FINANCIERO.md). Las secciones históricas de diseño que siguen explican decisiones previas; el estado vigente y pendientes están en [PENDIENTES.md](PENDIENTES.md).
+
+El informe adjunto (4), §6.1, sustituye la política provisional: precio contado como base de principal, días 1–30 y máximo 36 cuotas. El backend conserva las columnas y tipos del ERD; añade las restricciones operativas, índices de exclusión, funciones y permisos que el editor no representa.
 
 ## Abrir el diagrama
 

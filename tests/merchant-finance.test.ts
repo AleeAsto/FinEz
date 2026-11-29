@@ -9,7 +9,7 @@ describe("Simulación financiera de las vistas del comerciante", () => {
   it("capitaliza la gracia, inicia en el mes siguiente y conserva el capital hasta cerrar en cero", () => {
     const sale = simulateSale(customer, [item], "0", "INSTALLMENTS", 3, "2026-09-15");
     expect(sale.graceDays).toBe(11);
-    expect(sale.committed).toBe("503.30");
+    expect(sale.committed).toBe("483.17");
     expect(sale.schedule.map((row) => row.dueDate)).toEqual(["2026-10-26", "2026-11-26", "2026-12-26"]);
     expect(money(sum(sale.schedule.map((row) => row.capital)))).toBe(sale.committed);
     for (const row of sale.schedule) {
@@ -18,16 +18,16 @@ describe("Simulación financiera de las vistas del comerciante", () => {
     }
     expect(sale.schedule.at(-1)?.closing).toBe("0.00");
   });
-  it("reproduce el caso de pago único de 250 con tasa diaria 0.05% y cinco días de atraso", () => {
+  it("reproduce el caso de pago único de 230 con tasa diaria 0.05% y cinco días de atraso", () => {
     const effectiveAnnualPercent = decimal("1.0005").pow(360).minus(1).mul(100).toString();
-    const sale = simulateSale({ ...customer, annualRate: effectiveAnnualPercent, annualLateRate: "15", cutDay: 15, payDay: 25 }, [{ ...item, creditPrice: "250.00" }], "0", "SINGLE", 1, "2026-08-02");
-    expect(sale.schedule[0].amount).toBe("252.89");
-    expect(sale.schedule[0].interest).toBe("2.89");
-    const liquidation = settle({ id: "o", saleId: "s", customerId: "c", number: 1, dueDate: "2026-08-25", capital: "250.00", interest: "2.89", amount: "252.89", annualRate: effectiveAnnualPercent, annualLateRate: "15", paid: false }, "2026-08-30");
-    expect(liquidation.extraInterest).toBe("0.63"); expect(liquidation.lateInterest).toBe("0.49"); expect(liquidation.amount).toBe("254.01");
+    const sale = simulateSale({ ...customer, annualRate: effectiveAnnualPercent, annualLateRate: "15", cutDay: 15, payDay: 25 }, [{ ...item, cashPrice: "230.00", creditPrice: "250.00" }], "0", "SINGLE", 1, "2026-08-02");
+    expect(sale.schedule[0].amount).toBe("232.66");
+    expect(sale.schedule[0].interest).toBe("2.66");
+    const liquidation = settle({ id: "o", saleId: "s", customerId: "c", number: 1, dueDate: "2026-08-25", capital: "230.00", interest: "2.66", amount: "232.66", annualRate: effectiveAnnualPercent, annualLateRate: "15", paid: false }, "2026-08-30");
+    expect(liquidation.extraInterest).toBe("0.58"); expect(liquidation.lateInterest).toBe("0.45"); expect(liquidation.amount).toBe("233.69");
   });
   it("resuelve tasa cero y ajusta los centavos de la última cuota", () => {
-    const sale = simulateSale({ ...customer, annualRate: "0" }, [{ ...item, creditPrice: "100.00" }], "0", "INSTALLMENTS", 3, "2026-09-15");
+    const sale = simulateSale({ ...customer, annualRate: "0" }, [{ ...item, cashPrice: "100.00", creditPrice: "100.00" }], "0", "INSTALLMENTS", 3, "2026-09-15");
     expect(sale.schedule.map((row) => row.amount)).toEqual(["33.33", "33.33", "33.34"]);
     expect(sale.schedule.at(-1)?.closing).toBe("0.00");
   });

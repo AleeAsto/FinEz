@@ -34,29 +34,29 @@ try {
     const routes = [
       ["inicio", "Dashboard General"], ["clientes", "Clientes"], ["productos", "Productos y servicios"],
       ["ventas", "Ventas a crédito"], ["ventas/nueva", "Nueva Venta a Crédito"],
-      ["ventas/pago-unico", "Nueva Venta a Crédito — Pago Único"], ["cobros", "Cobros"], ["cobros/registro", "Obligación no disponible"],
+      ["ventas/pago-unico", "Nueva Venta a Crédito — Pago Único"], ["cobros", "Cobros"],
     ];
     for (const [route, title] of routes) {
       await page.goto(`${base}/negocio/${route}`);
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
-      await page.getByText("Vista previa con listas vacías.", { exact: false }).waitFor();
+      assert.equal(await page.getByText("Vista previa con listas vacías.", { exact: false }).count(), 0);
       assert.equal(await page.getByRole("heading", { name: "Módulo no disponible", exact: true }).count(), 0);
       assert.deepEqual(await page.locator(".m-error[role=alert], .auth-error[role=alert]").allTextContents(), []);
-      if (route === "inicio") await page.getByText("SIN DATOS", { exact: true }).waitFor();
+
       if (route === "clientes") {
-        assert.equal(await page.locator('tr[aria-label^="Cliente "]').count(), 0);
+
         await page.getByRole("button", { name: /Nuevo cliente/ }).click();
         const dialog = page.getByRole("dialog", { name: "Nuevo cliente", exact: true });
         await dialog.locator("#customer-name").fill("Borrador sin guardar");
-        assert.ok(await dialog.getByRole("button", { name: "Guardar cliente", exact: true }).isDisabled());
+        assert.ok(await dialog.getByRole("button", { name: "Guardar cliente", exact: true }).isEnabled());
         await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
       }
       if (route === "productos") {
-        assert.equal(await page.locator('tr[aria-label^="Artículo "]').count(), 0);
+
         await page.getByRole("button", { name: "Nuevo producto o servicio", exact: true }).click();
         const dialog = page.getByRole("dialog", { name: "Nuevo producto o servicio", exact: true });
         await dialog.locator("#product-name").fill("Borrador sin guardar");
-        assert.ok(await dialog.getByRole("button", { name: "Guardar artículo", exact: true }).isDisabled());
+        assert.ok(await dialog.getByRole("button", { name: "Guardar artículo", exact: true }).isEnabled());
         await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
       }
     }
@@ -71,7 +71,7 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
   }
-  console.log("PASS Supabase real: ocho vistas del comerciante con listas vacías, formularios accesibles sin guardados ficticios, Configuración, rechazo de acceso global y logout; escritorio/móvil. Sin escribir datos de negocio ni almacenamiento local.");
+  console.log("PASS Supabase real: vistas del comerciante con lectura real y formularios habilitados, Configuración, rechazo de acceso global y logout; escritorio/móvil. Sin escribir datos de negocio ni almacenamiento local.");
 } finally {
   if (browser) await browser.close();
   server.kill();
