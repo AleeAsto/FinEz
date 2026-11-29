@@ -17,6 +17,8 @@ Actualización: 29/11/2026. Implementación del backend basada en `FinEz.erd`, e
 
 ## Implementado y probado localmente
 
+Actualización de catálogo: formulario con código opcional, marca, descripción, proveedor e imagen mediante URL HTTPS validada. Vista previa y miniaturas con respaldo para imágenes no disponibles. Backend existente reutilizado, incluidos lectura y borrado de valores opcionales. Carga de archivos no implementada; el requisito admite URL validada. Pruebas de interfaz con respuestas ficticias, pendiente comprobación autenticada contra Supabase.
+
 | Área | Resultado |
 | --- | --- |
 | Modelo de datos | Cuatro migraciones nuevas, posteriores a identidad. Once tablas adicionales del ERD; quince tablas propias en total. Se conservan nombres, columnas, precisión decimal y referencias a Auth. No se recrea `auth.users`. |

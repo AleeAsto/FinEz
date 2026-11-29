@@ -43,10 +43,10 @@ export const merchantService: MerchantService = {
   async saveProduct(storeId, product, id) {
     await command(storeId, "product", {
       ...(id ? { id } : {}), item_type: product.type, name: product.name, category: product.category, unit: product.unit,
-      ...("code" in product && typeof product.code === "string" ? { code: product.code } : {}),
+      code: product.code?.trim() ?? "",
       cash_price: product.cashPrice, credit_price: product.creditPrice, allow_single_payment: product.single, allow_installments: product.installments,
-      ...(product.description ? { description: product.description } : {}), ...(product.brand ? { brand: product.brand } : {}),
-      ...(product.supplier ? { supplier: product.supplier } : {}), ...(product.imageUrl ? { image_url: product.imageUrl } : {}),
+      description: product.description?.trim() ?? "", brand: product.brand?.trim() ?? "",
+      supplier: product.supplier?.trim() ?? "", image_url: product.imageUrl?.trim() ?? "",
     });
   },
   async toggleProduct(storeId, id) {
