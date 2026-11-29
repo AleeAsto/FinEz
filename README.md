@@ -32,7 +32,7 @@ Todos usan la contraseña pública `FinEz2026!`. También se pueden cargar desde
 | STORE_ADMIN | comercio@finez.demo | RUC 20608945231 | /negocio/inicio |
 | CUSTOMER | cliente@finez.demo | DNI 45892104 | /portal |
 
-Las vistas de negocio y portal mantienen sus placeholders. Administración global sigue la referencia de Figma: barra lateral y cabecera propias, indicadores, filtros por giro y estado, tabla de comercios y paginación de cinco registros. Permite visualizar el resumen, editar los datos comerciales, activar solicitudes pendientes, desactivar/reactivar negocios y crear un negocio con su nueva cuenta de administrador. La desactivación pide confirmación, conserva los datos y bloquea el login y las sesiones abiertas del negocio; la reactivación permite volver a ingresar. Mi cuenta muestra el perfil de la sesión. El encabezado y comercio activo ahora toman sus datos de la sesión, y cerrar sesión funciona.
+El portal del cliente conserva su placeholder; las ocho vistas del administrador de negocio ya están implementadas. Administración global sigue la referencia de Figma: barra lateral y cabecera propias, indicadores, filtros por giro y estado, tabla de comercios y paginación de cinco registros. Permite visualizar el resumen, editar los datos comerciales, activar solicitudes pendientes, desactivar/reactivar negocios y crear un negocio con su nueva cuenta de administrador. La desactivación pide confirmación, conserva los datos y bloquea el login y las sesiones abiertas del negocio; la reactivación permite volver a ingresar. Mi cuenta muestra el perfil de la sesión. El encabezado y comercio activo ahora toman sus datos de la sesión, y cerrar sesión funciona.
 
 ### Registro y relación con el informe
 
@@ -76,10 +76,26 @@ Con el servidor abierto, las pruebas de navegador requieren Playwright disponibl
 node tests/auth.mjs
 node tests/navigation.mjs
 node tests/admin.mjs
+node tests/merchant.mjs
+npx vitest run tests/merchant-finance.test.ts
 ```
 
 BASE_URL permite cambiar el servidor (por defecto http://localhost:3000). SCREENSHOT_DIR permite guardar capturas. Las pruebas usan un contexto aislado del navegador; no alteran los datos del perfil personal.
 
 `tests/auth.mjs` verifica entrada, validaciones, tres roles, restricciones de navegación, sesiones, salida, registro pendiente, activación global, posterior acceso del comerciante y pantallas móviles. `tests/navigation.mjs` verifica las seis rutas del comerciante, layouts persistentes, assets y menú móvil.
 
-`tests/admin.mjs` comprueba el alta administrativa, resumen, edición validada, RUC duplicado, cancelación de desactivación, revocación de sesión abierta, reactivación, persistencia tras recargar, filtros, búsqueda global, paginación y menú móvil. Las cifras se calculan desde los registros locales; no se simulan los 48 comercios del diseño ni una validación con SUNAT.
+`tests/admin.mjs` comprueba el alta administrativa, resumen, edición validada, RUC duplicado, cancelación de desactivación, revocación de sesión abierta, reactivación, persistencia tras recargar, filtros, paginación y menú móvil. Las cifras se calculan desde los registros locales; no se simulan los 48 comercios del diseño ni una validación con SUNAT.
+
+## Administrador de negocio
+
+Vistas basadas en las ocho referencias de Figma: dashboard, clientes, catálogo, historial de ventas, venta en cuotas, venta con pago único, obligaciones y registro de cobro. Las rutas nuevas son `/negocio/ventas/nueva`, `/negocio/ventas/pago-unico` y `/negocio/cobros/registro?obligacion=ID`. La cabecera conserva la información de la sesión sin barra de búsqueda superior.
+
+Los clientes y productos permiten alta, edición, búsqueda y cambios de estado. Las ventas permiten seleccionar artículos y cliente, simular ambas modalidades, validar el crédito y guardar el cronograma. Los cobros calculan el total exigible a la fecha elegida, rechazan pagos parciales/excedentes y liberan únicamente el capital amortizado. Se liquidan juntas las obligaciones impagas del cliente hasta el vencimiento seleccionado. No se registran pagos futuros ni prepagos desde esta vista. Las ventas conservan precios y tasas pactados aunque se edite después el catálogo o cliente.
+
+`modules/merchant/domain/models.ts` define los datos y el contrato `MerchantService`; `application/merchant-service.ts` selecciona el adaptador. `infrastructure/local-merchant-service.ts` valida la sesión STORE_ADMIN y el negocio antes de cada operación y guarda los datos con la clave `finez.demo.merchant.v1.<storeId>`. Solo `store-demo` incluye ejemplos; otros negocios comienzan sin clientes, productos ni ventas. Los borradores no se guardan; las operaciones confirmadas sobreviven a una recarga. El formato local versionado no es una base de datos ni ofrece transacciones entre pestañas.
+
+La simulación usa Decimal.js con 40 dígitos de trabajo y la política provisional descrita en `docs/REGLAS_FINANCIERAS.md`: precios de lista pactados menos inicial, días 30E/360, capitalización de gracia y método francés con ajuste de centavos en la última cuota. Es una vista previa académica, sin validación de topes vigentes ni cálculo de TCEA. El horario de corte se representa al final del día; la entrada de compras usa fechas, no horas. El listado por cliente muestra obligaciones actuales; no genera todavía snapshots contractuales al corte.
+
+El backend deberá aplicar la autorización, transacciones y prevención de concurrencia, validar tasas y topes, generar listados al corte y auditar operaciones. La configuración del negocio y el portal del cliente siguen fuera de estas ocho vistas.
+
+`tests/merchant.mjs` verifica las ocho vistas y el recorrido cliente/artículo → venta en cuotas/pago único → cobro, incluyendo límite insuficiente, rechazo de pago parcial, capital liberado, persistencia y separación entre negocios. `tests/merchant-finance.test.ts` verifica los casos académicos, tasa cero, cierre del cronograma, ciclos y fechas límite. Las ayudas contextuales de los campos administrativos se adaptaron al contrato `hint` del nuevo login.

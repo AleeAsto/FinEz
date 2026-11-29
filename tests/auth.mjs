@@ -71,7 +71,7 @@ try {
   await page.getByRole("status").filter({ hasText: "No se ha enviado" }).waitFor();
   await page.getByRole("button", { name: "Cerrar diálogo" }).click();
 
-  for (const [identifier, destination, title] of [["admin@finez.demo", "/admin/negocios", "Negocios registrados"], ["20608945231", "/negocio/inicio", "Inicio"], ["45892104", "/portal", "Mi cuenta"]]) {
+  for (const [identifier, destination, title] of [["admin@finez.demo", "/admin/negocios", "Negocios registrados"], ["20608945231", "/negocio/inicio", "Dashboard General"], ["45892104", "/portal", "Mi cuenta"]]) {
     await login(identifier, identifier === "admin@finez.demo");
     await page.waitForURL(`**${destination}`);
     await page.getByRole("heading", { name: title, exact: true }).waitFor();
@@ -147,11 +147,11 @@ try {
   await logout();
   await login(email);
   await page.waitForURL("**/negocio/inicio");
-  await page.getByRole("heading", { name: "Inicio", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Dashboard General", exact: true }).waitFor();
   await page.getByRole("banner").getByText("Panadería de Lucía", { exact: true }).waitFor();
   await page.getByRole("banner").getByText("Lucía Torres Pérez", { exact: true }).waitFor();
   await page.reload();
-  await page.getByRole("heading", { name: "Inicio", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Dashboard General", exact: true }).waitFor();
   const activated = JSON.parse(await page.evaluate(() => localStorage.getItem("finez.demo.registrations.v1"))).at(-1);
   assert.equal(activated.store.status, "ACTIVE");
   assert.equal(activated.verifier, account.verifier);

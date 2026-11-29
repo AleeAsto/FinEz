@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { BadgeCheck, Banknote, CheckCircle2, ChevronLeft, ChevronRight, Eye, Info, ListFilter, LoaderCircle, PauseCircle, Pencil, Plus, RefreshCw, Search, Shapes, Store, X } from "lucide-react";
-import { useAdminSearch } from "@/components/layouts/admin-shell";
 import { businessAdministrationService } from "../application/administration-service";
 import type { BusinessRegistration } from "../domain/administration";
 import { AdminBusinessForm } from "./admin-business-form";
@@ -12,7 +11,6 @@ const PAGE_SIZE = 5;
 const normalize = (value: string) => value.trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 export function BusinessAdministration() {
-  const { search: globalSearch } = useAdminSearch();
   const [registrations, setRegistrations] = useState<BusinessRegistration[]>([]);
   const [loading, setLoading] = useState(true);
   const [activating, setActivating] = useState<string | null>(null);
@@ -67,7 +65,7 @@ export function BusinessAdministration() {
   const percentage = (value: number) => registrations.length ? `${(value / registrations.length * 100).toFixed(1)}%` : "0%";
   const visible = registrations.map((registration, index) => ({ ...registration, code: `NEG-${String(index + 1).padStart(3, "0")}` })).filter(({ store, owner }) => {
     const text = normalize(`${store.commercialName} ${store.ruc} ${owner.firstName} ${owner.lastName} ${owner.email}`);
-    return (applied.filter === "ALL" || store.status === applied.filter) && (applied.businessType === "ALL" || store.businessType === applied.businessType) && text.includes(normalize(applied.query)) && text.includes(normalize(globalSearch));
+    return (applied.filter === "ALL" || store.status === applied.filter) && (applied.businessType === "ALL" || store.businessType === applied.businessType) && text.includes(normalize(applied.query));
   });
   const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages);
