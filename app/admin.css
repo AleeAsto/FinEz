@@ -1,4 +1,12 @@
 .admin-workspace { min-height:100dvh; background:#f8f9ff; color:#11243b; }
+.admin-cap-summary { display:flex; flex-wrap:wrap; gap:12px 28px; margin-bottom:20px; color:#51617b; font-size:13px; }
+.admin-cap-table { width:100%; min-width:860px; border-collapse:collapse; text-align:left; font-size:12px; }
+.admin-cap-table th { padding:14px 18px; background:#f1f5f9; color:#52617a; font-weight:600; }
+.admin-cap-table td { padding:18px; border-bottom:1px solid #eef2f6; vertical-align:top; }
+.admin-cap-table small { display:block; margin-top:5px; color:#52617a; }
+.admin-cap-table a { color:#0069a6; text-decoration:underline; overflow-wrap:anywhere; }
+.admin-cap-table td:last-child { max-width:300px; }
+@media (max-width:600px) { .admin-rate-caps .admin-title-row { flex-direction:column; gap:14px; } }
 .admin-sidebar { position:fixed; inset:0 auto 0 0; width:256px; z-index:35; display:flex; flex-direction:column; padding:24px 16px; background:#fff; box-shadow:2px 0 12px #172e4810; }
 .admin-brand { display:flex; align-items:center; gap:8px; padding:0 8px; width:max-content; }
 .admin-brand > span { display:grid; place-items:center; width:32px; height:32px; background:#102a43; color:#fff; border-radius:8px; }

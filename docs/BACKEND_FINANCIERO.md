@@ -30,6 +30,14 @@ La migración 003 registra el job por minuto si `pg_cron` ya está habilitado. E
 
 ## API HTTP
 
+### Gestión de topes desde la web
+
+El administrador global accede a **Topes de tasas** (`/admin/topes`) para consultar el historial y registrar una nueva vigencia por moneda. El formulario recibe el máximo compensatorio como porcentaje TEA y calcula automáticamente el máximo moratorio como el 15 % de ese máximo; el servicio convierte ambos a fracciones decimales antes de enviarlos a la API existente. Se requieren fechas de inicio y fin, referencia de la publicación y enlace HTTPS. La fecha final es exclusiva: para cubrir hasta el 30 de abril se registra el 1 de mayo como fin.
+
+Los negocios consultan los mismos registros, sin controles de escritura, en **Configuración → Topes de tasas**. Se distingue entre vigencias próximas, vigentes y vencidas con fecha de Lima. La base rechaza intervalos superpuestos para una moneda y conserva el historial. No se implementa edición ni eliminación desde la interfaz.
+
+Esta pantalla no necesita otra migración y no carga valores automáticamente. Los valores del informe son ejemplos académicos; el responsable debe registrar la publicación y el periodo que correspondan al uso del proyecto. Después de registrar un tope vigente para PEN, puede retomarse el alta de clientes con tasas dentro de los máximos. La revisión del resto del formulario del cliente queda pendiente.
+
 Todas las rutas requieren sesión. POST exige Origin del mismo sitio. Las escrituras usan `{ "storeId": "UUID", "data": { ... } }`. En `rate_cap` se omite `storeId`. Cantidades, importes y tasas originales se envían como strings; tasas como fracciones, por ejemplo `"0.24"` para 24%. Los campos de periodo/plazo/días son enteros JSON. Las lecturas canónicas convierten números de DB a texto para evitar pérdida de precisión; el workspace devuelve contadores como enteros y montos/tasas como texto.
 
 | Ruta | Función |

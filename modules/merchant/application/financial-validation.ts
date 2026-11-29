@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { annualEffective } from "../domain/finance";
+import { annualEffective, decimal } from "../domain/finance";
 
 // Decimal input is text. Reject exponents, NaN and excess scale before PostgreSQL casts.
 const amount = z.string().regex(/^\d{1,10}(\.\d{1,2})?$/, "Indica un importe válido de hasta dos decimales.");
@@ -48,7 +48,12 @@ export const capSchema = z.object({
   currency: z.enum(["PEN", "USD"]), valid_from: z.iso.date(), valid_until: z.iso.date(),
   max_compensatory_tea: rate, max_moratory_tea: rate,
   source_url: z.url().startsWith("https://"), source_reference: z.string().trim().min(1).max(160), published_at: z.iso.date().optional(),
-}).refine((v) => v.valid_until > v.valid_from, "La vigencia final debe ser posterior a la inicial.");
+}).refine((v) => v.valid_until > v.valid_from, "La vigencia final debe ser posterior a la inicial.")
+  .superRefine((v, ctx) => {
+    if (!rate.safeParse(v.max_compensatory_tea).success || !rate.safeParse(v.max_moratory_tea).success) return;
+    if (!decimal(v.max_compensatory_tea).gt(0)) ctx.addIssue({ code: "custom", path: ["max_compensatory_tea"], message: "El máximo compensatorio debe ser mayor que cero." });
+    if (!decimal(v.max_moratory_tea).eq(decimal(v.max_compensatory_tea).mul("0.15"))) ctx.addIssue({ code: "custom", path: ["max_moratory_tea"], message: "El máximo moratorio debe ser el 15 % del máximo compensatorio." });
+  });
 export const financialSchemas = {
   customer: customerSchema, product: productSchema, sale: saleSchema, payment: paymentSchema,
   customer_status: statusSchema, product_status: statusSchema, defaults: conditionsSchema,

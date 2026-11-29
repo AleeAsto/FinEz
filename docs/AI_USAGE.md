@@ -1,5 +1,13 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Gestión de topes desde la interfaz
+
+- Herramienta: Codex. Pedido: implementar topes de tasas y dejar la revisión del formulario del cliente para después.
+- Aportes: pantalla `/admin/topes`, navegación global, registro e historial por moneda/vigencia/fuente, cálculo del máximo moratorio como 15 % del compensatorio, conversión decimal de porcentajes a fracciones y consulta sin escritura en Configuración del negocio.
+- Correcciones: validación de porcentajes vacíos y tasas inválidas sin excepciones decimales; fechas finales exclusivas; importaciones compatibles con Vitest. Se reutiliza la API y su autorización en PostgreSQL; no hay nuevas migraciones ni carga automática de topes.
+- Verificación: 20 pruebas Vitest, compilación de producción, TypeScript y ESLint correctos. Edge headless con una API simulada, en escritorio y móvil: estado vacío, validación, conversión exacta, envío, historial y vista de solo lectura; capturas revisadas. Los valores del informe se usaron únicamente en pruebas aisladas; no se escribieron datos en Supabase ni se verificó el guardado autenticado remoto.
+- Integrante responsable, aceptación final y porcentaje real de apoyo: por completar por el equipo.
+
 ## 29/11/2026 — Backend financiero según ERD e informe (4)
 
 - Herramienta: Codex. Pedido: implementar el backend respetando la base propuesta, sus variables y las restricciones del informe; incorporar PENDIENTES.md y actualizarlo al terminar.

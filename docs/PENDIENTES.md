@@ -2,6 +2,13 @@
 
 Actualización: 29/11/2026. Implementación del backend basada en `FinEz.erd`, el informe adjunto `SI642_2026-20_Grupo5_NombreDelProyecto (4).pdf`, §§6.1, 6.3 y 6.4, y el enunciado. Esta revisión sustituye el estado anterior de listas vacías y guardado deshabilitado.
 
+### Actualización posterior: interfaz de topes
+
+- El usuario informa que ya aplicó las migraciones; el bloqueo remoto descrito más abajo corresponde a la revisión anterior y no se ha vuelto a comprobar en esta tarea.
+- Implementada la gestión global en `/admin/topes`: registro por moneda/vigencia, fuente obligatoria, porcentaje TEA y máximo moratorio automático (15 % del máximo compensatorio), más historial y estados de vigencia.
+- Implementada consulta de solo lectura para negocios en Configuración. La API y PostgreSQL mantienen la autorización global de escritura y el rechazo de vigencias superpuestas.
+- No se cargaron topes ni datos remotos. Sigue pendiente registrar los valores y fuentes correspondientes, verificar el recorrido autenticado en Supabase, activar/verificar Cron y revisar el formulario del cliente.
+
 ## Implementado y probado localmente
 
 | Área | Resultado |
