@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f8f9ff;
+  --foreground: #00152a;
+  --surface: #ffffff;
+  --primary: #102a43;
+  --primary-hover: #1b3a57;
+  --accent: #00639b;
+  --danger: #dc2626;
+  --muted: #475569;
+  --subtle: #94a3b8;
+  --soft: #eff4ff;
+  --border: #e2e8f0;
+  --sidebar-width: 256px;
+  --header-height: 64px;
 }
 
 @theme inline {
+  --font-sans: var(--font-jakarta);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-soft: var(--soft);
+  --color-border: var(--border);
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 5%);
+  --shadow-sidebar: 0 1px 4px rgb(0 0 0 / 4%);
+  --shadow-header: 0 1px 8px rgb(0 0 0 / 4%);
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), Arial, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: #cee5ff;
+  color: var(--foreground);
 }

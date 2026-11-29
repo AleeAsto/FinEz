@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FinEz
 
-## Getting Started
+## Probar en local
 
-First, run the development server:
+Necesitas Node.js 24. Abre una terminal en la carpeta del proyecto y ejecuta:
 
-```bash
+Si tienes el servidor abierto, detenlo primero con `Ctrl + C` antes de ejecutar `npm ci`.
+
+```powershell
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [http://localhost:3000](http://localhost:3000) en tu navegador. Para detener el servidor, presiona `Ctrl + C` en la terminal.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Las siguientes veces solo necesitas ejecutar:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm run dev
+```
 
-## Learn More
+## Rutas disponibles
 
-To learn more about Next.js, take a look at the following resources:
+| Espacio | Rutas |
+| --- | --- |
+| Administrador del negocio | `/negocio/inicio`, `/negocio/clientes`, `/negocio/ventas`, `/negocio/cobros`, `/negocio/productos`, `/negocio/configuracion` |
+| Autenticación de referencia | `/login`, `/registro` |
+| Administración global de referencia | `/admin/negocios` |
+| Portal de referencia | `/portal` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`/negocio` redirige a Inicio; `/admin` redirige a Negocios registrados. Las rutas de roles son referencias visuales públicas: todavía no hay sesiones, permisos ni RLS. No deben considerarse autorización implementada.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Arquitectura y archivos
 
-## Deploy on Vercel
+Monolito modular de tres capas, adaptado a la estructura `app/` existente, sin trasladar todo a `src/` ni cambiar aliases o configuración. Los route groups no agregan segmentos a las URLs; `negocio`, `admin` y `portal` sí los agregan.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+app/
+  layout.tsx, globals.css, page.tsx
+  (merchant)/negocio/
+    layout.tsx, page.tsx
+    inicio/page.tsx, clientes/page.tsx, ventas/page.tsx
+    cobros/page.tsx, productos/page.tsx, configuracion/page.tsx
+  (auth)/layout.tsx, login/page.tsx, registro/page.tsx
+  (admin)/admin/layout.tsx, page.tsx, negocios/page.tsx
+  (customer)/portal/layout.tsx, page.tsx
+components/
+  layouts/
+    merchant-shell.tsx, sidebar.tsx, header.tsx
+    navigation.tsx, business-selector.tsx, reference-shell.tsx
+  ui/
+    brand.tsx, figma-icon.tsx, module-page.tsx, module-placeholder.tsx
+modules/
+  businesses/presentation/navigation.ts, preview-context.ts
+lib/navigation.ts
+types/navigation.ts
+tests/navigation.mjs
+public/figma/                         # 10 SVG originales descargados
+docs/                                # Arquitectura, diseño, pruebas y pendientes
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Presentación: App Router, layouts por espacio y componentes comunes. Sidebar y header pertenecen a un único layout persistente de negocio. Los títulos y placeholders permanecen como Server Components; el shell interactivo administra el menú móvil y la navegación usa `usePathname`.
+- Aplicación/dominio, motor financiero y persistencia: pendientes documentados en [docs/PENDIENTES.md](docs/PENDIENTES.md). Sus carpetas se incorporarán cuando exista código real.
+- Compartidos: tipos en `types/`, utilidades en `lib/`, pruebas de integración visual en `tests/`.
+
+La configuración de Next.js, Tailwind, TypeScript, package.json y package-lock.json se conserva. No se hacen commits ni push.
+
+## Verificación
+
+```powershell
+npm run build
+npx tsc --noEmit
+npm run lint
+```
+
+Las instrucciones y resultados de las pruebas de navegador están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
