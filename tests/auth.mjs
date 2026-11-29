@@ -129,6 +129,35 @@ try {
   await login(email);
   await page.getByRole("alert").filter({ hasText: "pendiente de activación" }).waitFor();
 
+  // An administrator can activate the same persisted registration, then its owner can sign in.
+  await login("admin@finez.demo");
+  await page.waitForURL("**/admin/negocios");
+  const business = page.getByRole("row", { name: "Negocio Panadería de Lucía" });
+  await business.getByText(email, { exact: true }).waitFor();
+  await page.getByLabel("Estado del negocio").selectOption("PENDING_APPROVAL");
+  await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  await business.getByRole("button", { name: "Activar negocio", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "ya puede iniciar sesión" }).waitFor();
+  await page.getByLabel("Estado del negocio").selectOption("ACTIVE");
+  await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  await business.getByText("Activo", { exact: true }).waitFor();
+  await screenshot("auth-business-activation-desktop.png");
+  await page.reload();
+  await page.getByRole("row", { name: "Negocio Panadería de Lucía" }).getByText("Activo", { exact: true }).waitFor();
+  await logout();
+  await login(email);
+  await page.waitForURL("**/negocio/inicio");
+  await page.getByRole("heading", { name: "Inicio", exact: true }).waitFor();
+  await page.getByRole("banner").getByText("Panadería de Lucía", { exact: true }).waitFor();
+  await page.getByRole("banner").getByText("Lucía Torres Pérez", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Inicio", exact: true }).waitFor();
+  const activated = JSON.parse(await page.evaluate(() => localStorage.getItem("finez.demo.registrations.v1"))).at(-1);
+  assert.equal(activated.store.status, "ACTIVE");
+  assert.equal(activated.verifier, account.verifier);
+  assert.equal(activated.activatedBy, "user-SYSTEM_ADMIN");
+  await logout();
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${baseURL}/login`);
   await page.getByRole("heading", { name: "Inicia sesión en FinEz" }).waitFor();

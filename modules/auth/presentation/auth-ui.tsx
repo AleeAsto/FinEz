@@ -101,10 +101,10 @@ export function PasswordStrength({ password }: { password: string }) {
   return <div className="auth-strength" data-score={score}><span>Nivel de seguridad:</span><span className="auth-strength-bars">{[1, 2, 3, 4].map((i) => <i key={i} className={i <= score ? "filled" : ""} />)}</span><span className="auth-strength-label"><BadgeCheck size={14} />{label}</span></div>;
 }
 
-export function AuthDialog({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+export function AuthDialog({ title, children, onClose, className = "" }: { title: string; children: ReactNode; onClose: () => void; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
-  return <dialog ref={ref} className="auth-dialog" aria-labelledby="auth-dialog-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}><div className="auth-dialog-heading"><h2 id="auth-dialog-title">{title}</h2><button type="button" onClick={onClose} aria-label="Cerrar diálogo"><X size={20} /></button></div>{children}</dialog>;
+  return <dialog ref={ref} className={`auth-dialog ${className}`} aria-labelledby="auth-dialog-title" onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}><div className="auth-dialog-heading"><h2 id="auth-dialog-title">{title}</h2><button type="button" onClick={onClose} aria-label="Cerrar diálogo"><X size={20} /></button></div>{children}</dialog>;
 }
 
 export function DemoNotice() { return <p className="auth-demo-notice">Demostración local · utiliza únicamente datos ficticios.</p>; }

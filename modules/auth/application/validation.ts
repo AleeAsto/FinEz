@@ -14,7 +14,7 @@ export const personalSchema = z.object({
   phone: z.string().trim().refine((v) => !v || /^9\d{8}$/.test(v), "Ingresa un celular peruano de 9 dígitos."),
   password: passwordSchema, confirmPassword: z.string(), acceptedTerms: z.boolean().refine(Boolean, "Debes aceptar las condiciones de la demostración."),
 }).refine((v) => v.password === v.confirmPassword, { message: "Las contraseñas no coinciden.", path: ["confirmPassword"] });
-export const businessTypes = ["Bodega / Abarrotes", "Panadería", "Carnicería", "Frutería", "Bazar", "Licorería", "Peluquería / Spa", "Otro"] as const;
+export const businessTypes = ["Bodega / Abarrotes", "Ferretería", "Farmacia / Botica", "Textil / Ropa", "Panadería", "Carnicería", "Frutería", "Bazar", "Licorería", "Peluquería / Spa", "Otro"] as const;
 export const storeSchema = z.object({
   commercialName: requiredText("el nombre comercial"), legalName: z.string().trim().max(160),
   ruc: z.string().trim().refine((v) => !v || /^\d{11}$/.test(v), "El RUC debe tener 11 dígitos."),
