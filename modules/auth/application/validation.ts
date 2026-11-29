@@ -30,7 +30,7 @@ export const personalSchema = z.object({
 export const businessTypes = ["Bodega / Abarrotes", "Ferretería", "Farmacia / Botica", "Textil / Ropa", "Panadería", "Carnicería", "Frutería", "Bazar", "Licorería", "Peluquería / Spa", "Otro"] as const;
 export const storeSchema = z.object({
   commercialName: requiredText("el nombre comercial"), legalName: z.string().trim().max(160),
-  ruc: z.string().trim().refine((v) => !v || /^\d{11}$/.test(v), "El RUC debe tener 11 dígitos."),
+  ruc: z.string().trim().min(1, "Ingresa el RUC del establecimiento.").regex(/^\d{11}$/, "El RUC debe tener 11 dígitos."),
   businessType: z.enum(businessTypes, { error: "Selecciona el giro comercial." }),
   phone: z.string().trim().refine((v) => /^\d{7,9}$/.test(v.replace(/[\s()-]/g, "")), "Ingresa un teléfono de 7 a 9 dígitos, sin +51."),
   address: z.string().trim().max(240), currency: z.literal("PEN"),

@@ -64,7 +64,7 @@ Una identidad de Supabase puede tener varias membresías y varias asociaciones v
 - Cliente: `customer.user_id` vinculado mediante verificación. Solo puede consultar sus propias fichas y operaciones; no registra pagos.
 - Registro público: identidad/perfil más establecimiento y membresía pendientes. La activación global habilita la operación; no se autoriza al solicitante a modificar su estado o rol global.
 
-RUC es único cuando está presente y puede quedar NULL, coherente con el formulario demo. No guardar cadenas vacías como ausencia. La identidad oficial de cliente es única dentro de tienda, no entre tiendas. El correo de login pertenece a Supabase; el correo de contacto de una ficha no implica acceso al portal.
+RUC obligatorio, numérico de 11 dígitos y único por establecimiento. La migración `202611290010_required_store_ruc.sql` exige este dato en nuevas filas y actualizaciones; conserva los registros anteriores sin RUC para corregirlos con su dato real. La identidad oficial de cliente es única dentro de tienda, no entre tiendas. El correo de login pertenece a Supabase; el correo de contacto de una ficha no implica acceso al portal.
 
 ## Condiciones y trazabilidad
 

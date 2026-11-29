@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { checkOrigin, checkDatabase, failure } from "../lib/http";
-import { loginSchema, registrationSchema, profileSchema, changePasswordSchema } from "../modules/auth/application/validation";
+import { loginSchema, registrationSchema, profileSchema, changePasswordSchema, storeSchema } from "../modules/auth/application/validation";
 import { loginError } from "../modules/auth/application/login-error";
 
 describe("fronteras HTTP y contratos de autenticación", () => {
+  it("exige un RUC de once dígitos al registrar y editar establecimientos", () => {
+    const store = { commercialName: "Mi negocio", legalName: "", businessType: "Otro", phone: "987654321", address: "", currency: "PEN" };
+    for (const ruc of [undefined, null, "", "   ", "1234567890", "123456789012", "2060894523A"]) {
+      expect(storeSchema.safeParse({ ...store, ruc }).success).toBe(false);
+      expect(storeSchema.omit({ currency: true }).safeParse({ ...store, ruc }).success).toBe(false);
+    }
+    expect(storeSchema.parse({ ...store, ruc: " 20608945231 " }).ruc).toBe("20608945231");
+  });
   it("distingue credenciales inválidas de problemas del servicio y límites de intentos", () => {
     expect(loginError({ code: "invalid_credentials", status: 400 }).status).toBe(401);
     expect(loginError({ code: "email_not_confirmed", status: 400 }).message).toContain("Confirma tu correo");
@@ -37,7 +45,7 @@ describe("fronteras HTTP y contratos de autenticación", () => {
   it("el registro no acepta roles privilegiados como parte del contrato", () => {
     const data = registrationSchema.parse({ firstName: "Ana", lastName: "Pérez", email: "ana@example.test", phone: "", password: "Testing123!", acceptedTerms: true,
       requestId: "20000000-0000-4000-8000-000000000001", role: "SYSTEM_ADMIN", is_global_admin: true,
-      store: { commercialName: "Mi negocio", legalName: "", ruc: "", businessType: "Otro", phone: "987654321", address: "", currency: "PEN", status: "ACTIVE" },
+      store: { commercialName: "Mi negocio", legalName: "", ruc: "20608945231", businessType: "Otro", phone: "987654321", address: "", currency: "PEN", status: "ACTIVE" },
     });
     expect(data).not.toHaveProperty("role");
     expect(data).not.toHaveProperty("is_global_admin");

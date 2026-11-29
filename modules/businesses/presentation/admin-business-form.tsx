@@ -17,7 +17,7 @@ export function AdminBusinessForm({ onClose, onCreated }: { onClose: () => void;
     event.preventDefault(); if (pending) return;
     const business = storeSchema.safeParse(store);
     const owner = personalSchema.safeParse({ ...person, phone: "", confirmPassword: person.password });
-    const nextErrors = { ...(!business.success ? fieldErrors(business.error) : {}), ...(!owner.success ? fieldErrors(owner.error) : {}), ...(!store.ruc ? { ruc: "Ingresa el RUC del establecimiento." } : {}) };
+    const nextErrors = { ...(!business.success ? fieldErrors(business.error) : {}), ...(!owner.success ? fieldErrors(owner.error) : {}) };
     setErrors(nextErrors); setError("");
     if (Object.keys(nextErrors).length || !business.success || !owner.success) { focusError(nextErrors, "admin-"); return; }
     setPending(true);

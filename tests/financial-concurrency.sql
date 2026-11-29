@@ -1,8 +1,8 @@
 -- Dedicated committed fixtures in a disposable local database, for two independent connections.
 insert into auth.users(id,email) values ('a0000000-0000-4000-8000-000000000001','concurrent-global@example.test'),('a0000000-0000-4000-8000-000000000002','concurrent-merchant@example.test');
 update public."user" set is_global_admin=true where user_id='a0000000-0000-4000-8000-000000000001';
-insert into public.store(id,commercial_name,business_type,phone,status,registration_key,created_by)
- values('b0000000-0000-4000-8000-000000000001','Concurrencia','Otro','999888777','ACTIVE','b0000000-0000-4000-8000-000000000099','a0000000-0000-4000-8000-000000000001');
+insert into public.store(id,commercial_name,ruc,business_type,phone,status,registration_key,created_by)
+ values('b0000000-0000-4000-8000-000000000001','Concurrencia','20000000013','Otro','999888777','ACTIVE','b0000000-0000-4000-8000-000000000099','a0000000-0000-4000-8000-000000000001');
 insert into public.store_memberships values('b0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000002','STORE_ADMIN','ACTIVE',now(),now());
 insert into public.rate_cap(id,currency,valid_from,valid_until,max_compensatory_tea,max_moratory_tea,source_url,source_reference,created_by)
  values('c0000000-0000-4000-8000-000000000001','PEN','2026-01-01','2028-01-01',1,0.15,'https://example.test','SOLO PRUEBA CONCURRENCIA','a0000000-0000-4000-8000-000000000001');

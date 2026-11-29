@@ -14,9 +14,11 @@ insert into auth.users(id,email) values
  ('30000000-0000-4000-8000-000000000003','financial-b@example.test'),
  ('30000000-0000-4000-8000-000000000004','financial-client@example.test');
 update public."user" set is_global_admin=true where user_id='30000000-0000-4000-8000-000000000001';
-insert into public.store(id,commercial_name,business_type,phone,status,registration_key,created_by) values
- ('40000000-0000-4000-8000-000000000001','Tienda A','Bodega','999999999','ACTIVE','40000000-0000-4000-8000-000000000011','30000000-0000-4000-8000-000000000001'),
- ('40000000-0000-4000-8000-000000000002','Tienda B','Servicios','999999999','ACTIVE','40000000-0000-4000-8000-000000000012','30000000-0000-4000-8000-000000000001');
+insert into public.store(id,commercial_name,ruc,business_type,phone,status,registration_key,created_by) values
+ ('40000000-0000-4000-8000-000000000001','Tienda A','20000000011','Bodega','999999999','ACTIVE','40000000-0000-4000-8000-000000000011','30000000-0000-4000-8000-000000000001'),
+ ('40000000-0000-4000-8000-000000000002','Tienda B','20000000012','Servicios','999999999','ACTIVE','40000000-0000-4000-8000-000000000012','30000000-0000-4000-8000-000000000001');
+select pg_temp.reject($q$update public.store set ruc=null where id='40000000-0000-4000-8000-000000000001'$q$,'23514');
+select pg_temp.reject($q$update public.store set ruc='' where id='40000000-0000-4000-8000-000000000001'$q$,'23514');
 insert into public.store_memberships(store_id,user_id,status) values
  ('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000002','ACTIVE'),
  ('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000003','ACTIVE');
@@ -177,7 +179,7 @@ set role authenticated;
 select pg_temp.assert_true(jsonb_array_length(public.merchant_stores())=1,'solo lista negocios propios con membresía no revocada');
 select public.update_own_profile('{"firstName":"Nombre actualizado","lastName":"Apellido","phone":"987654321","is_global_admin":true,"status":"INACTIVE","user_id":"30000000-0000-4000-8000-000000000003"}');
 select pg_temp.assert_true((select first_name='Nombre actualizado' and not is_global_admin and status='ACTIVE' from public."user" where user_id=auth.uid()),'perfil propio sin elevar privilegios');
-select public.merchant_update_store('40000000-0000-4000-8000-000000000001','{"commercialName":"Negocio actualizado","legalName":"","ruc":"","businessType":"Otro","phone":"987654321","address":"Local","status":"INACTIVE","enabled":false}');
+select public.merchant_update_store('40000000-0000-4000-8000-000000000001','{"commercialName":"Negocio actualizado","legalName":"","ruc":"20000000011","businessType":"Otro","phone":"987654321","address":"Local","status":"INACTIVE","enabled":false}');
 select pg_temp.assert_true((select commercial_name='Negocio actualizado' and status='ACTIVE' from public.store where id='40000000-0000-4000-8000-000000000001'),'edita datos comerciales sin cambiar habilitación');
 select pg_temp.reject($q$select public.merchant_update_store('40000000-0000-4000-8000-000000000002','{}')$q$,'42501');
 select pg_temp.assert_true((public.financial_workspace('40000000-0000-4000-8000-000000000001')->'sales'->0->'conditions'->>'comp_rate_type')='EFFECTIVE','detalle muestra condiciones históricas');

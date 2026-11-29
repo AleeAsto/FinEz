@@ -1,5 +1,10 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — RUC obligatorio por establecimiento
+- Herramienta: Codex. Pedido: exigir el RUC de cada empresa según el informe.
+- Cambios: validación compartida de 11 dígitos en formularios y API, campos obligatorios en altas y ediciones, migración de restricción de base de datos y actualización de pruebas. No se inventan RUC para negocios anteriores.
+- Aplicación remota de `202611290010_required_store_ruc.sql` pendiente; los registros anteriores sin RUC requieren su dato real. Integrante responsable y porcentaje de apoyo: por completar por el equipo.
+
 ## 29/11/2026 — Integración de feat/business-admin-flow en develop
 
 - Pedido: mergear la rama actual a develop y resolver conflictos si fuese necesario.

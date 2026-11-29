@@ -45,7 +45,7 @@ function StoreEditor({ store, onClose, onSaved }: { store: StoreProfile; onClose
   return <AuthDialog title="Editar datos del negocio" onClose={() => { if (!pending) onClose(); }}><form onSubmit={save}><fieldset disabled={pending}>
     <Field id="store-name" label="Nombre comercial" hint="Nombre que se muestra al seleccionar el negocio." required maxLength={120} value={draft.commercialName} onChange={(e) => change("commercialName", e.target.value)} />
     <Field id="store-legal" label="Razón social" hint="Nombre legal del establecimiento, si corresponde." optional maxLength={160} value={draft.legalName} onChange={(e) => change("legalName", e.target.value)} />
-    <Field id="store-ruc" label="RUC" hint="Once dígitos, único en la plataforma. Puedes dejarlo vacío." optional inputMode="numeric" maxLength={11} value={draft.ruc} onChange={(e) => change("ruc", e.target.value)} />
+    <Field id="store-ruc" label="RUC" hint="RUC obligatorio de 11 dígitos, único en la plataforma." required inputMode="numeric" maxLength={11} value={draft.ruc} onChange={(e) => change("ruc", e.target.value)} />
     <SelectField id="store-type" label="Giro comercial" hint="Actividad principal del establecimiento." value={draft.businessType} onChange={(e) => change("businessType", e.target.value)}>{businessTypes.map((type) => <option key={type}>{type}</option>)}</SelectField>
     <Field id="store-phone" label="Teléfono" hint="De 7 a 9 dígitos, sin prefijo de país." required value={draft.phone} onChange={(e) => change("phone", e.target.value)} />
     <Field id="store-address" label="Dirección" hint="Ubicación del local, si corresponde." optional maxLength={240} value={draft.address} onChange={(e) => change("address", e.target.value)} />
