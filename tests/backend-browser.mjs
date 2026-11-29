@@ -20,6 +20,10 @@ try {
   }
   const denied = await fetch(`${base}/api/businesses`, { method: "PATCH", headers: { Origin: "https://attacker.example", "Content-Type": "application/json" }, body: "{}" });
   assert.equal(denied.status, 403);
+  for (const action of ["reset", "password"]) {
+    const response = await fetch(`${base}/api/auth/${action}`, { method: "POST", headers: { Origin: base, "Content-Type": "application/json" }, body: "{}" });
+    assert.equal(response.status, 404);
+  }
   const noBackend = await fetch(`${base}/api/auth/session`);
   const configured = noBackend.status === 200;
   if (configured) assert.equal(await noBackend.json(), null);
@@ -34,6 +38,7 @@ try {
     const errors = []; page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`${base}/login`);
     await page.getByRole("heading", { name: "Inicia sesión en FinEz" }).waitFor();
+    assert.equal(await page.getByRole("button", { name: "¿Olvidaste tu contraseña?", exact: true }).count(), 0);
     if (!configured) await page.getByRole("alert").filter({ hasText: "backend" }).waitFor();
     await page.evaluate(() => localStorage.setItem("finez.demo.session.v1", JSON.stringify({ user: { role: "SYSTEM_ADMIN" }, expiresAt: Date.now() + 999999 })));
     await page.reload();

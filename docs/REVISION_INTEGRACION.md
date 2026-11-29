@@ -1,5 +1,7 @@
 # Revisión de integración y retirada de demo local
 
+Actualización posterior por indicación del usuario: se conservan todas las vistas accesibles con listas vacías explícitas; el proveedor ya no las sustituye por una pantalla de módulo no disponible. Solo el guardado sigue deshabilitado. Se retiró también la recuperación por correo. El estado actual y el mapa de fórmulas están en [PENDIENTES.md](PENDIENTES.md). Los resultados de navegador de la revisión inicial que siguen abajo no constituyen una prueba nueva de las ocho vistas restauradas.
+
 Fecha: 29/11/2026. Base revisada: `develop` remoto, commit `0b09e8c`, integración de `feature/backend`. El usuario pidió revisar y ajustar la integración, y eligió explícitamente quitar los restos de la demo local en vez de crear cuentas ficticias reales.
 
 ## Cambios

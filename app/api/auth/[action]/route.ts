@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { checkOrigin, failure, HttpError, json } from "@/lib/http";
 import { serverSupabase } from "@/lib/supabase/server";
-import { emailSchema, loginSchema, passwordSchema, registrationSchema } from "@/modules/auth/application/validation";
+import { loginSchema, registrationSchema } from "@/modules/auth/application/validation";
 import { readSession, requireSession } from "@/modules/auth/application/server-session";
 import { loginError } from "@/modules/auth/application/login-error";
 
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest, { params }: RouteContext<"/api/
         } },
       });
       if (error) throw new HttpError("No se pudo completar el registro. Revisa si el correo o RUC ya están registrados; si hubo un error de conexión, intenta iniciar sesión antes de repetirlo.", 400);
-      if (!data.user || data.user.identities?.length === 0) throw new HttpError("Si ya tienes una cuenta, inicia sesión o recupera tu contraseña. No se creó otro negocio.", 409);
+      if (!data.user || data.user.identities?.length === 0) throw new HttpError("Si ya tienes una cuenta, inicia sesión o contacta al administrador. No se creó otro negocio.", 409);
       if (data.session) await supabase.auth.signOut({ scope: "local" });
       return json({ email: input.email, status: "PENDING_APPROVAL" }, 201);
     }
@@ -52,24 +52,6 @@ export async function POST(request: NextRequest, { params }: RouteContext<"/api/
       const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw new HttpError("No se pudo cerrar la sesión. Reintenta.", 503);
       jar.delete("finez-context"); jar.delete("finez-remember");
-      return json({ ok: true });
-    }
-    if (action === "reset") {
-      const { email } = z.object({ email: emailSchema }).parse(await request.json());
-      const supabase = await serverSupabase(true);
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${process.env.APP_URL || request.nextUrl.origin}/auth/confirm` });
-      if (error) throw new HttpError("No se pudo solicitar la recuperación. Reintenta más tarde.", 503);
-      return json({ ok: true });
-    }
-    if (action === "password") {
-      await requireSession();
-      const { password } = z.object({ password: passwordSchema }).parse(await request.json());
-      const supabase = await serverSupabase(true);
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) throw new HttpError("No se pudo cambiar la contraseña. Solicita un nuevo enlace o usa otra contraseña.");
-      const { error: logoutError } = await supabase.auth.signOut({ scope: "global" });
-      if (logoutError) throw new HttpError("La contraseña cambió, pero no se pudieron cerrar las sesiones. Cierra sesión y vuelve a ingresar.", 503);
-      jar.delete("finez-context");
       return json({ ok: true });
     }
     if (action === "context") {

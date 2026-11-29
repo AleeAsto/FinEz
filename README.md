@@ -20,7 +20,7 @@ Abre [FinEz](http://localhost:3000). El acceso es mediante una cuenta real de Su
 
 Autenticación SSR, contextos por identidad y administración global de negocios utilizan Supabase. Las solicitudes públicas requieren habilitación global. Las membresías y asociaciones verificadas determinan el acceso; conocer un correo no vincula una ficha de cliente.
 
-Las vistas de clientes, productos, ventas y cobros conservan el trabajo de presentación y simulación del equipo, pero su persistencia real sigue pendiente. Muestran un aviso de indisponibilidad en vez de operar sobre datos locales. Configuración, selector y cierre de sesión siguen accesibles. El motor de simulación no equivale a registro de operaciones en el backend.
+Las vistas de clientes, productos, ventas y cobros conservan el trabajo de presentación y simulación del equipo, pero su persistencia real sigue pendiente. Muestran sus pantallas y formularios con listas vacías explícitas. El guardado está deshabilitado hasta conectar el backend, sin usar datos locales. Configuración, selector y cierre de sesión siguen accesibles. El motor de simulación no equivale a registro de operaciones en el backend.
 
 Consulta la revisión de integración y sus límites en [docs/REVISION_INTEGRACION.md](docs/REVISION_INTEGRACION.md).
 
@@ -34,3 +34,5 @@ npx vitest run
 ```
 
 Las pruebas de navegador requieren Playwright y Edge disponibles. Las credenciales de las pruebas autenticadas se proporcionan por entorno, sin valores predeterminados ni creación automática de cuentas. Instrucciones en [docs/REVISION_INTEGRACION.md](docs/REVISION_INTEGRACION.md).
+
+La recuperación de contraseña por correo queda fuera del alcance. Estado, fórmulas y prioridades actuales: [docs/PENDIENTES.md](docs/PENDIENTES.md).

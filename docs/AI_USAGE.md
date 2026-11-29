@@ -1,5 +1,14 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Auditoría de pendientes, fórmulas y retiro de recuperación
+
+- Pedido: revisar qué falta, localizar cálculos de backend y quitar «¿Olvidaste tu contraseña?» porque no se implementará recuperación por correo.
+- Se retiraron enlace/modal, método del contrato/adaptador, acciones HTTP reset/password, pantalla/formulario de actualización y aceptación de tokens recovery/invite en el callback. Se conservó la confirmación de registro como flujo independiente; no se modificó configuración remota de Auth.
+- Se reescribió PENDIENTES.md contra rutas, servicios, migraciones y pruebas actuales. Se identificó que finance.ts es un módulo puro usado por componentes cliente: no hay APIs financieras que lo invoquen. Se documentaron el mapa de funciones, reglas pendientes y finalización/idempotencia del alta global que dejó un negocio pendiente en la prueba previa.
+- Verificación local: build, TypeScript, ESLint y 13 pruebas Vitest correctos. La inspección de fuentes no encuentra el flujo de recuperación retirado. Se actualizaron aserciones del test de navegador, pero no se ejecutó: la revisión automática de permisos falló por límite de uso. No se intentó eludirla ni se afirma una prueba de navegador nueva.
+- Se mantienen las vistas del compañero con listas vacías y formularios explorables; su guardado permanece pendiente. Sin commits/push, creación de usuarios ni cambios de datos remotos en esta revisión.
+- Integrante responsable, aceptación y porcentaje real de apoyo: por completar por el equipo.
+
 ## 29/11/2026 — Revisión del merge y retirada de demo local
 
 - Pedido: revisar la integración pusheada; el usuario eligió retirar restos de demo local. Se actualizó develop mediante fast-forward al commit remoto `0b09e8c`, sin crear commits ni hacer push.

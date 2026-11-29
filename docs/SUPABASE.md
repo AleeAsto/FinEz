@@ -1,6 +1,6 @@
 # Supabase: etapa de identidad y establecimientos
 
-Estado actual (29/11/2026): proyecto remoto configurado. Login global, listado de negocios, recarga de sesión, navegador independiente y logout verificados en navegador de escritorio y móvil. El listado está vacío. Se retiraron los adaptadores y cuentas demo locales; no se crearon ni borraron cuentas en esta revisión. Los módulos del comerciante aún no tienen persistencia real y muestran su indisponibilidad. Detalles y pruebas en [REVISION_INTEGRACION.md](REVISION_INTEGRACION.md).
+Estado actual (29/11/2026): proyecto remoto configurado. Login global, listado de negocios, recarga de sesión, navegador independiente y logout verificados en navegador de escritorio y móvil. El listado usa los registros remotos; después de esa comprobación se creó un negocio de prueba por solicitud separada. Se retiraron los adaptadores y cuentas demo locales; no se crearon ni borraron cuentas en esta revisión. Los módulos del comerciante muestran las vistas con listas vacías intencionadas y formularios accesibles; su guardado real sigue pendiente. Detalles y pruebas en [REVISION_INTEGRACION.md](REVISION_INTEGRACION.md).
 
 ## Decisiones previas a la migración (29/11/2026)
 
@@ -57,13 +57,7 @@ Todo el backend HTTP permanece en `app/api` del mismo Next.js. Supabase proporci
    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirmar correo</a>
    ```
 
-   Reset password:
-
-   ```html
-   <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery">Actualizar contraseña</a>
-   ```
-
-   El endpoint verifica el token en el servidor, establece cookies y usa destinos fijos. Recuperación abre `/actualizar-clave`, permite establecer la contraseña y cierra las sesiones mediante Supabase. Verificar entrega de correos y configurar SMTP del proyecto si los destinatarios/límites del proveedor por defecto no sirven para la demostración. No se verificó entrega externa en esta etapa.
+   Este endpoint conserva únicamente confirmación de registro. La recuperación por correo y su pantalla se retiraron por decisión del equipo. Si se excluye cualquier correo, falta acordar y configurar por separado la política de confirmación del registro en Supabase.
 7. Crear el administrador global de forma interna: **Authentication → Users → Add user → Create new user**, con un correo real bajo control del equipo y una contraseña segura. Confirmar internamente esa identidad según el procedimiento del equipo. Copiar su UUID. El trigger ya habrá creado el perfil. En SQL Editor ejecutar únicamente esta operación interna de datos, sustituyendo el UUID:
 
    ```sql
@@ -79,7 +73,7 @@ Todo el backend HTTP permanece en `app/api` del mismo Next.js. Supabase proporci
    npm run dev
    ```
 
-   Abrir [FinEz local](http://localhost:3000). Reiniciar Next.js después de cambiar `.env.local`. El login real es por correo: DNI/RUC del prototipo ya no son credenciales. El alta global crea únicamente responsables nuevos, con contraseña inicial indicada por el administrador y confirmación interna; nunca modifica una identidad ya existente. El responsable puede cambiarla usando recuperación. Para agregar otro negocio a una identidad existente, esa persona usa **Registrar otro negocio** en `/acceso` o **Configuración → Mis negocios y accesos**; la solicitud queda pendiente.
+   Abrir [FinEz local](http://localhost:3000). Reiniciar Next.js después de cambiar `.env.local`. El login real es por correo: DNI/RUC del prototipo ya no son credenciales. El alta global crea únicamente responsables nuevos, con contraseña inicial indicada por el administrador y confirmación interna; nunca modifica una identidad ya existente. Los cambios internos de contraseña se realizan mediante Supabase Auth administrativo; FinEz no ofrece recuperación por correo. Para agregar otro negocio a una identidad existente, esa persona usa **Registrar otro negocio** en `/acceso` o **Configuración → Mis negocios y accesos**; la solicitud queda pendiente.
 
 Referencias verificadas: [claves de API](https://supabase.com/docs/guides/getting-started/api-keys), [migraciones](https://supabase.com/docs/guides/deployment/database-migrations), [SSR para Next.js](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [plantillas de correo](https://supabase.com/docs/guides/auth/auth-email-templates).
 
@@ -88,10 +82,10 @@ Referencias verificadas: [claves de API](https://supabase.com/docs/guides/gettin
 - El servidor usa `getUser()` para verificar la identidad y consulta el perfil y `access_contexts()` en cada acceso. `getSession()` se consulta después únicamente para la caducidad informativa. No se transmite el token al cliente. `proxy.ts` propaga la renovación de cookies tanto al request como a la respuesta. Con Cache Components se usan límites Suspense y no cachés compartidas para datos de sesión; APIs con `private, no-store`.
 - Las cookies de Auth y de contexto son HttpOnly, SameSite=Lax y Secure en producción. **Mantener sesión** controla persistencia de cookies, sin inventar una duración de autorización: Supabase determina vigencia y renovación. Sin marcarlo son cookies de sesión, sujetas a la restauración del navegador. Las pestañas comparten cookies y se actualizan al recibir cierre de sesión, enfocar o verificar periódicamente. Contextos de navegador independientes requieren sus propios logins.
 - Las mutaciones HTTP comprueban Origin, validan Zod y autorizan en servidor. PostgreSQL aplica RLS y las RPC privilegiadas vuelven a comprobar identidad/rol/pertenencia/estados. No hay permisos directos de escritura para anon/authenticated ni posibilidad de cambiar `is_global_admin` o `customer.user_id` desde el navegador. El global puede administrar establecimientos y perfiles responsables, sin permiso general de lectura de fichas de clientes.
-- El registro público incluye el primer negocio en metadata de alta: el trigger crea todas las relaciones o revierte el alta. No vuelve a ejecutarse al editar metadata y no copia roles suministrados por el usuario. Un fallo de correo/red puede dejar un alta ya confirmada en el servidor: antes de repetir, comprobar correo e intentar login/recuperación. Las respuestas de cuentas existentes de Auth no se interpretan como una nueva solicitud creada.
+- El registro público incluye el primer negocio en metadata de alta: el trigger crea todas las relaciones o revierte el alta. No vuelve a ejecutarse al editar metadata y no copia roles suministrados por el usuario. Un fallo de correo/red puede dejar un alta ya confirmada en el servidor: antes de repetir, comprobar correo e intentar login o contactar al administrador. Las respuestas de cuentas existentes de Auth no se interpretan como una nueva solicitud creada.
 - Altas globales y solicitudes adicionales reutilizan un UUID durante reintentos con los mismos datos en la pantalla abierta. `registration_key` único evita duplicados, incluso si la respuesta se pierde. Al recargar se pierde esa clave local de intento: verificar el listado antes de volver a registrar. Correo y RUC únicos impiden nuevas identidades/tiendas duplicadas; el formulario muestra el error sin vincular silenciosamente cuentas.
 - Bajas lógicas conservan perfiles, tiendas, membresías y fichas. Activación habilita membresías pendientes, no reactiva membresías revocadas individualmente. Un administrador de negocio necesita perfil activo, membresía activa y tienda activa. El cliente necesita perfil y vínculo activos; puede consultar tiendas activas/inactivas, nunca pendientes. No existe CRUD de clientes en esta etapa ni mecanismo público de vinculación. Los vínculos presentes deben provisionarse internamente con evidencia de control de la identidad; nunca por coincidencia del correo de contacto.
-- La interfaz anterior, layouts, menús, ayudas y formularios se conservan con textos reales. Se agregan solo el selector operativo, el estado sin contextos, solicitud adicional y cambio de contraseña. Se corrigieron ayudas faltantes en diálogos administrativos. Ningún fallo recupera datos demo.
+- La interfaz anterior, layouts, menús, ayudas y formularios se conservan con textos reales. Se agregan solo el selector operativo, el estado sin contextos, solicitud adicional. Se corrigieron ayudas faltantes en diálogos administrativos. Ningún fallo recupera datos demo.
 
 ## Verificación reproducible y límites
 
@@ -124,6 +118,6 @@ Pendiente de ejecutar tras crear/configurar el proyecto:
 3. Editar, desactivar, comprobar que una sesión abierta pierde contexto administrador y las APIs rechazan acceso; reactivar. Probar logout, recarga y nueva entrada, con y sin mantener sesión.
 4. Solicitar otro negocio desde la identidad existente, activarlo y cambiar contextos. Provisionar internamente un vínculo de cliente verificado para probar navegación al portal y doble rol. No vincular por correo.
 5. Probar URLs/API directas y acceso por REST con JWT de otro usuario: ningún acceso cruzado, ni elevación de rol/pertenencia. Repetir las pruebas SQL de políticas contra el entorno Supabase de ensayo si se adapta el harness sin recrear `auth.users`.
-6. Recuperar contraseña desde el correo, establecerla y comprobar login con nueva clave, rechazo de la anterior y cierre de sesiones. Comprobar token vencido/usado y entrega SMTP.
+6. La recuperación por correo se retiró del alcance. Verificar por separado la política de confirmación de nuevos registros si se decide no enviar ningún correo.
 
-Actualización: Auth Supabase remoto, cookies y sesión global sí se verificaron posteriormente en navegador. Siguen sin verificarse persistencia de solicitudes entre identidades independientes, entrega/confirmación de correo y recuperación completa externa. No se implementaron finanzas, clientes CRUD, Reportes, `audit_log` ni interfaz de topes.
+Actualización: Auth Supabase remoto, cookies y sesión global sí se verificaron posteriormente en navegador. Siguen sin verificarse persistencia de solicitudes entre identidades independientes, entrega/confirmación de correo de registro. No se implementaron finanzas, clientes CRUD, Reportes, `audit_log` ni interfaz de topes.

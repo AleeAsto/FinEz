@@ -60,7 +60,6 @@
 .auth-password > button { position:absolute; right:0; top:27px; width:42px; height:42px; display:grid; place-items:center; color:#8196b0; border-radius:7px; cursor:pointer; }
 .auth-password > button:hover { color:#00639b; }
 .auth-login-password { position:relative; }
-.auth-forgot { position:absolute; top:3px; right:0; z-index:1; font-size:10px; }
 .auth-link { color:#00639b; cursor:pointer; }
 .auth-link:hover { text-decoration:underline; }
 .auth-access-note { display:flex; align-items:center; gap:8px; padding:10px; border-radius:7px; background:#eff4ff; font-size:10px; }
@@ -151,6 +150,5 @@
   .auth-strength { gap:5px; }
   .auth-strength-bars i { width:16px; }
   .auth-login-link { font-size:11px; }
-  .auth-forgot { font-size:9px; }
 }
 @media (prefers-reduced-motion:reduce) { .auth-spin { animation:none; } .auth-progress > span,.auth-field input { transition:none; } }

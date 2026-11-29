@@ -56,7 +56,7 @@ Mi cuenta con selector de negocios asociados, deuda pendiente, disponible, fecha
 Listado de establecimientos, alta con responsable y datos, edición, activación/baja con confirmación. Filtros básicos por nombre/estado. Conservación de registros históricos. No dashboard financiero global.
 
 ### Autenticación (P0)
-Login común; registro personal y primer negocio según política de habilitación; cierre de sesión; modal de acceso de cliente. No recuperación por SMS ni MFA para MVP. Los formularios deben mostrar ayuda, validaciones y errores comprensibles.
+Login común; registro personal y primer negocio según política de habilitación; cierre de sesión; modal de acceso de cliente. Recuperación por correo fuera de alcance por decisión del equipo (29/11/2026). No recuperación por SMS ni MFA para MVP. Los formularios deben mostrar ayuda, validaciones y errores comprensibles.
 
 ## 5. Recortes definitivos
 Excluir los cinco frames de Reportes de Figma: estados de cuenta (43:5901), cronogramas (43:6376), historial de pagos (43:6912), vencidas (43:8252), proyección (43:8682). Sus consultas necesarias se integran respectivamente en Clientes, Ventas y Cobros. El listado al corte vive en Ventas. Eliminar Reportes del menú. Omitir exportaciones, proyecciones, estadísticas y filtros complejos, landing, inventario, impuestos, facturación, pagos online, scoring, integración bancaria, notificaciones y animaciones complejas. Prepago no es exigido por el enunciado y se difiere para el MVP; el informe sí lo menciona, por lo que debe declararse la diferencia y no presentarse como implementado.

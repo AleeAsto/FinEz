@@ -63,7 +63,6 @@ export interface AuthService {
   register(input: RegistrationInput): Promise<{ email: string; status: "PENDING_APPROVAL" }>;
   restoreSession(): Promise<AuthSession | null>;
   logout(): Promise<void>;
-  requestPasswordReset(email: string): Promise<void>;
 }
 
 export const roleHome: Record<UserRole, string> = {

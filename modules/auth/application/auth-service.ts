@@ -7,5 +7,4 @@ export const authService: AuthService = {
   register: (input) => apiRequest("/api/auth/register", "POST", { ...input, requestId: attempt(input) }),
   restoreSession: () => apiRequest("/api/auth/session"),
   logout: () => apiRequest("/api/auth/logout", "POST"),
-  requestPasswordReset: (email) => apiRequest("/api/auth/reset", "POST", { email }),
 };
