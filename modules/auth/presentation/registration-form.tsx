@@ -8,7 +8,7 @@ import { authService } from "../application/auth-service";
 import { businessTypes, fieldErrors, personalSchema, storeSchema } from "../application/validation";
 import { sessionHome } from "../domain/auth";
 import { useAuth } from "./auth-provider";
-import { AuthDialog, AuthFrame, DemoNotice, Field, FieldHelp, focusError, PasswordField, PasswordStrength } from "./auth-ui";
+import { AuthDialog, AuthFrame, AccessNotice, Field, FieldHelp, focusError, PasswordField, PasswordStrength } from "./auth-ui";
 
 const emptyPersonal = { firstName: "", lastName: "", email: "", phone: "", password: "", confirmPassword: "", acceptedTerms: false };
 const emptyStore = { commercialName: "", legalName: "", ruc: "", businessType: "", phone: "", address: "", currency: "PEN" as const };
@@ -50,7 +50,7 @@ export function RegistrationForm() {
   }
 
   return <AuthFrame step={step} name={`${personal.firstName} ${personal.lastName}`.trim()}>
-    {completed ? <div className="auth-success"><CheckCircle2 size={48} /><span className="auth-step-badge">SOLICITUD REGISTRADA</span><h1 ref={heading} tabIndex={-1}>Tu negocio está un paso más cerca</h1><p>Registramos la solicitud de <strong>{store.commercialName}</strong> para <strong>{personal.email}</strong>.</p><div className="auth-info"><Info size={19} /><span>Confirma tu correo si recibes un enlace. El administrador global debe activar el establecimiento para habilitar su espacio de gestión.</span></div><Link className="auth-primary" href="/login">Volver al inicio de sesión <ArrowRight size={18} /></Link><DemoNotice /></div> : <>
+    {completed ? <div className="auth-success"><CheckCircle2 size={48} /><span className="auth-step-badge">SOLICITUD REGISTRADA</span><h1 ref={heading} tabIndex={-1}>Tu negocio está un paso más cerca</h1><p>Registramos la solicitud de <strong>{store.commercialName}</strong> para <strong>{personal.email}</strong>.</p><div className="auth-info"><Info size={19} /><span>Confirma tu correo si recibes un enlace. El administrador global debe activar el establecimiento para habilitar su espacio de gestión.</span></div><Link className="auth-primary" href="/login">Volver al inicio de sesión <ArrowRight size={18} /></Link><AccessNotice /></div> : <>
       <div className="auth-progress-heading"><span className="auth-step-badge">PASO {step}: {step === 1 ? "CREAR CUENTA PERSONAL" : "REGISTRAR NEGOCIO"}</span><span>Paso {step} de 2</span></div>
       <div className="auth-progress" role="progressbar" aria-label="Avance del registro" aria-valuemin={0} aria-valuemax={2} aria-valuenow={step}><span style={{ width: `${step * 50}%` }} /></div>
       <h1 ref={heading} tabIndex={-1}>{step === 1 ? "Crea tu cuenta en FinEz" : "Registra tu primer negocio"}</h1>
@@ -77,7 +77,7 @@ export function RegistrationForm() {
         </fieldset>
       </form>
       {step === 1 && <p className="auth-login-link">¿Ya tienes una cuenta registrada? <Link href="/login">Inicia sesión aquí</Link></p>}
-      <DemoNotice />
+      <AccessNotice />
     </>}
     {legal && <AuthDialog title={legal === "terms" ? "Condiciones de uso" : "Información sobre los datos"} onClose={() => setLegal(null)}><p>Esta etapa permite crear tu cuenta y solicitar el alta de un establecimiento. La habilitación corresponde al administrador global.</p><p>La identidad y la contraseña se gestionan con Supabase Auth. Tus datos personales y la solicitud del negocio se guardan en PostgreSQL. La sesión utiliza cookies del navegador.</p><p>Antes de usar datos reales se deberán publicar los términos y el aviso de privacidad definitivos del proyecto.</p><button type="button" className="auth-primary" onClick={() => setLegal(null)}>Entendido</button></AuthDialog>}
   </AuthFrame>;

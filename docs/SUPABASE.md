@@ -1,10 +1,6 @@
 # Supabase: etapa de identidad y establecimientos
 
-Última comprobación (29/11/2026): con autorización explícita del usuario se restableció la contraseña de su cuenta existente mediante la API administrativa. El login real por contraseña fue exitoso; el perfil existe, está ACTIVE, tiene `is_global_admin=true` y `access_contexts()` devuelve SYSTEM_ADMIN. Se cerró solo la sesión de diagnóstico y se retiró el campo temporal de contraseña de `.env.local`. Esto verifica Auth/perfil/contexto por API, no todavía todo el recorrido de navegador ni los flujos de negocios.
-
-Actualización posterior del diagnóstico (29/11/2026): ya existe una cuenta Auth con correo confirmado. La consulta administrativa del perfil devuelve 403/42501 por falta de permiso de tabla para esa clave; no se pudo confirmar el rol global por esta vía. Se corrigió el mensaje de login que antes trataba cualquier error Auth como contraseña incorrecta. Pendiente de reintento con las credenciales del usuario; no se ha verificado un inicio de sesión exitoso.
-
-Estado actualizado tras configurar `.env.local` (29/11/2026): el proyecto remoto ya existe. Se comprobó Auth HTTP 200, proveedor de correo habilitado, confirmación de correo requerida y aceptación de la clave administrativa, sin imprimir claves ni datos personales. Las consultas GET de las cuatro tablas devolvieron HTTP 404/PGRST205: todavía falta aplicar la migración. Auth no tiene usuarios. `.env.local` está ignorado por Git. Las verificaciones históricas y limitaciones descritas más abajo corresponden a la implementación previa a esta configuración; aún no se probaron login ni sesiones contra este proyecto.
+Estado actual (29/11/2026): proyecto remoto configurado. Login global, listado de negocios, recarga de sesión, navegador independiente y logout verificados en navegador de escritorio y móvil. El listado está vacío. Se retiraron los adaptadores y cuentas demo locales; no se crearon ni borraron cuentas en esta revisión. Los módulos del comerciante aún no tienen persistencia real y muestran su indisponibilidad. Detalles y pruebas en [REVISION_INTEGRACION.md](REVISION_INTEGRACION.md).
 
 ## Decisiones previas a la migración (29/11/2026)
 
@@ -18,7 +14,7 @@ Los roles del prototipo se mantienen en los DTO: SYSTEM_ADMIN, STORE_ADMIN y CUS
 
 ## Estado de inspección
 
-Árbol Git limpio al iniciar. Dependencias Supabase SSR/JS ya instaladas; sin cambios de stack o lockfile. Sin archivos `.env*`, carpeta vinculada Supabase ni herramienta Supabase en los conectores de esta sesión. CLI Supabase, Docker y psql ausentes del PATH; después se encontró PostgreSQL 18 en `C:/Program Files/PostgreSQL/18/bin`. El usuario confirmó que todavía no existe proyecto Supabase. Los adaptadores demo, sus credenciales y pruebas antiguas se conservan como referencia histórica, sin importarlos desde la aplicación productiva ni migrar sus datos.
+Árbol Git limpio al iniciar. Dependencias Supabase SSR/JS ya instaladas; sin cambios de stack o lockfile. Sin archivos `.env*`, carpeta vinculada Supabase ni herramienta Supabase en los conectores de esta sesión. CLI Supabase, Docker y psql ausentes del PATH; después se encontró PostgreSQL 18 en `C:/Program Files/PostgreSQL/18/bin`. El usuario confirmó que todavía no existe proyecto Supabase. En la revisión posterior se retiraron los adaptadores demo, sus credenciales y pruebas antiguas. No se migraron sus cuentas ni sus datos.
 
 ## Crear el proyecto y conectar este repositorio
 
@@ -119,7 +115,7 @@ node tests/database.mjs
 
 El runner crea un clúster efímero propio en el directorio temporal, enlazado solo a loopback, con puerto libre, y lo detiene/elimina al finalizar. Prueba RLS con roles anon/authenticated y una implementación de prueba de `auth.uid()` basada en claim. No ejecuta el servicio Supabase Auth. Incluye rollback de identidad/perfil ante RUC duplicado, rechazo de metadata de rol, revisor inválido, alta global, reintentos, solicitudes visibles para global, edición, activación/baja, varias tiendas por identidad, ambos roles en una tienda, perfiles/membresías inactivos, aislamiento entre usuarios/negocios y correo compartido sin vínculo. No usar este bootstrap en un proyecto real.
 
-El navegador requiere Playwright/Edge disponibles; se utilizó Playwright del runtime de Codex mediante `NODE_PATH`, sin instalar dependencias ni alterar el lockfile. `tests/auth.mjs`, `tests/admin.mjs` y `tests/navigation.mjs` siguen siendo pruebas históricas de la demo con credenciales y almacenamiento locales: no son criterios de aceptación de Supabase y no se ejecutaron como pruebas de la integración real.
+El navegador requiere Playwright/Edge disponibles; se utilizó Playwright del runtime de Codex mediante `NODE_PATH`, sin instalar dependencias ni alterar el lockfile. Las pruebas antiguas `tests/auth.mjs`, `tests/admin.mjs`, `tests/navigation.mjs` y `tests/merchant.mjs` se retiraron al eliminar la demo. `tests/authenticated-browser.mjs` verifica el login global real y aislamiento de sesiones; véase REVISION_INTEGRACION.md.
 
 Pendiente de ejecutar tras crear/configurar el proyecto:
 
@@ -130,4 +126,4 @@ Pendiente de ejecutar tras crear/configurar el proyecto:
 5. Probar URLs/API directas y acceso por REST con JWT de otro usuario: ningún acceso cruzado, ni elevación de rol/pertenencia. Repetir las pruebas SQL de políticas contra el entorno Supabase de ensayo si se adapta el harness sin recrear `auth.users`.
 6. Recuperar contraseña desde el correo, establecerla y comprobar login con nueva clave, rechazo de la anterior y cierre de sesiones. Comprobar token vencido/usado y entrega SMTP.
 
-No se verificaron Auth Supabase remoto, cookies con sesiones reales, persistencia de solicitudes desde dos navegadores autenticados, entrega/confirmación de correo ni recuperación completa externa: el proyecto todavía no existe. No se afirma lo contrario. No se implementaron finanzas, clientes CRUD, Reportes, `audit_log` ni interfaz de topes.
+Actualización: Auth Supabase remoto, cookies y sesión global sí se verificaron posteriormente en navegador. Siguen sin verificarse persistencia de solicitudes entre identidades independientes, entrega/confirmación de correo y recuperación completa externa. No se implementaron finanzas, clientes CRUD, Reportes, `audit_log` ni interfaz de topes.

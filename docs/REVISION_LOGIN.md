@@ -1,6 +1,6 @@
 # Revisión del login
 
-Actualización posterior (29/11/2026): esta revisión describe la demo original. La composición productiva ya apunta a rutas Supabase SSR; se conserva el adaptador demo únicamente como referencia sin importarlo desde la aplicación. El selector de contextos, RLS y migración están implementados y probados localmente según [SUPABASE.md](SUPABASE.md). Auth remoto/correo permanecen sin verificar porque aún no existe proyecto Supabase.
+Actualización posterior (29/11/2026): esta revisión describe la demo original. La composición productiva ya apunta a rutas Supabase SSR; el adaptador demo se retiró posteriormente al revisar la integración. El selector de contextos, RLS y migración están implementados y probados localmente según [SUPABASE.md](SUPABASE.md). Auth remoto/correo permanecen sin verificar porque aún no existe proyecto Supabase.
 
 Fecha: 29/11/2026. Revisión del commit `e3ae689` (`feat: iam views and mock users`) frente a los requisitos y la retroalimentación del profesor. Se conserva el código del compañero; esta revisión no conecta Supabase ni modifica la implementación del login.
 

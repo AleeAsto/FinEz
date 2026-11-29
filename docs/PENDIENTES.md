@@ -41,13 +41,13 @@ Además de presentación/navegación, identidad y administración ya usan la int
 
 ## Capa de aplicación y dominio
 
-Ubicación reservada para los casos de uso del negocio, validaciones y coordinación con persistencia. Identidad/contextos y administración global ya tienen casos de uso y adaptadores HTTP/SQL; los módulos financieros siguen sin implementar. La identidad de `modules/businesses/presentation/preview-context.ts` es exclusivamente temporal y no concede acceso.
+Ubicación reservada para los casos de uso del negocio, validaciones y coordinación con persistencia. Identidad/contextos y administración global ya tienen casos de uso y adaptadores HTTP/SQL; los módulos financieros siguen sin implementar. La identidad temporal de presentación y los adaptadores de demo se retiraron en la revisión de integración.
 
 Al añadir servicios, mantener las reglas sin dependencias de React. Los adaptadores de Next.js (Server Actions o Route Handlers) delegarán en esta capa; el servidor verificará identidad y relaciones autorizadas. Los defaults de negocio no modificarán condiciones de clientes ni contratos existentes.
 
 ## Motor financiero pendiente
 
-Sin implementación ni fórmulas ejecutables en esta etapa. Futuro módulo puro de tasas, días comerciales, ciclos, pago único, gracia total, método francés, mora, límite, imputación y redondeo. No depende de React, Next.js ni persistencia.
+Existe la simulación pura de las vistas del comerciante en `modules/merchant/domain/finance.ts`, con sus pruebas. Sigue pendiente el motor y los servicios financieros de servidor con persistencia transaccional, topes y condiciones históricas. No depende de React, Next.js ni persistencia.
 
 Reglas de referencia: `docs/REGLAS_FINANCIERAS.md`; escenarios y pruebas futuras en `tests/finance/`. Usará Decimal.js y trasladará decimales como strings entre capas. Los resultados ilustrados en Figma o el informe no son fixtures verificados.
 
@@ -58,3 +58,7 @@ Ubicación para consultas y adaptadores de persistencia exclusivos del servidor.
 Cuando se implemente, el acceso partirá de casos de uso autorizados, con RLS y transacciones para ventas y cobros; no se importará persistencia desde componentes cliente. La migración de identidad/negocios ya vive en `supabase/migrations/`. El administrador global no pertenecerá obligatoriamente a una tienda.
 
 
+
+## Revisión del merge y demo retirada
+
+Se retiraron credenciales, identidades ficticias y adaptadores locales. La presentación del comerciante se conserva pero sus módulos de datos muestran indisponibilidad hasta conectar el backend. Configuración y navegación quedan accesibles. Se verificó el login global real y el listado vacío tras el merge; detalles en [REVISION_INTEGRACION.md](REVISION_INTEGRACION.md).

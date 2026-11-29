@@ -21,8 +21,12 @@ try {
   const denied = await fetch(`${base}/api/businesses`, { method: "PATCH", headers: { Origin: "https://attacker.example", "Content-Type": "application/json" }, body: "{}" });
   assert.equal(denied.status, 403);
   const noBackend = await fetch(`${base}/api/auth/session`);
-  assert.equal(noBackend.status, 503);
-  assert.match((await noBackend.json()).error, /backend|Supabase/);
+  const configured = noBackend.status === 200;
+  if (configured) assert.equal(await noBackend.json(), null);
+  else {
+    assert.equal(noBackend.status, 503);
+    assert.match((await noBackend.json()).error, /backend|Supabase/);
+  }
   browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL || "msedge" });
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const context = await browser.newContext({ viewport });
@@ -30,7 +34,7 @@ try {
     const errors = []; page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`${base}/login`);
     await page.getByRole("heading", { name: "Inicia sesión en FinEz" }).waitFor();
-    await page.getByRole("alert").filter({ hasText: "backend" }).waitFor();
+    if (!configured) await page.getByRole("alert").filter({ hasText: "backend" }).waitFor();
     await page.evaluate(() => localStorage.setItem("finez.demo.session.v1", JSON.stringify({ user: { role: "SYSTEM_ADMIN" }, expiresAt: Date.now() + 999999 })));
     await page.reload();
     assert.ok(page.url().endsWith("/login"));
@@ -39,16 +43,15 @@ try {
     await page.locator("#login-identifier-hint").waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
     await page.locator("#login-identifier-hint").waitFor({ state: "hidden" });
-    await page.locator("#login-identifier").fill("real@example.test");
-    await page.locator('input[name="password"]').fill("Testing123!");
     await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-    await page.getByRole("alert").filter({ hasText: "backend" }).last().waitFor();
+    assert.equal(await page.locator("#login-identifier").getAttribute("aria-invalid"), "true");
+    assert.equal(await page.locator("#login-password").getAttribute("aria-invalid"), "true");
     assert.ok(page.url().endsWith("/login"));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
     assert.deepEqual(errors, []);
     await context.close();
   }
-  console.log("PASS navegador escritorio/móvil: tooltips, ausencia de fallback demo, rechazo CSRF y fallo explícito de configuración. Sin prueba de Auth externa.");
+  console.log(`PASS navegador escritorio/móvil: tooltips, validación, ausencia de fallback demo y rechazo CSRF. Build ${configured ? "configurado: sesión anónima nula" : "sin configuración: error explícito"}. Sin crear cuentas.`);
 } finally {
   if (browser) await browser.close();
   server.kill();

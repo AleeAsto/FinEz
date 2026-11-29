@@ -1,5 +1,14 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Revisión del merge y retirada de demo local
+
+- Pedido: revisar la integración pusheada; el usuario eligió retirar restos de demo local. Se actualizó develop mediante fast-forward al commit remoto `0b09e8c`, sin crear commits ni hacer push.
+- Hallazgo: el layout integrado carecía de llave final y no compilaba. Se corrigió y se desacopló el proveedor financiero del shell/Configuración.
+- Aportes: retirada de adaptadores, semillas, credenciales públicas y pruebas dependientes de almacenamiento local; conservación de componentes y cálculos puros del equipo; estado explícito de backend pendiente para los módulos financieros, sin simular datos o operaciones. Notas completas en REVISION_INTEGRACION.md.
+- Verificación: build, TypeScript, lint, 11 pruebas Vitest y Edge headless escritorio/móvil. Con Supabase real se probaron login global, listado autorizado vacío, sesión al recargar, navegador independiente y logout. No se crearon ni modificaron cuentas o negocios.
+- Correcciones del test: distinguir el anuncio accesible de ruta y verificar cookies mediante el navegador; reconocer configuración NEXT_PUBLIC incorporada al compilar. Sin reducir controles del producto.
+- Aceptación, integrante responsable y porcentaje real: por completar por el equipo.
+
 ## 29/11/2026 — Restablecimiento autorizado del superadmin
 
 - Tras confirmar `invalid_credentials` y recibir autorización explícita, se estableció la contraseña indicada por el usuario en la identidad existente mediante Supabase Auth Admin API. No se borró la cuenta ni se modificaron perfiles, negocios o membresías.

@@ -2,34 +2,42 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/modules/auth/presentation/auth-provider";
-import { merchantService } from "../application/merchant-service";
+import { merchantBackendMessage, merchantService } from "../application/merchant-service";
 import type { Workspace } from "../domain/models";
 
-const MerchantContext = createContext<{ data: Workspace | null; error: string; reload: () => Promise<void> }>({ data: null, error: "", reload: async () => {} });
-export const useMerchant = () => useContext(MerchantContext);
+const MerchantContext = createContext<{ data: Workspace | null; error: string; reload: () => Promise<void> } | null>(null);
+export function useMerchant() {
+  const value = useContext(MerchantContext);
+  if (!value) throw new Error("MerchantProvider is required.");
+  return value;
+}
 
 export function MerchantProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const storeId = session?.user.storeId;
-  const [data, setData] = useState<Workspace | null>(null);
-  const [error, setError] = useState("");
+  const contextKey = session ? session.user.id + ":" + session.activeContextId : "";
+  const [state, setState] = useState<{ key: string; data: Workspace | null; error: string } | null>(null);
   useEffect(() => {
     if (!storeId) return;
     let active = true;
     async function read() {
-      try { const result = await merchantService.load(storeId!); if (active) { setData(result); setError(""); } }
-      catch (cause) { if (active) setError(cause instanceof Error ? cause.message : "No se pudieron cargar los datos."); }
+      try {
+        const data = await merchantService.load(storeId!);
+        if (active) setState({ key: contextKey, data, error: "" });
+      } catch (cause) {
+        if (active) setState({ key: contextKey, data: null, error: cause instanceof Error ? cause.message : "No se pudieron cargar los datos." });
+      }
     }
     void read();
-    const storage = (event: StorageEvent) => { if (event.key === null || event.key === `finez.demo.merchant.v1.${storeId}`) void read(); };
-    window.addEventListener("storage", storage);
-    return () => { active = false; window.removeEventListener("storage", storage); };
-  }, [storeId]);
+    return () => { active = false; };
+  }, [storeId, contextKey]);
   async function reload() {
     if (!storeId) return;
-    const result = await merchantService.load(storeId); setData(result); setError("");
+    const data = await merchantService.load(storeId);
+    setState({ key: contextKey, data, error: "" });
   }
-  if (error) return <div role="alert" className="m-error">{error}<button type="button" onClick={() => void reload().catch((cause) => setError(cause.message))}>Reintentar</button></div>;
-  if (!data || data.storeId !== storeId) return <div className="m-loading" role="status">Preparando la información del negocio…</div>;
-  return <MerchantContext value={{ data, error, reload }}>{children}</MerchantContext>;
+  if (!state || state.key !== contextKey) return <div className="m-loading" role="status">Preparando la información del negocio…</div>;
+  if (state.error) return <section role="status" className="m-error"><h1>Módulo no disponible</h1><p>{state.error}</p>{state.error !== merchantBackendMessage && <button type="button" onClick={() => void reload().catch((cause) => setState({ key: contextKey, data: null, error: cause instanceof Error ? cause.message : "No se pudieron cargar los datos." }))}>Reintentar</button>}</section>;
+  if (!state.data || state.data.storeId !== storeId) return <div role="alert" className="m-error">No se recibió información autorizada para este negocio.</div>;
+  return <MerchantContext value={{ data: state.data, error: state.error, reload }}>{children}</MerchantContext>;
 }

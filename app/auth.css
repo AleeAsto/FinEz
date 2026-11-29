@@ -79,13 +79,7 @@
 .auth-register-link p { color:#52617a; font-size:10px; line-height:1.7; }
 .auth-register-link a { display:inline-block; margin-top:4px; color:#00639b; font-size:12px; font-weight:600; }
 .auth-register-link a:hover,.auth-login-link a:hover { text-decoration:underline; }
-.auth-demo-notice { text-align:center; color:#7a8da6; font-size:10px; line-height:1.6; margin-top:16px; }
-.auth-demo-accounts { font-size:10px; color:#52617a; margin-top:15px; }
-.auth-demo-accounts summary { cursor:pointer; text-align:center; color:#00639b; }
-.auth-demo-accounts > p { margin:12px 0 8px; }
-.auth-demo-accounts > button { display:flex; flex-wrap:wrap; gap:3px 8px; justify-content:space-between; width:100%; padding:9px; border-bottom:1px solid #e2e8f0; text-align:left; cursor:pointer; }
-.auth-demo-accounts > button:hover { background:#f1f5f9; }
-.auth-demo-accounts > button > span { overflow-wrap:anywhere; }
+.auth-access-notice { text-align:center; color:#7a8da6; font-size:10px; line-height:1.6; margin-top:16px; }
 .auth-steps { list-style:none; display:grid; gap:16px; margin-top:27px; }
 .auth-steps li { display:flex; align-items:flex-start; gap:12px; color:#a4b8cb; font-size:13px; }
 .auth-steps li > span { display:grid; place-items:center; width:30px; height:30px; flex-shrink:0; border-radius:50%; background:#ffffff20; }
@@ -120,7 +114,7 @@
 .auth-success > svg { color:#059669; }
 .auth-success h1 { margin-top:0; }
 .auth-success > p { color:#52617a; font-size:13px; line-height:1.8; overflow-wrap:anywhere; }
-.auth-success .auth-demo-notice { justify-self:center; margin-top:0; }
+.auth-success .auth-access-notice { justify-self:center; margin-top:0; }
 .auth-dialog { position:fixed; inset:0; width:calc(100% - 32px); max-width:480px; padding:28px; margin:auto; border:0; border-radius:14px; color:#102a43; background:#fff; box-shadow:0 20px 60px #00152a33; }
 .auth-dialog::backdrop { background:#102a4366; backdrop-filter:blur(3px); }
 .auth-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; }
