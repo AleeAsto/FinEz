@@ -8,7 +8,7 @@ const loadPackage = createRequire(import.meta.url);
 const { chromium } = loadPackage("playwright");
 const directory = path.dirname(fileURLToPath(import.meta.url));
 
-const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
+const baseURL = process.env.BASE_URL || "http://localhost:3000";
 const routes = [
   ["/negocio/inicio", "Inicio"],
   ["/negocio/clientes", "Clientes"],
@@ -26,6 +26,10 @@ async function main() {
     page.on("pageerror", (error) => errors.push(error.message));
     const response = await page.goto(baseURL);
     assert.equal(response.status(), 200);
+    await page.waitForURL("**/login");
+    await page.getByLabel("Correo electrónico o DNI / RUC").fill("comercio@finez.demo");
+    await page.locator("#login-password").fill("FinEz2026!");
+    await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
     await page.waitForURL(`**${routes[0][0]}`);
     await page.getByRole("heading", { level: 1, name: "Inicio", exact: true }).waitFor();
     const sidebar = await page.getByRole("complementary", { name: "Menú del negocio", exact: true }).elementHandle();
@@ -41,21 +45,20 @@ async function main() {
     assert.equal(await page.getByRole("searchbox").count(), 0);
     assert.equal(await page.locator("header input").count(), 0);
     assert.equal(await page.getByText("Reportes", { exact: true }).count(), 0);
-    assert.equal(await page.getByRole("button", { name: "Cerrar sesión" }).first().isDisabled(), true);
+    assert.equal(await page.getByRole("button", { name: "Cerrar sesión" }).first().isEnabled(), true);
     for (const [href, title] of routes) {
       assert.equal((await page.goto(`${baseURL}${href}`)).status(), 200);
       await page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor();
       assert.equal(await page.locator("aside nav a[aria-current='page']").getAttribute("href"), href);
     }
-    for (const [href, title] of [["/login", "Inicia sesión en FinEz"], ["/registro", "Crea tu primer negocio"], ["/admin/negocios", "Negocios registrados"], ["/portal", "Mi cuenta"]]) {
-      assert.equal((await page.goto(`${baseURL}${href}`)).status(), 200);
-      await page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor();
-      assert.equal(await page.locator("aside nav").count(), 0);
-      assert.equal(await page.locator("form").count(), 0);
+    for (const href of ["/admin/negocios", "/portal"]) {
+      await page.goto(`${baseURL}${href}`);
+      await page.waitForURL("**/negocio/inicio");
     }
     await page.goto(`${baseURL}/negocio/inicio`);
     await page.getByRole("heading", { level: 1, name: "Inicio", exact: true }).waitFor();
     await page.evaluate(() => document.fonts.ready);
+    await page.locator("aside img, header img").evaluateAll((nodes) => Promise.all(nodes.map((node) => node.decode())));
     const images = await page.locator("aside img, header img").evaluateAll((nodes) => nodes.map((node) => ({ src: node.getAttribute("src"), loaded: node.complete && node.naturalWidth > 0, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height, expectedWidth: Number(node.getAttribute("width")), expectedHeight: Number(node.getAttribute("height")) })));
     for (const img of images) {
       assert.equal(img.loaded, true, img.src);

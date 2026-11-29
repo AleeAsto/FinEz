@@ -1,76 +1,80 @@
 # FinEz
 
-## Probar en local
+Aplicación de gestión comercial de créditos para pequeños negocios, con Next.js 16, React 19 y TypeScript.
 
-Necesitas Node.js 24. Abre una terminal en la carpeta del proyecto y ejecuta:
+## Ejecutar
 
-Si tienes el servidor abierto, detenlo primero con `Ctrl + C` antes de ejecutar `npm ci`.
+Requiere Node.js 24.
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Abre [http://localhost:3000](http://localhost:3000) en tu navegador. Para detener el servidor, presiona `Ctrl + C` en la terminal.
+Abre http://localhost:3000. La ruta `/` redirige a `/login`.
 
-Las siguientes veces solo necesitas ejecutar:
+## Autenticación implementada
 
-```powershell
-npm run dev
-```
+- Login común por correo, DNI o RUC, con identificación automática del perfil.
+- Registro en dos pasos: cuenta personal y datos del establecimiento. Conserva los datos al retroceder; las contraseñas solo permanecen en el estado del formulario hasta enviar o abandonar el registro.
+- Validaciones, confirmación y visibilidad de contraseña, indicador de fortaleza, errores y estados de envío.
+- Sesión local: 8 horas en sessionStorage; con «Mantener mi sesión», 7 días en localStorage. Cerrar sesión elimina ambas.
+- Navegación por rol y guardas de presentación para las rutas existentes. Estos controles del navegador NO son autorización de servidor.
+- Recuperación con formulario preparado, pero informa que no hay envío de correo implementado.
 
-## Rutas disponibles
+### Tres perfiles de demostración
 
-| Espacio | Rutas |
-| --- | --- |
-| Administrador del negocio | `/negocio/inicio`, `/negocio/clientes`, `/negocio/ventas`, `/negocio/cobros`, `/negocio/productos`, `/negocio/configuracion` |
-| Autenticación de referencia | `/login`, `/registro` |
-| Administración global de referencia | `/admin/negocios` |
-| Portal de referencia | `/portal` |
+Todos usan la contraseña pública `FinEz2026!`. También se pueden cargar desde el desplegable de la pantalla de login.
 
-`/negocio` redirige a Inicio; `/admin` redirige a Negocios registrados. Las rutas de roles son referencias visuales públicas: todavía no hay sesiones, permisos ni RLS. No deben considerarse autorización implementada.
+| Perfil | Correo | Identificador alternativo | Destino |
+| --- | --- | --- | --- |
+| SYSTEM_ADMIN | admin@finez.demo | — | /admin/negocios |
+| STORE_ADMIN | comercio@finez.demo | RUC 20608945231 | /negocio/inicio |
+| CUSTOMER | cliente@finez.demo | DNI 45892104 | /portal |
 
-## Arquitectura y archivos
+Las vistas de negocio, administración y portal mantienen sus placeholders. El encabezado y comercio activo ahora toman sus datos de la sesión, y cerrar sesión funciona.
 
-Monolito modular de tres capas, adaptado a la estructura `app/` existente, sin trasladar todo a `src/` ni cambiar aliases o configuración. Los route groups no agregan segmentos a las URLs; `negocio`, `admin` y `portal` sí los agregan.
+### Registro y relación con el informe
+
+El informe (secciones 4.4 y 8) reserva al administrador global el alta y baja de tiendas. El Figma permite que un comerciante se registre públicamente. Se concilian mediante una solicitud `PENDING_APPROVAL`: el registro público siempre crea el perfil STORE_ADMIN y un establecimiento vinculado, pendiente de activación global. No permite elegir SYSTEM_ADMIN ni CUSTOMER. El login rechaza solicitudes pendientes. La revisión y aprobación administrativa se implementarán junto al backend; no hay un proceso de aprobación simulado ni envío de correos.
+
+El modelo conserva `storeId: null` para SYSTEM_ADMIN, tienda obligatoria para STORE_ADMIN y CUSTOMER, y `customerId` para el cliente. Sigue el alcance del modelo del informe, sin implementar todavía pertenencias a múltiples establecimientos.
+
+## Preparación para backend
 
 ```text
-app/
-  layout.tsx, globals.css, page.tsx
-  (merchant)/negocio/
-    layout.tsx, page.tsx
-    inicio/page.tsx, clientes/page.tsx, ventas/page.tsx
-    cobros/page.tsx, productos/page.tsx, configuracion/page.tsx
-  (auth)/layout.tsx, login/page.tsx, registro/page.tsx
-  (admin)/admin/layout.tsx, page.tsx, negocios/page.tsx
-  (customer)/portal/layout.tsx, page.tsx
-components/
-  layouts/
-    merchant-shell.tsx, sidebar.tsx, header.tsx
-    navigation.tsx, business-selector.tsx, reference-shell.tsx
-  ui/
-    brand.tsx, figma-icon.tsx, module-page.tsx, module-placeholder.tsx
-modules/
-  businesses/presentation/navigation.ts, preview-context.ts
-lib/navigation.ts
-types/navigation.ts
-tests/navigation.mjs
-public/figma/                         # 10 SVG originales descargados
-docs/                                # Arquitectura, diseño, pruebas y pendientes
+modules/auth/
+  domain/auth.ts                      Tipos, roles, sesión y contrato AuthService
+  application/auth-service.ts         Punto único de selección del adaptador
+  application/validation.ts           Esquemas Zod compartidos por formularios y adaptador
+  infrastructure/demo-auth-service.ts Adaptador local, cuentas ficticias y persistencia
+  presentation/                       Formularios, componentes y contexto de sesión
+app/auth.css                          Estilos adaptables de las vistas de autenticación
 ```
 
-- Presentación: App Router, layouts por espacio y componentes comunes. Sidebar y header pertenecen a un único layout persistente de negocio. Los títulos y placeholders permanecen como Server Components; el shell interactivo administra el menú móvil y la navegación usa `usePathname`.
-- Aplicación/dominio, motor financiero y persistencia: pendientes documentados en [docs/PENDIENTES.md](docs/PENDIENTES.md). Sus carpetas se incorporarán cuando exista código real.
-- Compartidos: tipos en `types/`, utilidades en `lib/`, pruebas de integración visual en `tests/`.
+Para conectar una API real, implementa AuthService y reemplaza el adaptador en `application/auth-service.ts`. El contrato incluye login, register, restoreSession, logout y requestPasswordReset. Los formularios ya trabajan con objetos tipados de usuario, establecimiento, credenciales y sesión.
 
-La configuración de Next.js, Tailwind, TypeScript, package.json y package-lock.json se conserva. No se hacen commits ni push.
+El adaptador de demostración guarda solicitudes ficticias localmente bajo `finez.demo.registrations.v1`. Persiste un verificador PBKDF2 con sal aleatoria, nunca la contraseña en texto plano; omite confirmación de contraseña. La sesión usa `finez.demo.session.v1`. Estos datos pueden manipularse desde el navegador: NO usar con datos o contraseñas reales. Los datos de registro se conservan tras recargar; las contraseñas del formulario y los borradores no se persisten.
+
+El backend deberá resolver las credenciales, asignar roles, validar el estado de usuario/tienda, verificar pertenencia en cada consulta, aplicar políticas de acceso, emitir y revocar sesiones seguras, gestionar recuperación y activar negocios. No se han agregado endpoints ficticios ni credenciales de Supabase. Sus dependencias existentes siguen sin conexión.
+
+Las leyendas sobre cifrado bancario/SSL del diseño no se presentan como garantías implementadas. Los diálogos de condiciones explican el alcance local de la demostración; los términos y el aviso de privacidad definitivos siguen pendientes.
 
 ## Verificación
 
 ```powershell
-npm run build
-npx tsc --noEmit
 npm run lint
+npx tsc --noEmit
+npm run build
 ```
 
-Las instrucciones y resultados de las pruebas de navegador están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+Con el servidor abierto, las pruebas de navegador requieren Playwright disponible para Node y Microsoft Edge (o PLAYWRIGHT_CHANNEL con otro canal instalado):
+
+```powershell
+node tests/auth.mjs
+node tests/navigation.mjs
+```
+
+BASE_URL permite cambiar el servidor (por defecto http://localhost:3000). SCREENSHOT_DIR permite guardar capturas. Las pruebas usan un contexto aislado del navegador; no alteran los datos del perfil personal.
+
+`tests/auth.mjs` verifica entrada, validaciones, tres roles, restricciones de navegación, sesiones, salida, registro pendiente y pantallas móviles. `tests/navigation.mjs` verifica las seis rutas del comerciante, layouts persistentes, assets y menú móvil.

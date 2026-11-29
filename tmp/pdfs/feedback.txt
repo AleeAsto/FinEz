@@ -1,0 +1,135 @@
+
+=== PAGINA PDF 1 ===
+0.5 1 0.5 1 2 1 1
+DEFINICIONES GENERALES Y CONCEPTOS BÁSICOS MARCO LEGAL MARCO TEÓRICO 
+Carátula Introducción Índice Objetivo del estudiante
+N° GRUPO Cumplió (0.5) No cumplió (0) Cumplió (1) No cumplió (0) Cumplió (0.5) No cumplió (0) Cumplió (1) No cumplió (0)
+5 0.5 1 0 0 2 0.5 0.5
+INSUFICIENTE 
+(0-0.5)
+ACEPTABLE 
+(1)
+BUEN NIVEL 
+(1.5)
+EXCELENTE 
+(2)
+INSUFICIENT
+E (0-0.25)
+ACEPTABLE 
+(0.5)
+BUEN NIVEL 
+(0.75)
+EXCELENTE 
+(1)
+INSUFICIENT
+E (0-0.25)
+ACEPTABLE 
+(0.5)
+BUEN NIVEL 
+(0.75)
+EXCELENTE 
+(1)
+
+=== PAGINA PDF 2 ===
+N° GRUPO
+5
+2 2 2 2 2 2 1 20
+ANÁLISIS DE DATOS DISEÑO DE INTERFACE MODELO MATEMÁTICO (Fórmulas) DISEÑO DE DATOS DE PRUEBA ALGORITMO BASE DE DATOS
+Bibliografía NOTA
+Cumplió (1) No cumplió (0) FINAL
+1.5 1 2 2 1 1 1 14.00
+INSUFICIENT
+E (0-0.5)
+ACEPTABLE 
+(1)
+BUEN NIVEL 
+(1.5)
+EXCELENTE 
+(2)
+INSUFICIENT
+E (0-0.5)
+ACEPTABLE 
+(1)
+BUEN NIVEL 
+(1.5)
+EXCELENTE 
+(2)
+INSUFICIENT
+E (0-0.5)
+ACEPTABLE 
+(1)
+BUEN NIVEL 
+(1.5)
+EXCELENTE 
+(2)
+INSUFICIENT
+E (0-0.5)
+ACEPTABLE 
+(1)
+BUEN NIVEL 
+(1.5)
+EXCELENTE 
+(2)
+INSUFICIENT
+E (0-0.5)
+ACEPTABLE 
+(1)
+BUEN NIVEL 
+(1.5)
+EXCELENTE 
+(2)
+INSUFICIENTE 
+(0-0.5)
+ACEPTABLE 
+(1)
+BUEN NIVEL 
+(1.5)
+EXCELENTE 
+(2)
+
+=== PAGINA PDF 3 ===
+RETROALIMENTACIÓN
+Grupo 5:
+ El informe tiene 42 páginas, y su índice termina en la página 6, por lo tanto,  
+deben corregirlo porque el índice no cumple su objetivo.
+ En objetivos del estudiante, no explican cómo los logran con este trabajo.
+ En el marco legal, falta citar los artículos de las leyes 29571 y 29733, falta leyes 
+como usura, además, solo mencionan código civil, qué ley y qué artículos se  
+debe tener en cuenta?. Toda referencia debe estar referida a una norma legal, 
+bibliografía o referencia web.
+ En el marco teórico, faltó la problemática de estos negocios (MYPEs) respecto 
+a la informalidad en el registro de sus créditos, el crédito comercial o fiado, el  
+capital de trabajo inmovilizado, las cuentas por cobrar y la morosidad, con  
+literatura o reportes que la respalden. Además, no citan, recuerden lo que dice 
+el  enunciado:  Toda  referencia  a  un  contenido  metodológico  deberá  estar 
+referido a una norma legal, bibliografía o referencia web.
+ En análisis de datos, incluyan la tasa moratoria y el plazo máximo de cuotas  
+como datos de entrada, y usen decimal en lugar de float para los montos.  
+Asimismo, datos repetidos: días de gracia para el pago, período de gracia, tipo 
+de gracia financiero, muy confuso.
+ En el diseño de la interfaz, el enunciado pide algo concreto: que la aplicación  
+misma  incluya  un  medio  electrónico  de  ayuda  en  cada  campo  de  los  
+formularios: por ejemplo, un ícono "?" junto al campo, un tooltip que aparezca al 
+pasar el mouse, o un texto de ayuda breve debajo del campo. Tomarlo en  
+cuenta para corregirlo. Además, faltan pantallas como el catálogo de productos 
+o servicios, por ejemplo.
+ En el marco conceptual (fórmulas), la tasa moratoria y compensatoria debe  
+trabajar con interés compuesto.
+ En el algoritmo, falta la imputación mora, compensatorio y capital en el pago,  
+no hay validación del tope de tasa, falta el paso de la cuota francesa y también 
+período de gracia. Además, faltan más procesos: la venta con pago único  
+(interés por días transcurridos hasta la fecha de pago) y la generación del  
+listado de pago en la fecha de corte. La mora debe calcularse con la tasa  
+moratoria pactada con el cliente y no con un 0.5 % fijo.
+ En la base de datos: el precio del producto está guardado como texto, debe ser 
+como número para que se pueda operar matemáticamente, en los montos se  
+debe precisar la cantidad de decimales, en la base de datos solo hay una tasa 
+pero  no  especifica  si  es  moratoria  o  compensatoria,  recuerden  que  el  
+enunciado pide dos tasas por cliente, cada uno con sus tipos de tasas (nominal 
+y efectiva). Además, su tabla producto debe estar separado precio contado y  
+precio lista crédito, y recuerden el administrador del sistema es quien maneja la 
+plataforma y da de alta las tiendas, por lo tanto, no pertenece a ninguna tienda. 
+
+=== PAGINA PDF 4 ===
+Sin embargo, en su tabla de usuarios el campo de la tienda (id_store) es  
+obligatorio; debe poder quedar vacío para ese usuario.
