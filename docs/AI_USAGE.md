@@ -1,5 +1,12 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Comprobación de sesión durante prerenderizado
+
+- Herramienta: Codex. Pedido: explicar ocho avisos repetidos de Next.js por `Date.now()` durante prerenderizado, señalando `ServerAccess`.
+- Cambio: esperar `connection()` antes de comprobar el acceso en `ServerAccess`, compartido por negocio, administración global y portal. La autenticación se verifica por petición real dentro del `Suspense` existente; no se almacena en caché la sesión ni se desactiva Cache Components.
+- Fuentes: documentación instalada de Next.js 16.4.6, flujo de sesión y uso de la hora actual en Supabase Auth. Confirmación visual de desaparición del aviso pendiente en la sesión del usuario.
+- Aceptación, integrante responsable y porcentaje real de apoyo: por completar por el equipo.
+
 ## 29/11/2026 — Ayuda del administrador de negocio
 
 - Herramienta: Codex. Pedido: revisar `/docs` y añadir una sección de ayuda encima de Configuración para el administrador de negocio.
