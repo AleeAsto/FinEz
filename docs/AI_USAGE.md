@@ -1,5 +1,13 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Reinicio de nueva venta tras completar una operación
+
+- Herramienta: Codex. Pedido: corregir el bucle de «Venta registrada» al abandonar la confirmación y volver a crear una venta sin recargar.
+- Causa: Cache Components conserva el estado mediante React Activity, incluido el resultado exitoso del formulario.
+- Cambio: limpieza en `useLayoutEffect` al ocultarse el formulario después de un registro exitoso; reinicia confirmación, artículos, cliente, inicial, modalidad, fechas y estados auxiliares. Los borradores no enviados se conservan. Se aplica al formulario compartido de cuotas y pago único.
+- Verificación: prueba de regresión `tests/sale-activity-browser.mjs` con el componente real dentro de React Activity y servicios aislados: dos ventas consecutivas, salida sin usar el enlace al historial, reinicio de campos y conservación de borradores, en ambas modalidades y anchos 1280/390. Edge requirió ejecución fuera del sandbox local; sin escrituras en Supabase. TypeScript, ESLint de los archivos modificados, 25 pruebas Vitest y `git diff --check` correctos.
+- Fuente: guía local de Next.js sobre conservación de estado y limpieza de formularios tras envío exitoso. Aceptación, integrante responsable y porcentaje real: por completar por el equipo.
+
 ## 29/11/2026 — Comprobación de sesión durante prerenderizado
 
 - Herramienta: Codex. Pedido: explicar ocho avisos repetidos de Next.js por `Date.now()` durante prerenderizado, señalando `ServerAccess`.

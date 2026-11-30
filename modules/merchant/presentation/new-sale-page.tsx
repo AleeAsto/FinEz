@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, CalendarDays, CheckCircle2, ClipboardCheck, PlusCircle, ReceiptText, Trash2, UserRoundCheck } from "lucide-react";
 import { AuthDialog } from "@/modules/auth/presentation/auth-ui";
 import { useMerchant } from "./merchant-provider";
@@ -21,6 +21,23 @@ export function NewSalePage({ initialMode = "INSTALLMENTS" }: { initialMode?: Sa
   const [initial, setInitial] = useState("0"); const [installments, setInstallments] = useState(Math.min(3, data?.customers.find((item) => item.active)?.maxInstallments ?? 1)); const [date, setDate] = useState(today());
   const [purchaseTime, setPurchaseTime] = useState(() => new Intl.DateTimeFormat("en-GB", { timeZone: "America/Lima", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()));
   const [picker, setPicker] = useState(false); const [productQuery, setProductQuery] = useState(""); const [pending, setPending] = useState(false); const [error, setError] = useState("");
+  const completed = useRef(false);
+  useLayoutEffect(() => () => {
+    if (!completed.current) return;
+    completed.current = false;
+    setSaved(null);
+    setShowDetail(false);
+    setCustomerId("");
+    setMode(initialMode);
+    setLines([]);
+    setInitial("0");
+    setInstallments(1);
+    setDate(today());
+    setPurchaseTime(new Intl.DateTimeFormat("en-GB", { timeZone: "America/Lima", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()));
+    setPicker(false);
+    setProductQuery("");
+    setError("");
+  }, [initialMode]);
   if (!data) return null;
   if (saved) return <section className="m-panel"><PageHeading title="Venta registrada" description="El servidor guardó el contrato y su cronograma." /><p className="m-info" role="status">Código de venta: {saved.code} · Capital: {formatCurrency(saved.principal,saved.currency)}</p>{error && <p role="alert" className="m-error">{error}</p>}<div className="m-dialog-actions"><button type="button" className="m-button outline" onClick={() => setShowDetail(true)}>Ver contrato y cronograma</button><Link className="m-button" href="/negocio/ventas">Volver al historial</Link></div>{showDetail && <SaleDetail sale={saved} onClose={() => setShowDetail(false)} />}</section>;
   const customer = data.customers.find((item) => item.id === customerId && item.active);
@@ -40,7 +57,7 @@ export function NewSalePage({ initialMode = "INSTALLMENTS" }: { initialMode?: Sa
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!data || pending) return; setError(""); setPending(true);
-    try { const sale = await merchantService.registerSale(data.storeId, { customerId, date, purchasedAt: `${date}T${purchaseTime}:00-05:00`, mode, items: lines, downPayment: initial || "0", installments }); setSaved(sale); try { await reload(); } catch { setError("La venta quedó registrada. No se pudo refrescar el resto de la información; recarga antes de otra operación."); } }
+    try { const sale = await merchantService.registerSale(data.storeId, { customerId, date, purchasedAt: `${date}T${purchaseTime}:00-05:00`, mode, items: lines, downPayment: initial || "0", installments }); completed.current = true; setSaved(sale); try { await reload(); } catch { setError("La venta quedó registrada. No se pudo refrescar el resto de la información; recarga antes de otra operación."); } }
     catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo registrar la venta."); }
     finally { setPending(false); }
   }
