@@ -1,5 +1,12 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Monto recibido automático en cobros
+
+- Herramienta: Codex. Pedido: impedir la edición del monto recibido y completarlo con el único importe aceptado.
+- Cambio: campo de texto de solo lectura, sin controles numéricos; deriva de la liquidación vigente y se actualiza al cambiar la fecha efectiva. El envío utiliza directamente el total calculado, conservando la verificación del servidor.
+- Verificación: TypeScript, ESLint de los archivos modificados y diff correctos. Flujo de cobro aislado en Edge a 1280/390: importe automático, campo no editable, envío del total y recibo correctos. El recorrido general se detuvo antes del cobro por un fixture antiguo sin RUC en Configuración; se ejecutó por separado el segmento de cobro con la misma API ficticia, sin escrituras remotas. Se actualizó la comprobación existente del monto y la búsqueda de estilos para admitir desarrollo.
+- Aceptación, integrante responsable y porcentaje real: por completar por el equipo.
+
 ## 29/11/2026 — Reinicio de nueva venta tras completar una operación
 
 - Herramienta: Codex. Pedido: corregir el bucle de «Venta registrada» al abandonar la confirmación y volver a crear una venta sin recargar.
