@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 C:/Users/aleja/source/repos/Universidad/finez
+
+ ✓ tests/merchant-finance.test.ts > Simulación financiera de las vistas del comerciante > capitaliza la gracia, inicia en el mes siguiente y conserva el capital hasta cerrar en cero 10ms
+ ✓ tests/merchant-finance.test.ts > Simulación financiera de las vistas del comerciante > reproduce el caso de pago único de 230 con tasa diaria 0.05% y cinco días de atraso 2ms
+ ✓ tests/merchant-finance.test.ts > Simulación financiera de las vistas del comerciante > resuelve tasa cero y ajusta los centavos de la última cuota 1ms
+ ✓ tests/merchant-finance.test.ts > Simulación financiera de las vistas del comerciante > traslada compras posteriores al corte y maneja fin de mes sin sumar 30 días reales 0ms
+ ✓ tests/merchant-finance.test.ts > Simulación financiera de las vistas del comerciante > rechaza cantidades, iniciales y fechas inválidas antes de producir una cuota 1ms
+ ✓ tests/merchant-finance.test.ts > pago único no hereda el selector de cuotas y admite cantidades con tres decimales 2ms
+ ✓ tests/customer-link.test.ts > vincula el código a una identidad, emisor y ficha específicos 5ms
+ ✓ tests/customer-link.test.ts > rechaza manipulación, otra clave y códigos vencidos 1ms
+ ✓ tests/rate-caps.test.ts > convierte porcentajes a fracciones y deriva el máximo moratorio sin errores binarios 7ms
+ ✓ tests/rate-caps.test.ts > rechaza porcentajes y fuentes inválidos con errores de validación 2ms
+ ✓ tests/rate-caps.test.ts > incluye el inicio de vigencia y excluye el final 0ms
+ ✓ tests/merchant-backend.test.ts > carga datos del backend sin sustituirlos por listas locales y propaga errores 29ms
+ ✓ tests/merchant-backend.test.ts > conserva la clave de venta tras una respuesta de red ambigua 4ms
+ ✓ tests/merchant-backend.test.ts > convierte nominal y efectiva sin perder precisión y rechaza capitalizaciones incompatibles 4ms
+ ✓ tests/merchant-backend.test.ts > incluye la compra exacta al corte y traslada la posterior por hora 0ms
+ ✓ tests/merchant-backend.test.ts > valida las restricciones del informe en el transporte 8ms
+ ✓ tests/merchant-backend.test.ts > recupera el recibo persistido y conserva idempotencia tras fallo de lectura 2ms
+ ✓ tests/backend.test.ts > fronteras HTTP y contratos de autenticación > exige un RUC de once dígitos al registrar y editar establecimientos 8ms
+ ✓ tests/backend.test.ts > fronteras HTTP y contratos de autenticación > distingue credenciales inválidas de problemas del servicio y límites de intentos 1ms
+ ✓ tests/backend.test.ts > fronteras HTTP y contratos de autenticación > rechaza credenciales de documento sin un correo Auth verificado 1ms
+ ✓ tests/backend.test.ts > fronteras HTTP y contratos de autenticación > rechaza CSRF antes de acceder al backend 5ms
+ ✓ tests/backend.test.ts > fronteras HTTP y contratos de autenticación > no propaga detalles de PostgreSQL ni secretos en errores 3ms
+ ✓ tests/backend.test.ts > fronteras HTTP y contratos de autenticación > identifica una clave API rechazada sin confundirla con tasas o credenciales del cliente 1ms
+ ✓ tests/backend.test.ts > fronteras HTTP y contratos de autenticación > el registro no acepta roles privilegiados como parte del contrato 1ms
+ ✓ tests/backend.test.ts > perfil propio no transporta privilegios y el cambio exige una contraseña diferente y confirmada 1ms
+
+ Test Files  5 passed (5)
+      Tests  25 passed (25)
+   Start at  11:42:11
+   Duration  807ms (import 79%, transform 10%, tests 7%, worker 3%)
+
+JSON report written to C:/Users/aleja/source/repos/Universidad/finez/output/auditoria-pruebas/vitest-resultados.json

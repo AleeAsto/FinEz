@@ -297,6 +297,7 @@ alter table public.credit_conditions add constraint financial_fk_26 foreign key 
 
 alter table public.credit_sale add constraint financial_fk_27 foreign key (rate_cap_id,currency) references public.rate_cap (id,currency) on delete restrict on update restrict;
 -- Informe (4), section 6.1: days 1..30, max 36, cash principal.
+-- Convierte una tasa nominal o efectiva a TEA y valida su periodo y capitalización.
 create function private.rate_tea(kind text, value numeric, period_days integer, capitalization_days integer)
 returns numeric language plpgsql immutable set search_path='' as $$
 begin

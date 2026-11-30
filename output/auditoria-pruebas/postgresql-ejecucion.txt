@@ -1,0 +1,12 @@
+PASS tests/database-bootstrap.sql
+PASS supabase/migrations/202611290001_identity_stores.sql
+PASS supabase/migrations/202611290002_financial_model.sql
+PASS supabase/migrations/202611290003_financial_operations.sql
+PASS supabase/migrations/202611290004_verified_customer_access.sql
+PASS supabase/migrations/202611290005_complete_business_registration.sql
+PASS supabase/migrations/202611290006_customer_accounts.sql
+PASS supabase/migrations/202611290007_customer_account_permissions.sql
+PASS supabase/migrations/202611290008_sync_customer_auth_metadata.sql
+PASS supabase/migrations/202611290009_merchant_workflows.sql
+PASS supabase/migrations/202611290010_required_store_ruc.sql
+

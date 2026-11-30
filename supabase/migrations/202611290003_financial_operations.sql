@@ -1,16 +1,20 @@
 begin;
 -- Pure numeric/date functions; PostgreSQL numeric avoids binary floating point.
 -- Force 50 fractional working digits for transcendental functions before monetary rounding.
+-- Calcula el factor de crecimiento compuesto con precisión decimal.
 create function private.growth(rate numeric,exponent numeric) returns numeric language sql immutable set search_path='' as $$
  select power((1+rate)::numeric(80,50),exponent);
 $$;
+-- Cuenta días comerciales con la convención 30E/360, sin valores negativos.
 create function private.day360(a date,b date) returns integer language sql immutable set search_path='' as $$
  select greatest(0,(extract(year from b)::int-extract(year from a)::int)*360+(extract(month from b)::int-extract(month from a)::int)*30
  +least(extract(day from b)::int,30)-least(extract(day from a)::int,30));
 $$;
+-- Construye una fecha y limita el día al último disponible del mes.
 create function private.month_day(month_date date,day_number integer) returns date language sql immutable set search_path='' as $$
  select date_trunc('month',month_date)::date + (least(day_number,extract(day from date_trunc('month',month_date)+interval '1 month - 1 day')::int)-1);
 $$;
+-- Comprueba que la cuenta, el negocio y la membresía estén activos.
 create function private.assert_merchant(sid uuid) returns void language plpgsql set search_path='' as $$
 begin
  perform 1 from public.store where id=sid and status='ACTIVE' for share;
@@ -20,6 +24,7 @@ begin
  perform 1 from public."user" where user_id=auth.uid() and status='ACTIVE' for share;
  if not found then raise exception 'Cuenta inactiva.' using errcode='42501'; end if;
 end $$;
+-- Valida ambas TEA contra el tope vigente de la moneda y devuelve su identificador.
 create function private.checked_cap(cur text,comp numeric,mora numeric,at_time timestamptz) returns uuid language plpgsql set search_path='' as $$
 declare cap public.rate_cap;
 begin
@@ -30,6 +35,7 @@ begin
  return cap.id;
 end $$;
 
+-- Guarda una versión de las condiciones sin alterar contratos ni cortes anteriores.
 create function private.save_conditions(sid uuid,cid uuid,details jsonb) returns uuid language plpgsql set search_path='' as $$
 declare c public.credit_conditions; old_c public.credit_conditions; cap uuid; now_at timestamptz:=clock_timestamp();
 begin
@@ -57,6 +63,7 @@ begin
  return cap;
 end $$;
 
+-- Crea o edita la ficha del cliente y guarda sus condiciones de crédito.
 create function private.save_customer(sid uuid,details jsonb) returns uuid language plpgsql set search_path='' as $$
 declare cid uuid:=coalesce((details->>'id')::uuid,gen_random_uuid()); conditions jsonb;
 begin
@@ -79,6 +86,7 @@ begin
  return cid;
 end $$;
 
+-- Crea o edita un producto del catálogo del negocio.
 create function private.save_product(sid uuid,details jsonb) returns uuid language plpgsql set search_path='' as $$
 declare p public.product_service; pid uuid:=coalesce((details->>'id')::uuid,gen_random_uuid());
 begin
@@ -96,89 +104,270 @@ begin
  return pid;
 end $$;
 
-create function private.create_sale(sid uuid,details jsonb) returns uuid language plpgsql set search_path='' as $$
+-- Registra la venta, valida el cupo y genera sus obligaciones de pago en una transacción.
+create function private.create_sale(sid uuid, details jsonb)
+returns uuid
+language plpgsql
+set search_path = '' as $$
 declare
- cid uuid:=(details->>'customer_id')::uuid; sale_id uuid:=(details->>'id')::uuid; c public.credit_conditions; p public.product_service;
- purchased timestamptz:=(details->>'purchased_at')::timestamptz; local_date date; cut date; cutoff timestamptz; due date;
- n integer:=coalesce((details->>'installments_count')::int,1); mode text:=details->>'payment_mode'; total numeric:=0; principal numeric;
- initial numeric:=(details->>'down_payment')::numeric; comp numeric; mora numeric; monthly numeric; accrued numeric; committed numeric; pending numeric;
- opening numeric; interest numeric; amort numeric; amount numeric; fixed_amount numeric; i integer; line jsonb; qty numeric; cap uuid;
- old_request jsonb; now_at timestamptz:=clock_timestamp();
+  cid uuid := (details->>'customer_id')::uuid;
+  sale_id uuid := (details->>'id')::uuid;
+  c public.credit_conditions;
+  p public.product_service;
+
+  purchased timestamptz := (details->>'purchased_at')::timestamptz;
+  local_date date;
+  cut date;
+  cutoff timestamptz;
+  due date;
+
+  n integer := coalesce((details->>'installments_count')::int, 1);
+  mode text := details->>'payment_mode';
+  total numeric := 0;
+  principal numeric;
+  initial numeric := (details->>'down_payment')::numeric;
+  comp numeric;
+  mora numeric;
+  monthly numeric;
+  accrued numeric;
+  committed numeric;
+  pending numeric;
+
+  opening numeric;
+  interest numeric;
+  amort numeric;
+  amount numeric;
+  fixed_amount numeric;
+  i integer;
+  line jsonb;
+  qty numeric;
+  cap uuid;
+  old_request jsonb;
+  now_at timestamptz := clock_timestamp();
 begin
- if sale_id is null or purchased is null or purchased>now_at or mode is null or mode not in ('SINGLE','INSTALLMENTS')
-   or initial is null or initial<0 or initial<>round(initial,2) or n not between 1 and 36 then
-   raise exception 'Datos de venta inválidos.' using errcode='22023'; end if;
- perform 1 from public.customer where id=cid and store_id=sid and status='ACTIVE' for update;
- if not found then raise exception 'Cliente no autorizado o inactivo.' using errcode='42501'; end if;
- select calculation_snapshot->'request' into old_request from public.credit_sale where id=sale_id and store_id=sid;
- if found then
-  if old_request=details then return sale_id; end if;
-  raise exception 'La clave de reintento pertenece a otra venta.' using errcode='22023';
- end if;
- select * into c from public.credit_conditions where customer_id=cid and store_id=sid and valid_until is null;
- if not found or purchased<c.valid_from then raise exception 'La fecha debe pertenecer a las condiciones vigentes.' using errcode='22023'; end if;
- if exists(select 1 from public.payment_statement where customer_id=cid and cutoff_at>=purchased)
-    or exists(select 1 from public.payment where customer_id=cid and payment_date>(purchased at time zone 'America/Lima')::date) then
-   raise exception 'La compra retroactiva alteraría un corte o un pago cerrado.' using errcode='22023'; end if;
- if mode='SINGLE' then n:=1; elsif n>c.max_installments then raise exception 'Número de cuotas no autorizado.' using errcode='22023'; end if;
- if jsonb_typeof(details->'items')<>'array' or jsonb_array_length(details->'items') not between 1 and 100 then
-   raise exception 'Agrega entre uno y cien artículos.' using errcode='22023'; end if;
- -- Lock catalog in deterministic order; use stored prices, never browser totals.
- perform 1 from public.product_service where store_id=sid and id in (select (x->>'product_id')::uuid from jsonb_array_elements(details->'items') x) order by id for share;
- for line in select * from jsonb_array_elements(details->'items') loop
-  qty:=(line->>'quantity')::numeric;
-  if qty is null or qty<=0 or qty>=10000000 or qty<>round(qty,3) then raise exception 'Cantidad inválida.' using errcode='22023'; end if;
-  select * into p from public.product_service where id=(line->>'product_id')::uuid and store_id=sid and status='ACTIVE';
-  if not found or (mode='SINGLE' and not p.allow_single_payment) or (mode='INSTALLMENTS' and not p.allow_installments) then
-    raise exception 'Artículo no autorizado, inactivo o incompatible con la modalidad.' using errcode='22023'; end if;
-  total:=total+round(qty*p.cash_price,2);
- end loop;
- if total>=10000000000 then raise exception 'El importe total excede el tamaño admitido.' using errcode='22023'; end if;
- principal:=total-initial;
- if principal<=0 then raise exception 'La inicial debe ser menor al total al contado.' using errcode='22023'; end if;
- comp:=private.rate_tea(c.comp_rate_type,c.comp_rate_value,c.comp_period_days,c.comp_capitalization_days);
- mora:=private.rate_tea(c.mora_rate_type,c.mora_rate_value,c.mora_period_days,c.mora_capitalization_days);
- cap:=private.checked_cap(c.currency,comp,mora,now_at);
- local_date:=(purchased at time zone 'America/Lima')::date;
- cut:=private.month_day(local_date,c.cutoff_day); cutoff:=(cut+c.cutoff_time) at time zone 'America/Lima';
- if purchased>cutoff then cut:=private.month_day((cut+interval '1 month')::date,c.cutoff_day); cutoff:=(cut+c.cutoff_time) at time zone 'America/Lima'; end if;
- due:=private.month_day(cut,c.payment_day);
- if due<=cut then due:=private.month_day((cut+interval '1 month')::date,c.payment_day); end if;
- accrued:=round(principal*(private.growth(comp,private.day360(local_date,due)::numeric/360)-1),2);
- committed:=principal+case when mode='INSTALLMENTS' then accrued else 0 end;
- select coalesce(sum(principal_amount),0) into pending from public.payment_schedule where customer_id=cid and status='PENDING';
- if pending+committed>c.credit_limit then raise exception 'La venta supera el crédito disponible.' using errcode='22023'; end if;
- monthly:=private.growth(comp,1::numeric/12)-1;
- insert into public.credit_sale(id,store_id,customer_id,conditions_id,code,purchased_at,payment_mode,currency,total_sale_price,down_payment,principal,price_basis,
-   purchase_cutoff_at,base_due_date,grace_days,grace_interest,capitalized_principal,installments_count,comp_tea,mora_tea,comp_ted,comp_tem,mora_ted,day_count_convention,
-   calculation_version,calculation_snapshot,status,created_by,rate_cap_id,cap_validated_at)
- values(sale_id,sid,cid,c.id,'V-'||sale_id,purchased,mode,c.currency,total,initial,principal,'CASH',cutoff,due,private.day360(local_date,due),
-   case when mode='INSTALLMENTS' then accrued else 0 end,committed,n,comp,mora,private.growth(comp,1::numeric/360)-1,monthly,private.growth(mora,1::numeric/360)-1,
-   '30E/360','cash-30e360-v1',jsonb_build_object('request',details,'price_basis','CASH','rounding','HALF_UP','precision','PostgreSQL numeric'), 'ACTIVE',auth.uid(),cap,now_at);
- i:=0;
- for line in select * from jsonb_array_elements(details->'items') loop
-  i:=i+1; qty:=(line->>'quantity')::numeric;
-  select * into p from public.product_service where id=(line->>'product_id')::uuid and store_id=sid;
-  insert into public.credit_sale_item(store_id,sale_id,product_id,line_number,name_snapshot,description_snapshot,unit_snapshot,brand_snapshot,supplier_snapshot,
-    quantity,cash_unit_price,credit_unit_price,applied_unit_price,line_total)
-  values(sid,sale_id,p.id,i,p.name,p.description,p.unit,p.brand,p.supplier,qty,p.cash_price,p.credit_price,p.cash_price,round(qty*p.cash_price,2));
- end loop;
- opening:=committed;
- fixed_amount:=case when monthly=0 then round(committed/n,2) else round(committed*monthly/(1-private.growth(monthly,-n)),2) end;
- for i in 1..n loop
-  if mode='SINGLE' then interest:=accrued; amount:=principal+accrued; amort:=principal;
-  else
-   interest:=round(opening*monthly,2); amount:=case when i=n then opening+interest else fixed_amount end; amort:=amount-interest;
+  if sale_id is null or purchased is null or purchased > now_at
+    or mode is null or mode not in ('SINGLE', 'INSTALLMENTS')
+    or initial is null or initial < 0 or initial <> round(initial, 2)
+    or n not between 1 and 36 then
+    raise exception 'Datos de venta inválidos.' using errcode = '22023';
   end if;
-  if amort<=0 or amort>opening then raise exception 'El cronograma no admite estas cuotas; reduce el plazo.' using errcode='22023'; end if;
-  insert into public.payment_schedule(store_id,customer_id,sale_id,installment_number,due_date,initial_balance,ordinary_interest,principal_amount,installment_amount,final_balance)
-   values(sid,cid,sale_id,i,case when mode='SINGLE' then due else private.month_day((due+make_interval(months=>i))::date,c.payment_day) end,opening,interest,amort,amount,opening-amort);
-  opening:=opening-amort;
- end loop;
- return sale_id;
+
+  perform 1
+  from public.customer
+  where id = cid and store_id = sid and status = 'ACTIVE'
+  for update;
+
+  if not found then
+    raise exception 'Cliente no autorizado o inactivo.' using errcode = '42501';
+  end if;
+
+  select calculation_snapshot->'request' into old_request
+  from public.credit_sale
+  where id = sale_id and store_id = sid;
+
+  if found then
+    if old_request = details then
+      return sale_id;
+    end if;
+
+    raise exception 'La clave de reintento pertenece a otra venta.' using errcode = '22023';
+  end if;
+
+  select * into c
+  from public.credit_conditions
+  where customer_id = cid and store_id = sid and valid_until is null;
+
+  if not found or purchased < c.valid_from then
+    raise exception 'La fecha debe pertenecer a las condiciones vigentes.' using errcode = '22023';
+  end if;
+
+  if exists(
+    select 1 from public.payment_statement
+    where customer_id = cid and cutoff_at >= purchased
+  ) or exists(
+    select 1 from public.payment
+    where customer_id = cid
+      and payment_date > (purchased at time zone 'America/Lima')::date
+  ) then
+    raise exception 'La compra retroactiva alteraría un corte o un pago cerrado.' using errcode = '22023';
+  end if;
+
+  if mode = 'SINGLE' then
+    n := 1;
+  elsif n > c.max_installments then
+    raise exception 'Número de cuotas no autorizado.' using errcode = '22023';
+  end if;
+
+  if jsonb_typeof(details->'items') <> 'array'
+    or jsonb_array_length(details->'items') not between 1 and 100 then
+    raise exception 'Agrega entre uno y cien artículos.' using errcode = '22023';
+  end if;
+
+  -- Bloquea el catálogo en orden y calcula con los precios guardados.
+  perform 1
+  from public.product_service
+  where store_id = sid and id in (
+    select (x->>'product_id')::uuid
+    from jsonb_array_elements(details->'items') x
+  )
+  order by id
+  for share;
+
+  for line in select * from jsonb_array_elements(details->'items') loop
+    qty := (line->>'quantity')::numeric;
+
+    if qty is null or qty <= 0 or qty >= 10000000 or qty <> round(qty, 3) then
+      raise exception 'Cantidad inválida.' using errcode = '22023';
+    end if;
+
+    select * into p
+    from public.product_service
+    where id = (line->>'product_id')::uuid and store_id = sid and status = 'ACTIVE';
+
+    if not found
+      or (mode = 'SINGLE' and not p.allow_single_payment)
+      or (mode = 'INSTALLMENTS' and not p.allow_installments) then
+      raise exception 'Artículo no autorizado, inactivo o incompatible con la modalidad.' using errcode = '22023';
+    end if;
+
+    total := total + round(qty * p.cash_price, 2);
+  end loop;
+
+  if total >= 10000000000 then
+    raise exception 'El importe total excede el tamaño admitido.' using errcode = '22023';
+  end if;
+
+  principal := total - initial;
+
+  if principal <= 0 then
+    raise exception 'La inicial debe ser menor al total al contado.' using errcode = '22023';
+  end if;
+
+  comp := private.rate_tea(
+    c.comp_rate_type, c.comp_rate_value, c.comp_period_days, c.comp_capitalization_days
+  );
+  mora := private.rate_tea(
+    c.mora_rate_type, c.mora_rate_value, c.mora_period_days, c.mora_capitalization_days
+  );
+  cap := private.checked_cap(c.currency, comp, mora, now_at);
+
+  local_date := (purchased at time zone 'America/Lima')::date;
+  cut := private.month_day(local_date, c.cutoff_day);
+  cutoff := (cut + c.cutoff_time) at time zone 'America/Lima';
+
+  if purchased > cutoff then
+    cut := private.month_day((cut + interval '1 month')::date, c.cutoff_day);
+    cutoff := (cut + c.cutoff_time) at time zone 'America/Lima';
+  end if;
+
+  due := private.month_day(cut, c.payment_day);
+
+  if due <= cut then
+    due := private.month_day((cut + interval '1 month')::date, c.payment_day);
+  end if;
+
+  accrued := round(
+    principal * (private.growth(comp, private.day360(local_date, due)::numeric / 360) - 1),
+    2
+  );
+  committed := principal + case when mode = 'INSTALLMENTS' then accrued else 0 end;
+
+  select coalesce(sum(principal_amount), 0) into pending
+  from public.payment_schedule
+  where customer_id = cid and status = 'PENDING';
+
+  if pending + committed > c.credit_limit then
+    raise exception 'La venta supera el crédito disponible.' using errcode = '22023';
+  end if;
+
+  monthly := private.growth(comp, 1::numeric / 12) - 1;
+
+  insert into public.credit_sale(
+    id, store_id, customer_id, conditions_id, code, purchased_at, payment_mode,
+    currency, total_sale_price, down_payment, principal, price_basis,
+    purchase_cutoff_at, base_due_date, grace_days, grace_interest,
+    capitalized_principal, installments_count, comp_tea, mora_tea,
+    comp_ted, comp_tem, mora_ted, day_count_convention,
+    calculation_version, calculation_snapshot, status, created_by,
+    rate_cap_id, cap_validated_at
+  )
+  values(
+    sale_id, sid, cid, c.id, 'V-' || sale_id, purchased, mode,
+    c.currency, total, initial, principal, 'CASH',
+    cutoff, due, private.day360(local_date, due),
+    case when mode = 'INSTALLMENTS' then accrued else 0 end,
+    committed, n, comp, mora, private.growth(comp, 1::numeric / 360) - 1,
+    monthly, private.growth(mora, 1::numeric / 360) - 1,
+    '30E/360', 'cash-30e360-v1',
+    jsonb_build_object(
+      'request', details, 'price_basis', 'CASH',
+      'rounding', 'HALF_UP', 'precision', 'PostgreSQL numeric'
+    ),
+    'ACTIVE', auth.uid(), cap, now_at
+  );
+
+  i := 0;
+
+  for line in select * from jsonb_array_elements(details->'items') loop
+    i := i + 1;
+    qty := (line->>'quantity')::numeric;
+
+    select * into p
+    from public.product_service
+    where id = (line->>'product_id')::uuid and store_id = sid;
+
+    insert into public.credit_sale_item(
+      store_id, sale_id, product_id, line_number, name_snapshot,
+      description_snapshot, unit_snapshot, brand_snapshot, supplier_snapshot,
+      quantity, cash_unit_price, credit_unit_price, applied_unit_price, line_total
+    )
+    values(
+      sid, sale_id, p.id, i, p.name, p.description, p.unit, p.brand, p.supplier,
+      qty, p.cash_price, p.credit_price, p.cash_price, round(qty * p.cash_price, 2)
+    );
+  end loop;
+
+  opening := committed;
+  fixed_amount := case
+    when monthly = 0 then round(committed / n, 2)
+    else round(committed * monthly / (1 - private.growth(monthly, -n)), 2)
+  end;
+
+  for i in 1..n loop
+    if mode = 'SINGLE' then
+      interest := accrued;
+      amount := principal + accrued;
+      amort := principal;
+    else
+      interest := round(opening * monthly, 2);
+      amount := case when i = n then opening + interest else fixed_amount end;
+      amort := amount - interest;
+    end if;
+
+    if amort <= 0 or amort > opening then
+      raise exception 'El cronograma no admite estas cuotas; reduce el plazo.' using errcode = '22023';
+    end if;
+
+    insert into public.payment_schedule(
+      store_id, customer_id, sale_id, installment_number, due_date,
+      initial_balance, ordinary_interest, principal_amount, installment_amount, final_balance
+    )
+    values(
+      sid, cid, sale_id, i,
+      case
+        when mode = 'SINGLE' then due
+        else private.month_day((due + make_interval(months => i))::date, c.payment_day)
+      end,
+      opening, interest, amort, amount, opening - amort
+    );
+
+    opening := opening - amort;
+  end loop;
+
+  return sale_id;
 end $$;
 
--- Liquidation uses contractual balances, never sums of old statement snapshots.
+-- Liquida cada obligación exigible con su saldo, vencimiento y tasas contractuales.
 create function private.liquidation(sid uuid,cid uuid,effective_date date)
 returns table(schedule_id uuid,capital numeric,ordinary numeric,extra numeric,mora numeric,days integer,comp_ted numeric,mora_ted numeric)
 language sql stable set search_path='' as $$
@@ -190,6 +379,7 @@ language sql stable set search_path='' as $$
  where q.store_id=sid and q.customer_id=cid and q.status='PENDING' and q.due_date<=effective_date
  order by q.due_date,s.purchased_at,s.code,q.installment_number;
 $$;
+-- Cobra el total exigible e imputa primero mora, luego compensatorio y finalmente capital.
 create function private.create_payment(sid uuid,details jsonb) returns uuid language plpgsql set search_path='' as $$
 declare cid uuid:=(details->>'customer_id')::uuid; effective date:=(details->>'payment_date')::date; pid uuid; previous public.payment;
  amount numeric:=(details->>'amount')::numeric; total numeric; c public.credit_conditions; r record; category text; portion numeric; base numeric; rate numeric;
@@ -235,6 +425,7 @@ begin
  return pid;
 end $$;
 
+-- Genera los listados de cortes pendientes y conserva sus importes históricos.
 create function private.generate_statements(sid uuid,until_time timestamptz) returns integer language plpgsql set search_path='' as $$
 declare customer_row record; c public.credit_conditions; m date; last_month date; cut date; cutoff timestamptz; due date; prev_due date;
  stid uuid; q record; count_rows integer:=0;
@@ -286,6 +477,7 @@ begin
 end $$;
 
 -- JSON transport keeps database numeric precision; decimals never cross as JS floats.
+-- Convierte números del JSON a texto para preservar su precisión al enviarlos.
 create function private.decimal_json(value jsonb) returns jsonb language plpgsql immutable set search_path='' as $$
 declare result jsonb;
 begin
@@ -297,6 +489,7 @@ begin
  end case;
 end $$;
 
+-- Devuelve los datos financieros que la cuenta puede consultar en el negocio.
 create function public.financial_workspace(sid uuid,cid uuid default null) returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare result jsonb;
 begin
@@ -340,6 +533,7 @@ begin
  return result;
 end $$;
 
+-- Verifica permisos y dirige cada escritura al servicio financiero correspondiente.
 create function public.financial_command(sid uuid,action text,details jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare result uuid; d public.store_defaults; cap public.rate_cap; cid uuid;
 begin
@@ -380,7 +574,7 @@ begin
  return jsonb_build_object('id',result);
 end $$;
 
--- Cron owner executes all stores, including inactive stores with historical debt.
+-- Completa los cortes de todos los negocios, incluidos los inactivos con deuda histórica.
 create function private.run_statement_job() returns integer language plpgsql security definer set search_path='' as $$
 declare sid uuid; generated integer:=0;
 begin
@@ -403,6 +597,7 @@ grant execute on function private.active_user(),private.global_admin(),private.m
 revoke all on function public.financial_command(uuid,text,jsonb),public.financial_workspace(uuid,uuid) from public,anon;
 grant execute on function public.financial_command(uuid,text,jsonb),public.financial_workspace(uuid,uuid) to authenticated;
 
+-- Consulta un recurso financiero y limita los resultados según los permisos de la cuenta.
 create function public.financial_records(sid uuid,resource text,cid uuid default null) returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare result jsonb;
 begin
@@ -421,6 +616,7 @@ begin
  else raise exception 'Recurso no disponible.' using errcode='22023'; end if;
  return result;
 end $$;
+-- Devuelve el desglose y total exigible del cliente a la fecha solicitada.
 create function public.financial_quote(sid uuid,cid uuid,effective_date date) returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin
  if not private.financial_read(sid,cid) then raise exception 'Acceso denegado.' using errcode='42501'; end if;
