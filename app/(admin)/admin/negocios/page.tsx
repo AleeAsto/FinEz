@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ModulePage } from "@/components/ui/module-page";
+import { BusinessAdministration } from "@/modules/businesses/presentation/business-administration";
 
 export const metadata: Metadata = { title: "Negocios registrados" };
 
 export default function BusinessesPage() {
-  return <ModulePage title="Negocios registrados" />;
+  return <BusinessAdministration />;
 }

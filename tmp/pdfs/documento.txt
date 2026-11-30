@@ -1,0 +1,1813 @@
+
+--- PAGINA PDF 1 ---
+Universidad Peruana de Ciencias Aplicadas 
+ 
+ 
+Finanzas e Ingeniería Económica 
+Proyecto FinEz 
+Carrera de Ingeniería de Software 
+Sección: 7691 
+Profesor: Gabriel Renato Chicoma Cacho 
+Integrantes: 
+Apellidos y Nombres del integrante Codigo de integrante Carrera 
+Alexther Kamil Diaz Martinez U202412316 Ingeniería de Software 
+Astocondor Bazan, Alejandra Isabel U202410678 Ingeniería de Software 
+Dulanto Espino, Leo César U202410254 Ingeniería de Software 
+Ramos Fuentes Rivera, Adriana 
+Nicole 
+U202018427 Ingeniería de Software 
+Velasquez Laquihuanaco, Eduardo 
+David 
+U202323350 Ingeniería de Software 
+ 
+LIMA-PERÚ 
+2026-20 
+ 
+ 
+
+
+--- PAGINA PDF 2 ---
+ 
+1. Introducción 
+Los pequeños establecimientos de barrio suelen vender productos o prestar servicios a crédito a 
+clientes de su zona de influencia. Cuando estas operaciones se registran en cuadernos, mensajes 
+o archivos dispersos, el negocio pierde visibilidad sobre las co mpras pendientes, el límite 
+disponible de cada cliente, las fechas de corte y pago, los intereses acumulados y las obligaciones 
+vencidas. Esta situación incrementa el riesgo de errores, desacuerdos y cobros tardíos. 
+FinEz se propone como una aplicación web genérica y multitienda  para sustituir ese control 
+manual. La plataforma permitirá que supermercados de barrio, bodegas, panaderías, carnicerías, 
+fruterías, bazares, licorerías, peluquerías, spas y otros negocios similares administren de forma 
+independiente las cuentas corrientes derivadas de los créditos que conceden a sus propios clientes. 
+Cada tienda operará con sus datos, usuarios, productos o servicios y reglas de crédito, sin 
+mezclarlos con los de los demás comercios. 
+La solución se desarrollará desde la perspectiva del comercio que otorga el crédito. El 
+administrador del sistema registrará o retirará tiendas y sus credenciales; el administrador de cada 
+negocio gestionará productos o servicios, clientes, compras a crédi to, condiciones financieras y 
+estados de cuenta; y el cliente podrá consultar sus operaciones, fechas, cuotas y deuda mediante 
+un perfil autenticado. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+--- PAGINA PDF 3 ---
+2. Índice 
+ 
+1. Introducción ........................................................................................................................... 2 
+2. Índice ...................................................................................................................................... 3 
+3. Objetivo del Estudiante (Student Outcome) .......................................................................... 4 
+4. Definiciones generales y conceptos básicos .......................................................................... 6 
+4.1. Crédito comercial vecinal .............................................................................................. 6 
+4.2. Cuenta corriente ............................................................................................................. 6 
+4.3. Plataforma multitienda ................................................................................................... 6 
+4.4. Tienda, administrador y cliente ...................................................................................... 6 
+4.5. Producto o servicio y modalidades de precio................................................................. 7 
+4.6. Límite y crédito disponible ............................................................................................ 7 
+4.7. Fecha de corte y fecha de pago ...................................................................................... 7 
+4.8. Tasa nominal y tasa efectiva .......................................................................................... 8 
+4.9. Método francés vencido simple ordinario ...................................................................... 8 
+4.10. Periodo de gracia total................................................................................................ 9 
+4.11. Interés compensatorio .............................................................................................. 10 
+4.12. Interés moratorio y días de mora.............................................................................. 10 
+4.13. Saldo pendiente y estado de cuenta.......................................................................... 11 
+5. Marco legal y teórico ........................................................................................................... 11 
+5.1. Marco legal .................................................................................................................. 11 
+5.2. Teoría financiera aplicada ............................................................................................ 12 
+5.2.1. Control de cuenta corriente comercial ................................................................. 12 
+5.2.2. Conversión de tasas nominales y efectivas .......................................................... 12 
+5.2.3. Convención 30 360 y precisión de cálculo .......................................................... 12 
+5.2.4. Interés por días transcurridos ............................................................................... 12 
+5.2.5. Método francés y anualidades vencidas ............................................................... 12 
+5.2.6. Gracia total y capitalización de la deuda ............................................................. 13 
+5.2.7. Mora y prelación de pagos ................................................................................... 13 
+5.2.8. Reglas de corte, pago y límite de crédito ............................................................. 13 
+5.2.9. Reglas de corte, pago y límite de crédito ............................................................. 13 
+6. Análisis y diseño del sistema ............................................................................................... 13 
+6.1. Análisis de datos .......................................................................................................... 13 
+6.1.1. Datos de entrada ................................................................................................... 13 
+6.1.2. Datos de salida ..................................................................................................... 16 
+6.1.3. Datos intermedios ................................................................................................ 17 
+6.2. Diseño de la interfaz .................................................................................................... 19 
+
+--- PAGINA PDF 4 ---
+6.3. Marco conceptual y fórmulas ....................................................................................... 31 
+6.3.1. Notación ............................................................................................................... 32 
+6.3.2. Conversión de tasas .............................................................................................. 32 
+6.3.3. Compra con pago único ....................................................................................... 32 
+6.3.4. Gracia total ........................................................................................................... 32 
+6.3.5. Cuota del método francés ..................................................................................... 32 
+6.3.6. Descomposición del cronograma ......................................................................... 33 
+6.3.7. Interés moratorio .................................................................................................. 33 
+6.3.8. Estado de cuenta y prelación ................................................................................ 33 
+6.3.9. Límite de crédito .................................................................................................. 33 
+6.4. Diseño de datos de prueba ........................................................................................... 33 
+6.4.1. Juego de datos de prueba N°1 .............................................................................. 33 
+6.4.2. Juego de datos de prueba N°2 .............................................................................. 36 
+7. Algoritmo ............................................................................................................................. 39 
+7.1. Registrar venta a crédito y validar límite ..................................................................... 39 
+7.2. Procesar pago de cliente y liquidar cuotas ................................................................... 40 
+7.3. Cálculo de intereses de mora y modificación de estado .............................................. 41 
+8. Modelo de base de datos ...................................................................................................... 42 
+9. Uso de inteligencia artificial ................................................................................................ 43 
+10. Anexos ............................................................................................................................. 43 
+10.1. Anexo 1. ................................................................................................................... 43 
+11. Bibliografía ...................................................................................................................... 49 
+ 
+3. Objetivo del Estudiante (Student Outcome) 
+ABET – EAC – Student Outcome 1: 
+El diseño de FinEz  parte de un problema concreto de los pequeños comercios: la dificultad de 
+llevar un control fiable de sus créditos y pagos. A partir de ese contexto, el equipo identifica 
+requisitos financieros y técnicos, como separar la información de cada tienda, contr olar el límite 
+de crédito, calcular intereses y cuotas, y registrar los pagos. El informe propone fórmulas basadas 
+en tasas nominales y efectivas, el método francés y un año comercial de 360 días; además, 
+presenta pantallas, casos de prueba y un modelo de datos. Para demostrar plenamente este 
+resultado, falta complementar la propuesta con la implementación y validación del sistema que 
+exige el enunciado. 
+ 
+ABET – CAC – Student Outcome 1: 
+
+--- PAGINA PDF 5 ---
+Para analizar el problema, el equipo lo descompuso en componentes relacionados: tienda, cliente, 
+producto o servicio, venta, tasa, cronograma, pago y saldo. El informe identifica variables como 
+el precio, el límite de crédito, la tasa pactada, los días transcurridos, el número de cuotas y la fecha 
+de vencimiento, y propone relaciones entre ellas mediante fórmulas y reglas de negocio. También 
+describe procesos para registrar una venta, calcular cuotas y actualizar pagos. El análisis quedaría 
+mejor sustentado al explicar las causas y consecuencias del registro informal, la morosidad y las 
+cuentas por cobrar con fuentes pertinentes. 
+ICACIT – Student Outcome A: 
+La propuesta aplica conceptos de matemática financiera e ingeniería al diseño de FinEz . El 
+informe plantea la conversión de tasas nominales y efectivas, el cálculo de intereses por días, la 
+capitalización durante el periodo de gracia, la cuota del método francés y la descomposición de 
+cada cuota en interés y amortización. Incluye dos juegos  de datos para ilustrar cronogramas, 
+saldos e intereses. Para fortalecer esta evidencia, se deben corregir las observaciones sobre tasas, 
+mora, precisión de importes y consistencia de los resultados de prueba. 
+ICACIT – Student Outcome E: 
+El trabajo identifica como necesidad central mejorar el registro y seguimiento de los créditos 
+otorgados por pequeños comercios. Como respuesta, propone una aplicación multitienda  y 
+establece restricciones funcionales, entre ellas el límite de crédito, el corte mensual, el plazo 
+máximo de cuotas, la prohibición de pagos parciales en la fecha de pago y la separación de datos 
+por tienda. El informe incluye algunas referencias financi eras y legales, pero debe completar las 
+normas y artículos pertinentes y añadir fuentes sobre la problemática de las MYPE y sus cuentas 
+por cobrar para fundamentar mejor el problema y las decisiones de diseño. 
+ICACIT – Student Outcome L: 
+FinEz se plantea como un proyecto de sistema de información para apoyar la gestión de créditos 
+desde la perspectiva del comercio. El informe define funciones para el administrador de la 
+plataforma, el administrador de cada tienda y el cliente; delimita el alcan ce del catálogo y de la 
+cuenta corriente; y propone reglas para los límites, las tasas, los pagos y los cronogramas. Para 
+hacer más visible la gestión del proyecto, conviene vincular esos requisitos con un plan de trabajo 
+y explicar las decisiones sobre alcance, prioridades y recursos. 
+4. Definiciones generales y conceptos básicos 
+4.1. Crédito comercial vecinal 
+Para efectos de FinEz, el crédito comercial vecinal es la facilidad de pago que un pequeño 
+establecimiento concede directamente a un cliente de su zona de influencia para adquirir un 
+producto o servicio sin cancelar todo el importe en el momento de la compra. La obligación puede 
+pactarse para un solo pago en una fecha posterior o para varias cuotas mensuales. 
+En esta relación, la tienda actúa como acreedora y el cliente como deudor. Cada compra genera 
+una cuenta por cobrar que se incorpora a la cuenta corriente comercial del cliente. No se trata de 
+una cuenta bancaria ni de captación de dinero: FinEz digitaliza el control de los créditos otorgados 
+por el propio establecimiento. La SBS define el crédito como una operación mediante la cual se 
+
+--- PAGINA PDF 6 ---
+recibe dinero, bienes o servicios con el compromiso de devolver su valor bajo condiciones 
+previamente acordadas (SBS, s. f.). 
+4.2. Cuenta corriente 
+En FinEz, la cuenta corriente es el registro permanente, cronológico e individual de las 
+operaciones crediticias realizadas entre una tienda y uno de sus clientes. En ella se anotan los 
+cargos compras, intereses compensatorios e intereses moratorios y los abonos pagos efectuados, 
+con el fin de determinar el saldo pendiente en cada momento. 
+Esta definición corresponde a una cuenta corriente comercial, no a una cuenta bancaria. La 
+plataforma no recibe depósitos ni permite emitir cheques. Además, la cuenta es independiente por 
+cada relación tienda-cliente: una persona que compra a crédito en dos establecimientos tendrá dos 
+cuentas separadas, con límites, tasas, monedas, fechas y saldos propios. 
+4.3. Plataforma multitienda 
+Una plataforma multitienda  es una aplicación que permite que varios establecimientos utilicen 
+simultáneamente una misma infraestructura tecnológica, manteniendo separada la información y 
+la gestión de cada negocio. Este modelo se relaciona con la arquitectura multitenant o multi 
+arrendatario, en la que una solución comparte determinados componentes entre varios clientes 
+organizacionales sin compartir sus datos (Microsoft, s. f.). 
+En FinEz , cada tienda constituye un espacio lógico independiente. Sus administradores solo 
+pueden gestionar sus propios productos o servicios, clientes, ventas, tasas, cronogramas y estados 
+de cuenta. La plataforma debe funcionar de manera genérica para bodegas, p anaderías, 
+peluquerías, bazares, licorerías, spa y otros pequeños negocios, sin diseñarse exclusivamente para 
+un giro comercial. 
+4.4. Tienda, administrador y cliente 
+La tienda es el establecimiento que ofrece productos o servicios y concede crédito a sus clientes. 
+Dentro de FinEz representa la unidad principal de organización y posee datos de identificación, 
+credenciales, reglas de crédito y registros propios. 
+El administrador del sistema registra, activa o da de baja tiendas y administra sus credenciales. El 
+administrador del negocio gestiona los productos o servicios, clientes, condiciones de crédito, 
+ventas, cronogramas, pagos y estados de cuenta de su establ ecimiento. El cliente es la persona 
+autorizada para comprar a crédito y puede consultar únicamente sus propias compras, cuotas, 
+intereses, fechas y saldo pendiente. Esta separación permite aplicar control de acceso por roles y 
+evita que una tienda consulte o modifique información perteneciente a otra. 
+4.5. Producto o servicio y modalidades de precio 
+Un producto o servicio es el bien tangible o la prestación que una tienda ofrece a sus clientes. Su 
+registro debe permitir identificarlo mediante proveedor cuando corresponda, marca, descripción, 
+unidad de medida, imagen, precio al contado y precio de list a o crédito. FinEz mantiene un 
+catálogo comercial, pero no controla inventarios ni existencias. 
+El precio al contado es el importe que se cancela íntegramente al realizar la compra. FinEz registra 
+el precio de lista o crédito para mostrar las condiciones comerciales. La base de cálculo de los 
+intereses es el precio al contado menos la cuota inicial pagada (Congreso de la República del Perú, 
+
+--- PAGINA PDF 7 ---
+2010, arts. 94 y 96). La operación puede configurarse para pago único en la fecha correspondiente 
+al ciclo o para cuotas mensuales mediante el método francés. Antes de confirmar la compra, FinEz 
+debe mostrar claramente el precio, modalidad, tasa, número de cuotas e importe resultante, de 
+acuerdo con el deber de información al consumidor (Indecopi, 2023). 
+4.6. Límite y crédito disponible 
+El límite de crédito es el monto máximo de capital que una tienda autoriza a mantener a un cliente. 
+Se establece por cada relación tienda-cliente, en una moneda determinada, y sirve para controlar 
+el riesgo de incumplimiento. 
+El crédito disponible es la parte del límite que todavía puede utilizarse y se determina así: Crédito 
+disponible = Límite de crédito − Saldo de capital comprometido. El saldo comprometido 
+comprende el capital pendiente de todas las compras vigentes del cli ente en esa tienda. Antes de 
+registrar una nueva venta, FinEz debe simular su efecto y rechazarla cuando el nuevo total supere 
+el límite autorizado. La SBS identifica el monto o línea de crédito y la moneda como condiciones 
+esenciales que deben comunicarse al cliente (SBS, s. f.). 
+4.7. Fecha de corte y fecha de pago 
+La fecha de corte es el día y la hora en que se cierra un periodo de compras y se determina qué 
+operaciones integrarán la obligación del ciclo. Las compras realizadas antes del corte se incluyen 
+en el estado de cuenta que vence en la fecha de pago próxima;  las efectuadas después pasan al 
+ciclo siguiente. 
+La fecha de pago es el último día acordado para cancelar íntegramente la obligación del periodo 
+o la cuota programada. Si el cliente paga después, se generan días de mora. La SBS diferencia 
+ambos conceptos señalando que el corte marca el fin de un periodo de consumos, mientras que la 
+fecha de pago constituye el límite para cancelarlos (SBS, s. f.). 
+4.8. Tasa nominal y tasa efectiva 
+La tasa nominal expresa una tasa para un periodo de referencia, pero requiere indicar su frecuencia 
+de capitalización o conversión para obtener la tasa aplicable a cada periodo. Si una tasa nominal 
+anual j es convertible m veces al año, la tasa periódica se obtiene mediante: 
+𝑇𝐸𝑃 =  𝑗
+𝑚 
+Con la convención comercial de 360 días, el factor proporcional para d días es: 
+ 𝑖(𝑑) = 𝑇𝑁𝐴 ∗ (
+𝑑
+360) 
+La tasa efectiva incorpora la capitalización ocurrida durante el periodo que representa. Una tasa 
+efectiva anual puede convertirse para d días mediante: 
+ 𝑖(𝑑) =  (1 +  𝑇𝐸𝐴)
+𝑑
+360 − 1  
+El Banco de España explica que la diferencia entre una tasa nominal y una efectiva depende de la 
+relación entre el periodo en que se expresa la tasa y aquel en que se calculan o liquidan los 
+intereses (Banco de España, s. f.). 
+
+--- PAGINA PDF 8 ---
+FinEz debe registrar el tipo de tasa, su periodo, la frecuencia de capitalización cuando corresponda 
+y su finalidad compensatoria o moratoria. Para evitar errores acumulativos, las tasas se 
+conservarán con al menos siete decimales y los importes monetarios finales se redondearán a dos 
+decimales. 
+4.9. Método francés vencido simple ordinario 
+El método francés es un sistema de amortización en el que el cliente paga cuotas periódicas iguales 
+mientras no cambien la tasa ni las condiciones del crédito. Cada cuota contiene interés y 
+amortización de capital. Al inicio se paga una mayor proporción de  intereses y, conforme 
+disminuye el saldo, aumenta la amortización. El Banco de España lo describe como un sistema 
+de cuotas periódicas constantes (Banco de España,s. f.). 
+En FinEz, vencido significa que la cuota se paga al final de cada periodo; simple indica que el 
+periodo de pago coincide con el periodo de aplicación de la tasa; y ordinario corresponde a la 
+convención comercial exigida por el enunciado, con meses de 30 días y un año de 360 días. 
+Si 𝑃 es el capital financiado, 𝑖 la tasa efectiva mensual y 𝑛 el número de cuotas, la cuota constante 
+𝐶 se calcula así: 
+𝐶 = 𝑃 ∗ 𝑖(1 + 𝑖)𝑛
+(1 + 𝑖)𝑛 − 1 
+Para cada periodo k se aplican las siguientes relaciones: 
+Interés: 𝐼(𝑘) = 𝑆(𝑘 − 1) ∗ 𝑖 
+Amortización: 𝐴(𝑘) = 𝐶 − 𝐼(𝑘) 
+Saldo: 𝑆(𝑘) = 𝑆(𝑘 − 1) − 𝐴(𝑘) 
+La última cuota puede ajustarse por algunos céntimos para que el saldo final sea exactamente 
+cero. 
+4.10. Periodo de gracia total 
+El periodo de gracia total es el intervalo inicial durante el cual el cliente no paga capital ni 
+intereses. Sin embargo, los intereses compensatorios generados durante esos días se calculan y 
+capitalizan antes de determinar las cuotas. La SBS señala que el periodo de gracia se ubica entre 
+el otorgamiento del crédito y el vencimiento del primer pago y que durante dicho periodo se 
+generan intereses (SBS, s. f.). 
+Si 𝑃 es el importe inicial e 𝑖(𝑔) es la tasa efectiva correspondiente a los días de gracia, el capital 
+actualizado se obtiene mediante: 
+Este capital, y no el precio original, se utiliza en la fórmula del método francés. Por ejemplo, para 
+una compra del 15 de septiembre con fecha de pago el 26 de septiembre existen 11 días de gracia 
+total. Primero se capitaliza la deuda por esos días y, si se pactaron tres cuotas, estas vencen el 26 
+de octubre, 26 de noviembre y 26 de diciembre, conforme al enunciado del curso. 
+
+--- PAGINA PDF 9 ---
+4.11. Interés compensatorio 
+El interés compensatorio es la contraprestación por utilizar dinero o financiar una obligación 
+durante un periodo determinado. Esta finalidad se encuentra reconocida en el artículo 1242 del 
+Código Civil peruano (Ministerio de Justicia y Derechos Humanos, 2014). 
+En las compras de pago único de FinEz, el interés compensatorio se calcula desde la fecha de 
+compra hasta la fecha de pago aplicable. Si 𝑃 es el importe financiado e 𝑖(𝑑) es la tasa convertida 
+para 𝑑 días, se obtiene mediante: 
+𝐼(𝑐)  =  𝑃 ×  𝑖(𝑑) 
+La conversión depende de si la tasa pactada es nominal o efectiva. En las ventas en cuotas, el 
+interés compensatorio de cada periodo se calcula sobre el saldo pendiente al inicio de dicho 
+periodo. 
+4.12. Interés moratorio y días de mora 
+El interés moratorio tiene por finalidad indemnizar el retraso del deudor cuando no paga en la 
+fecha acordada. El artículo 1242 del Código Civil peruano distingue esta finalidad de la 
+correspondiente al interés compensatorio (Ministerio de Justicia y Derechos Humanos, 2014). 
+Los días de mora se cuentan desde el día siguiente a la fecha de pago pactada hasta la fecha en 
+que se realiza efectivamente el pago. Si 𝐷 es el importe total que debió pagarse e 𝑖(𝑚) es la tasa 
+moratoria convertida para los días de mora, el interés se obtiene mediante: 
+𝐼(𝑚) =  𝐷 ×  𝑖(𝑚) 
+Cuando se utiliza una tasa moratoria efectiva anual, el factor se calcula así: 
+𝑇𝑎𝑠𝑎 𝑚𝑜𝑟𝑎𝑡𝑜𝑟𝑖𝑎 𝑑𝑒𝑙 𝑝𝑒𝑟𝑖𝑜𝑑𝑜= (1 + 𝑇𝐸𝐴 𝑚𝑜𝑟𝑎𝑡𝑜𝑟𝑖𝑎)(𝑑í𝑎𝑠 𝑑𝑒 𝑚𝑜𝑟𝑎 ÷ 360) − 1 
+FinEz debe mostrar este interés como un concepto separado, indicando la base de cálculo, la tasa 
+aplicada y los días de atraso. De acuerdo con el enunciado, la base es el pago total que debió 
+efectuarse en la fecha pactada. Este concepto no debe confundirse con una penalidad o comisión 
+adicional. 
+4.13. Saldo pendiente y estado de cuenta 
+El saldo pendiente es el importe que el cliente todavía adeuda a una tienda después de considerar 
+las compras financiadas, amortizaciones, intereses y pagos registrados. En una venta en cuotas, 
+el saldo de capital después del pago 𝑘 se obtiene mediante: 
+𝑆(𝑘)  =  𝑆(𝑘 − 1) −  𝐴(𝑘) 
+El estado de cuenta es el documento que FinEz  genera en la fecha de corte para informar la 
+obligación del cliente. Debe incluir la identificación de la tienda y del cliente; moneda, límite y 
+crédito disponible; compras ordenadas por fecha; fechas de corte y pago; tasas y días financiados; 
+interés compensatorio; cuotas, amortización y saldo; días de mora e interés moratorio en un ítem 
+separado; total exigible y estado de la obligación. 
+
+--- PAGINA PDF 10 ---
+Cuando se registra un pago, FinEz  lo aplica primero al interés moratorio, luego al interés 
+compensatorio y finalmente al capital. El cliente puede efectuar un prepago total o parcial, sin 
+penalidad y con el recálculo de los intereses compensatorios a la fecha del pago (Congreso de la 
+República del Perú, 2010, arts. 1.1.k y 96.h).  La información debe permitir al cliente reconstruir 
+cómo se obtuvo el total; la SBS considera esenciales en la documentación del crédito datos como 
+monto o línea, moneda, tasas, intereses y cronograma de pagos (SBS, s. f.). 
+5. Marco legal y teórico 
+5.1. Marco legal 
+En FinEz, cada tienda financia directamente las ventas de sus productos o servicios a sus clientes. 
+La plataforma registra las operaciones y sus condiciones. A estas ventas les corresponde el 
+régimen de crédito al consumidor de proveedores no supervisados por la SBS, previsto en el 
+artículo 91 de la Ley N.° 29571 (Congreso de la República del Perú, 2010, art. 91). 
+Código Civil, Decreto Legislativo N.°  295. Los artículos 1242 a 1244 distinguen el interés 
+compensatorio, que remunera el uso del dinero, del moratorio, que indemniza el retraso. También 
+atribuyen al Banco Central de Reserva del Perú (BCRP) la fijación de los topes de interés 
+convencional y de la tasa de interés legal. Si se cobra por encima del tope, el deudor puede solicitar 
+la devolución del exceso o su imputación al capital. Según el artículo 1246, si no se pactó interés 
+moratorio, por la mora se aplica el interés compensatorio pactado o, en su defecto, el interés legal. 
+El artículo 1257 impide aplicar el pago al capital antes que a los gastos, o a estos antes que a los 
+intereses, sin el asentimiento del acreedor (Poder Ejecutivo del Perú, 1984, arts. 1242–1244, 1246 
+y 1257). 
+El artículo 1249 restringe el pacto de capitalización de intereses al originarse la obligación y prevé 
+una excepción para cuentas mercantiles, bancarias o similares. Llamar «cuenta corriente» al 
+registro de compras y pagos de FinEz , por sí solo, no acredita esa excepción. El artículo 1250 
+regula el convenio escrito posterior, que exige al menos un año de atraso en el pago de intereses. 
+Por ello, la capitalización durante la gracia que se simula para el curso requeriría un sustento 
+jurídico específico antes de aplicarse en una operación real (Poder Ejecutivo del Perú, 1984, arts. 
+1249 y 1250). 
+Circular N.° 0008-2021-BCRP. Para las operaciones en soles entre personas ajenas al sistema 
+financiero se aplica el tope compensatorio que publica el BCRP, calculado semestralmente. El 
+tope moratorio equivale al 15 % del tope compensatorio y se aplica de forma adicional al interés 
+compensatorio pactado o al legal, según corresponda. FinEz  debe convertir las tasas a una base 
+anual comparable y validar cada una contra el tope aplicable según la fecha del pacto y la moneda 
+de la operación (Banco Central de Reserva del Perú [BCRP], 2021, seccs. I.A.3, I.C.2, II.A.3, 
+II.C.2 y III.C). 
+Ley N.° 29571, Código de Protección y Defensa del Consumidor. El artículo 1.1.b y el artículo 2 
+sustentan el derecho a recibir información suficiente y comprensible. Para el crédito directo de la 
+tienda, el artículo 93 exige entregar copia del contrato y, en los créditos en cuotas, la hoja resumen 
+y el cronograma. El artículo 94 exige respetar los topes del BCRP y presentar la tasa de costo 
+efectivo anual (TCEA) en concordancia con el artículo 82. Si la tienda diferencia los precios según 
+el financiamiento, la TCE A se calcula sobre el precio al contado (Congreso de la República del 
+Perú, 2010, arts. 1.1.b, 2, 82, 93 y 94). 
+
+--- PAGINA PDF 11 ---
+El artículo 96 exige informar al consumidor, desde la oferta, las condiciones del crédito y la TCEA 
+y consignarlas en una hoja resumen firmada por ambas partes. FinEz  debe mostrar el precio al 
+contado, la cuota inicial, las tasas, las cuotas y sus fechas, los cargos aplicables y el importe total. 
+El capital financiado se obtiene del precio al contado menos la inicial pagada, y los intereses se 
+cobran por periodos venci dos sobre los saldos insolutos. El cliente puede efectuar un prepago 
+total o parcial sin penalidad, con el recálculo de los intereses compensatorios a la fecha del 
+prepago (Congreso de la República del Perú, 2010, arts. 1.1.k y 96, lits. a–h y j). 
+Ley N.° 29733, Ley de Protección de Datos Personales. FinEz  trata datos de identificación y 
+contacto, compras y saldos. Los artículos 6 y 7 limitan su uso a una finalidad determinada y a los 
+datos necesarios para cumplirla. Los artículos 5 y 13.5 regulan el consentimiento cuando 
+corresponda. El artículo 14.5 conte mpla una excepción para los datos necesarios para preparar, 
+celebrar y ejecutar el contrato del que el cliente es parte. El artículo 18 obliga a informar sobre el 
+tratamiento antes de recopilar los datos, y los artículos 19, 20 y 22 reconocen los derechos de 
+acceso, rectificación, supresión y oposición, según corresponda (Congreso de la República del 
+Perú, 2011, arts. 5–7, 13.5, 14.5, 18–20 y 22). 
+Los artículos 9, 16, 17 y 28 establecen deberes de seguridad, confidencialidad y tratamiento. La 
+plataforma debe limitar el acceso por rol y tienda y publicar un aviso de privacidad accesible 
+(Congreso de la República del Perú, 2011, arts. 9, 16 –18 y 28). El Reglamento de la Ley N.° 
+29733, aprobado por el Decreto Supremo N.° 016-2024-JUS, desarrolla la política de privacidad, 
+el tratamiento por encargo y los controles de acceso. También exige un procedimiento sencillo 
+para que el cliente ejerza sus derechos (Poder Ejecutivo del Perú, 2024, arts. 7, 31, 46 y 67). 
+Usura y límites al interés. El artículo 214 del Código Penal, aprobado por el Decreto Legislativo 
+N.° 635, sanciona a quien, para obtener una ventaja patrimonial, obliga o hace prometer un interés 
+superior al límite legal en una operación de crédito (Poder Ejecutivo del Perú, 1991, art. 214). La 
+Ley N.° 31143, Ley que protege de la usura a los consumidore s de los servicios financieros, 
+modificó en sus artículos 1 a 3 las reglas de las entidades financieras y las facultades del BCRP 
+(Congreso de la República del Perú, 2021, arts. 1–3). Para el crédito directo de la tienda, el artículo 
+94 de la Ley N.° 29571 remite al artículo 1243 del Código Civil y a los topes del BCRP (Congreso 
+de la República del Perú, 2010, art. 94). FinEz debe validar esos topes antes de registrar las tasas 
+pactadas (BCRP, 2021, seccs. I.A.3, I.C.2, II.A.3 y II.C.2). 
+ 
+5.2. Teoría financiera aplicada 
+5.2.1. Problemática del crédito informal en las bodegas y 
+MYPEs 
+Las micro y pequeñas empresas (MYPEs) del Perú tienen dificultades para llevar registros de sus 
+operaciones. Con datos de la Encuesta Nacional de Hogares de 2024, ComexPerú (2025, sección 
+2.3.2) estimó que el 76,5 % de las MYPEs no llevaba registros de cuentas y que el 19,8 % se 
+limitaba a apuntes personales de ingresos o gastos. Estas cifras describen prácticas contables 
+generales de las MYPEs. Para estudiar el registro del  fiado en los comercios de barrio, conviene 
+considerar también evidencia específica del sector. 
+En un estudio de campo con bodegueros de Lima Metropolitana, Ghezzi (2024, secciones 3.2 y 
+3.3) recogió dificultades para llevar las cuentas del negocio. Entre las prácticas descritas estaba 
+anotar en un cuaderno únicamente el dinero recibido. Como anteced ente, la encuesta de crédito 
+informal de CEPES e IEP de 2000 documentó el uso de papel simple o cuaderno entre 
+
+--- PAGINA PDF 12 ---
+comerciantes mayoristas encuestados en Lima (Alvarado et al., 2001, pp. 163–164). En una venta 
+fiada, si faltan el importe, el vencimiento o los abonos registrados, la tienda tiene menos 
+información para verificar cuánto queda por cobrar y cuándo corresponde hacerlo. 
+El fiado es una forma de crédito comercial. La tienda entrega el producto y concede al cliente un 
+plazo para pagarlo. La literatura estudia este financiamiento directo como crédito otorgado por el 
+vendedor en la propia operación de venta (Petersen y Rajan,  1997). Para la bodega, la parte que 
+el cliente aún debe se convierte en una cuenta por cobrar. Mientras el saldo no se cobra, una parte 
+del capital de trabajo queda comprometida en esa cuenta y la tienda dispone de menos efectivo 
+para reponer mercadería o cubrir gastos. Cuanto mayor es el plazo de recuperación, más se demora 
+el retorno del efectivo al negocio (Dahlquist y Knight, 2022, sección 19.1). 
+La morosidad dificulta la recuperación de ese efectivo. Para el seguimiento de FinEz, un saldo se 
+considera vencido cuando persiste después de la fecha de pago pactada. Registrar esa fecha y los 
+abonos permite distinguir lo que aún está por vencer de lo qu e ya se atrasó. El análisis de 
+antigüedad de saldos ayuda a priorizar las cobranzas y a estimar qué cuentas podrían ser más 
+difíciles de recuperar (Dahlquist y Knight, 2022, sección 19.4). 
+Por ello, FinEz propone un registro por tienda y cliente que vincule cada venta a crédito con su 
+fecha de vencimiento, sus abonos y su saldo pendiente. El listado al corte permitirá identificar 
+cuánto debe cobrarse y qué saldos están vencidos. Se trata de una respuesta de diseño al problema 
+planteado, coherente con el control de créditos y el listado de obligaciones requeridos en el 
+enunciado del curso (Universidad Peruana de Ciencias Aplicadas [UPC], 2026, pp. 2–3). 
+5.2.2. Control de cuenta corriente comercial 
+Lo que FinEz busca reemplazar es el cuaderno donde la tienda anota lo que le fía a cada vecino. 
+En términos financieros, ese cuaderno es una cuenta corriente, un registro continuo, por cliente, 
+donde se suman las compras a crédito y los intereses y se restan los pagos. Así se conoce en todo 
+momento cuánto debe el cliente y cuánto crédito le queda disponible, es decir, se controla la 
+cuenta por cobrar de cada cliente (Dahlquist y Knight, 2022, sección 19.4). El enunciado requiere 
+que el control sea permanente y se realice desde la perspectiva del comercio que otorga el crédito 
+(UPC, 2026, pp. 2–3). 
+5.2.3. Conversión de tasas nominales y efectivas   
+La tasa que la tienda pacta con cada cliente puede ser nominal o efectiva. La tasa efectiva es la 
+que realmente actúa sobre el capital de un periodo, mientras que la nominal sólo tiene sentido si 
+se indica cada cuánto capitaliza, por ejemplo una TNA con ca pitalización diaria (Banco de 
+España, s. f.-a). Como en FinEz los intereses se calculan por días y las cuotas por meses, el sistema 
+primero lleva la tasa pactada a una tasa efectiva y luego la convierte, con interés compuesto, al 
+periodo que necesita. 
+5.2.4. Convención 30 360 y precisión de cálculo   
+Para la simulación de FinEz se usa un año de 360 días y meses de 30 días. El enunciado del curso 
+establece esta base, el método francés vencido, el tratamiento académico del periodo de gracia y 
+las reglas de corte y pago (UPC, 2026, pp. 2–3 y 8). En la publicidad de crédito que anuncia tasas, 
+montos o cuotas, los artículos 83 y 95 de la Ley N.° 29571 también establecen una base de 360 
+días para la TCEA (Congreso de la República del Perú, 2010, arts. 83 y 95). 
+La conversión entre tasas nominales y efectivas se basa en el interés compuesto. La cuota fija se 
+obtiene como el pago periódico de una anualidad vencida, y el cronograma muestra por separado 
+
+--- PAGINA PDF 13 ---
+los intereses y la amortización del capital (Dahlquist y Knight, 2022, secciones 8.2–8.4). Para los 
+cálculos del proyecto se ingresan las tasas como fracciones de uno, se conserva la precisión 
+intermedia y se redondean a dos decimales los importes que se presentan. 
+5.2.5. Interés por días transcurridos   
+Cuando una compra se paga en un solo pago, el cliente debe pagar intereses por los días que pasan 
+entre la fecha de compra y la fecha de pago pactada. Cada compra genera intereses según sus 
+propios días, una compra del día 2 paga más intereses que una del día 18 aunque ambas se paguen 
+en la misma fecha. Para calcular, la tasa pactada se convierte con interés compuesto a la tasa 
+efectiva equivalente a esos días y se aplica sobre el monto de la compra (Banco de España, s. f. -
+a). Si la compra se hace después d e la fecha de corte, no entra en el pago de ese mes sino en el 
+del siguiente y sus días se cuentan hasta esa nueva fecha de pago. 
+5.2.6. Método francés y anualidades vencidas 
+Cuando la compra se paga en meses, el enunciado exige el método francés vencido simple 
+ordinario, con meses de 30 días. En este método todas las cuotas son iguales. Al principio, la 
+mayor parte de la cuota cubre intereses porque el saldo es alto y con el paso de los meses la parte 
+que amortiza el capital va creciendo (Banco de España, s. f.-b). Es vencido porque cada cuota se 
+paga al final del periodo. La cuota se calcula como una anualidad vencida, es decir, como el monto 
+fijo cuyo valor presente, descontando con la tasa efectiva mensual, es igual a la deuda. 
+5.2.7. Gracia total y capitalización de la deuda 
+En el periodo de gracia total el cliente no paga capital ni intereses y los intereses de esos días se 
+suman a la deuda, es decir, se capitalizan. Esta capitalización forma parte de la simulación del 
+curso. Para aplicarla en una operación real se deben verificar las condiciones de los artículos 1249 
+y 1250 del Código Civil. La denominación «cuenta corriente» del registro de FinEz , por sí sola, 
+no acredita la excepción del artículo 1249 (Poder Ejecutivo del Perú, 1984, arts. 1249 y 1250). El 
+enunciado lo explica con un ejemplo. Si la fecha de pago es el 26 de cada mes, la fecha de corte 
+es el 20 de septiembre y la compra se hace el 15 de septiembre, entre el 15 y el 26 hay 11 días de 
+gracia total. La deuda se capitaliza por esos 11 días y recién sobre ese nuevo monto se calcula la 
+cuota. Si son 3 meses las cuotas vencen el 26 de octubre, el 26 de noviembre y así sucesivamente. 
+5.2.8. Mora y prelación de pagos 
+Si el cliente paga después de la fecha pactada, se generan intereses moratorios por los días de 
+atraso. Se calculan con interés compuesto sobre el total que debió pagarse, con la tasa moratoria 
+pactada con ese cliente, nominal o efectiva, y en el listado de pago aparecen como un ítem aparte 
+llamado intereses por mora. Si no se pactó una tasa moratoria, el artículo 1246 del Código Civil 
+solo permite cobrar el interés compensatorio pactado o, en su defecto, el legal (Ministerio de 
+Justicia y Derechos Humanos,  2014). Para operaciones entre personas ajenas al sistema 
+financiero, la Circular N.° 0008-2021-BCRP fija la tasa moratoria máxima en moneda nacional 
+en el 15% de la tasa compensatoria máxima y la cobra en forma adicional al interés compensatorio 
+(BCRP, 2021). Sobre el orden en que se aplica un pago, el artículo 1257 del Código Civil establece 
+que quien deba capital, gastos e intereses no puede, sin el consentimiento del acreedor, aplicar el 
+pago al capital antes que a los gastos, ni a estos antes que a los intereses (Ministerio de Justicia y 
+Derechos Humanos, 2014). Como FinEz registra por separado los componentes de cada cuota, el 
+orden propuesto para un pago sin gastos es interés moratorio, interés compensatorio y capital. El 
+
+--- PAGINA PDF 14 ---
+prepago total o parcial se rige por la Ley N.° 29571 (Congreso de la República del Perú, 2010, 
+arts. 1.1.k y 96.h). 
+5.2.9. Reglas de corte, pago y límite de crédito  
+Cada cliente tiene una fecha de corte y una fecha de pago mensuales. Las compras hechas antes 
+de la fecha y hora de corte se cobran en la fecha de pago de ese mes y las hechas después pasan 
+al mes siguiente. En la fecha de corte, el sistema genera para cada cliente el listado de lo que debe 
+pagar, con las compras ordenadas por fecha, los intereses acumulados y si corresponde, la mora 
+como ítem aparte. Este listado sigue la lógica de la hoja resumen y el cronograma de pagos que 
+exige la Ley N.°  29571 (Congreso de la República del Perú, 2010). Además, el sistema impide 
+compras que superen el límite de crédito del cliente y debe permitir el prepago total o parcial de 
+los saldos conforme a la Ley N.° 29571 (Congreso de la República del Perú, 2010, arts. 1.1.k y 
+96.h). Las compras en meses tampoco pueden pasar el número máximo de meses pactado con ese 
+cliente  
+6. Análisis y diseño del sistema 
+6.1. Análisis de datos 
+6.1.1. Datos de entrada 
+ 
+Variable Tipo Tamaño Formato Valor por 
+defecto 
+Restricciones 
+Año comercial 
+(BASE_ANIO) 
+Int 
+(constante) 
+3 dígitos Número entero 360 Constante del 
+sistema, no 
+editable. 
+Días por mes 
+(DIAS_MES) 
+Int 
+(constante) 
+2 dígitos Número entero 30 Constante, 
+meses 
+comerciales de 
+30 días. 
+Tasa máxima 
+compensatoria 
+(TasaMaxCom
+p) 
+Decimal 
+(10,7) 
+3 enteros, 7 
+decimales 
+##0.0000000 
+% (TEA) 
+Vigente según 
+BCRP 
+La registra el 
+administrador 
+del sistema 
+cada semestre 
+(según Circular 
+0008-2021-
+BCRP), mayor 
+que cero. 
+Tasa máxima 
+moratoria 
+(TasaMaxMor) 
+Decimal 
+(10,7) 
+3 enteros, 7 
+decimales 
+##0.0000000 
+% (TEA) 
+15 % de 
+TasaMaxCom
+p 
+Mayor que 
+cero, tope de la 
+tasa moratoria 
+pactada. 
+
+--- PAGINA PDF 15 ---
+Datos del 
+establecimiento 
+(razón social, 
+RUC, giro) 
+String Razón social 
+hasta 120; 
+RUC 11 
+Texto; RUC 
+numérico 
+- RUC único de 
+11 dígitos, solo 
+el 
+administrador 
+del sistema da 
+de alta o baja 
+la tienda. 
+Datos del 
+cliente 
+(nombre, DNI, 
+teléfono) 
+String Nombre hasta 
+120; DNI 8 
+Texto; DNI 
+numérico 
+- Nombre y DNI 
+obligatorios, 
+DNI único 
+dentro de la 
+tienda. 
+Moneda del 
+crédito 
+Enum 2 opciones (PEN, USD) PEN Todas las 
+compras y 
+pagos del 
+cliente se 
+expresan en 
+esta moneda. 
+Límite de 
+crédito 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Mayor que 
+cero. 
+Plazo máximo 
+de cuotas 
+(MaxCuotas) 
+Int 1 a 36 Número entero 1 Mayor o igual 
+a 1, tope del 
+número de 
+cuotas de cada 
+compra. 
+Día de corte Int 1 a 30 Número entero - Obligatorio, 
+distinto del día 
+de pago. 
+Hora de corte Time hh:mm Hora (24 h) 23:59 Las compras 
+posteriores a la 
+fecha y hora de 
+corte pasan al 
+ciclo siguiente. 
+Día de pago Int 1 a 30 Número entero - Obligatorio. Si 
+es menor o 
+igual que el día 
+de corte, el 
+pago vence el 
+mes siguiente 
+al corte. 
+Tipo de tasa 
+compensatoria 
+Enum 2 opciones (Nominal, 
+Efectiva) 
+Efectiva Obligatorio. 
+Valor de tasa 
+compensatoria 
+Decimal 
+(10,7) 
+3 enteros, 7 
+decimales 
+##0.0000000 
+% 
+0.0000000 % Mayor o igual 
+a cero, su TEA 
+equivalente no 
+puede superar 
+
+--- PAGINA PDF 16 ---
+TasaMaxComp
+. 
+Periodo de tasa 
+compensatoria 
+Enum 6 opciones (Diaria, 
+Mensual, 
+Bimestral, 
+Trimestral, 
+Semestral, 
+Anual) 
+Anual Periodo al que 
+está referida la 
+tasa. 
+Capitalización 
+compensatoria 
+Enum 6 opciones (Diaria, 
+Mensual, 
+Bimestral, 
+Trimestral, 
+Semestral, 
+Anual) 
+Diaria Obligatoria 
+solo si la tasa 
+es nominal, no 
+puede ser 
+mayor que el 
+periodo. 
+Tipo de tasa 
+moratoria 
+Enum 2 opciones (Nominal, 
+Efectiva) 
+Efectiva Obligatorio, se 
+pacta con cada 
+cliente. 
+Valor de tasa 
+moratoria 
+Decimal 
+(10,7) 
+3 enteros, 7 
+decimales 
+##0.0000000 
+% 
+0.0000000 % Mayor o igual 
+a cero, su TEA 
+equivalente no 
+puede superar 
+TasaMaxMor. 
+Periodo de tasa 
+moratoria 
+Enum 6 opciones (Diaria, 
+Mensual, 
+Bimestral, 
+Trimestral, 
+Semestral, 
+Anual) 
+Anual Periodo al que 
+está referida la 
+tasa. 
+Capitalización 
+moratoria 
+Enum 6 opciones (Diaria, 
+Mensual, 
+Bimestral, 
+Trimestral, 
+Semestral, 
+Anual) 
+Diaria Obligatoria 
+solo si la tasa 
+es nominal. 
+Producto o 
+servicio 
+(descripción, 
+marca, unidad, 
+proveedor, 
+imagen) 
+String Descripción 
+hasta 120; 
+imagen URL 
+hasta 255 
+Texto - Debe estar 
+activo, 
+proveedor 
+opcional. 
+Precio contado Decimal 
+(10,2) 
+8 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Mayor que 
+cero. Es el 
+precio unitario 
+utilizado para 
+calcular el 
+importe al 
+contado de la 
+
+--- PAGINA PDF 17 ---
+compra y 
+determinar el 
+capital 
+financiado. 
+Precio de lista 
+(crédito) 
+Decimal 
+(10,2) 
+8 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Mayor o igual 
+al precio 
+contado. Su 
+registro no 
+sustituye al 
+precio contado 
+como base del 
+capital 
+financiado ni 
+se suma a los 
+intereses 
+calculados. 
+Permite pago 
+único / Permite 
+cuotas 
+Boolean 1 valor lógico 
+cada uno 
+Verdadero / 
+Falso 
+Verdadero / 
+Falso 
+Al menos una 
+modalidad 
+debe estar 
+habilitada. 
+Cantidad Decimal 
+(10,3) 
+7 enteros, 3 
+decimales 
+Número 
+decimal 
+1.000 Mayor que 
+cero. 
+Fecha y hora de 
+compra 
+DateTime dd/mm/aaaa 
+hh:mm 
+Fecha y hora Fecha y hora 
+actual 
+Obligatoria, 
+con la fecha y 
+hora de corte 
+define el ciclo 
+de pago. 
+Modalidad de 
+pago 
+Enum 2 opciones (Pago único, 
+Cuotas) 
+Pago único Debe estar 
+permitida en 
+todos los 
+productos de la 
+venta. 
+Número de 
+cuotas 
+Int 1 a 36 Número entero 1 Solo en 
+modalidad 
+Cuotas (1 ≤ n ≤ 
+MaxCuotas) 
+Fecha de pago 
+efectiva 
+Date dd/mm/aaaa Fecha Fecha actual Mayor o igual 
+a la fecha de 
+compra, si 
+supera la fecha 
+de pago 
+pactada genera 
+mora. 
+Cuota inicial Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 
+ 
+S/. 0.00 Mayor o igual 
+a cero y menor 
+que el importe 
+total al contado 
+
+--- PAGINA PDF 18 ---
+para generar un 
+crédito. 
+Monto pagado Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Para cancelar 
+la obligación al 
+vencimiento, 
+debe ser igual 
+al total 
+exigible. Los 
+prepagos 
+totales o 
+parciales se 
+procesan con 
+recálculo de 
+intereses a la 
+fecha del pago. 
+Medio de pago Enum 3 opciones (Efectivo, 
+Tarjeta, 
+Transferencia) 
+Efectivo Solo se aceptan 
+las opciones 
+indicadas. 
+ 
+6.1.2. Datos de salida 
+Variable Tipo Tamaño Formato Valor por 
+defecto 
+Restricciones 
+Fecha de pago 
+pactada 
+Date dd/mm/aaaa Fecha Calculado Se obtiene con 
+el día de corte, 
+la hora de corte 
+y el día de 
+pago. 
+Interés 
+compensatorio 
+por compra 
+(pago único) 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,###.## S/ 0.00 No negativo, 
+por los días 
+entre la compra 
+y la fecha de 
+pago. 
+Cronograma de 
+cuotas 
+Table n filas Tabla Calculado Una fila por 
+cuota con fecha 
+de vencimiento, 
+saldo inicial, 
+interés, 
+amortización, 
+cuota y saldo 
+final. 
+Fecha de 
+vencimiento de 
+la cuota 
+Date dd/mm/aaaa Fecha Calculado La primera 
+cuota vence un 
+mes después 
+del fin de 
+gracia; las 
+
+--- PAGINA PDF 19 ---
+siguientes, en la 
+misma fecha de 
+los meses 
+posteriores. 
+Cuota fija (A) Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 Calculado Mayor que 
+cero, método 
+francés 
+vencido. 
+Interés de la 
+cuota 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 Calculado No negativo. 
+Amortización 
+de capital 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 Calculado Cuota = interés 
++ amortización. 
+Saldo inicial / 
+Saldo final 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 Calculado El saldo final 
+de la última 
+cuota es S/ 
+0.00. 
+Listado de 
+pago (estado 
+de cuenta) 
+Tabla n filas Tabla Calculado Se genera en la 
+fecha de corte: 
+compras 
+ordenadas por 
+fecha, cuotas 
+que vencen e 
+ítems de mora. 
+Interés 
+compensatorio 
+por días de 
+mora 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Solo si el pago 
+es posterior a la 
+fecha pactada. 
+Interés 
+moratorio 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Con la tasa 
+moratoria 
+pactada, ítem 
+separado 
+"Intereses por 
+mora". 
+Total exigible Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 Calculado Saldo vencido 
++ 
+compensatorio 
+por mora + 
+moratorio. 
+Imputación a 
+interés 
+moratorio 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Primer destino 
+del pago (art. 
+1257 del 
+Código Civil). 
+Imputación a 
+interés 
+compensatorio 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Segundo 
+destino del 
+pago. 
+
+--- PAGINA PDF 20 ---
+Imputación a 
+capital 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Tercer destino; 
+la suma de las 
+tres 
+imputaciones es 
+igual al monto 
+pagado. 
+Crédito 
+disponible 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 Igual al límite No puede ser 
+negativo. 
+Validación Boolean 1 valor lógico Verdadero / 
+Falso 
+Falso Indica si la 
+operación 
+puede 
+registrarse. 
+Mensaje de 
+validación 
+String Hasta 255 
+caracteres 
+Texto Vacío Explica la regla 
+que no se 
+cumple. 
+6.1.3. Datos intermedios 
+ 
+Variable Tipo Tamaño Formato Valor por 
+defecto 
+Restricciones 
+TEA 
+compensatoria 
+(TEAc) 
+Decimal 
+(18,12) 
+6 enteros, 12 
+decimales 
+Porcentaje 
+decimal 
+Calculada Conversión de 
+la tasa 
+compensatoria 
+pactada, sin 
+redondeo 
+intermedio. 
+TEA moratoria 
+(TEAm) 
+Decimal 
+(18,12) 
+6 enteros, 12 
+decimales 
+Porcentaje 
+decimal 
+Calculada Conversión de 
+la tasa 
+moratoria 
+pactada. 
+Tasa efectiva 
+diaria (TED) 
+Decimal 
+(18,12) 
+6 enteros, 12 
+decimales 
+Porcentaje 
+decimal 
+Calculada Equivalente a 1 
+día con base 
+360. 
+Tasa efectiva 
+mensual 
+(TEM) 
+Decimal 
+(18,12) 
+6 enteros, 12 
+decimales 
+Porcentaje 
+decimal 
+Calculada Equivalente a 
+un mes 
+comercial de 30 
+días. 
+Fecha de corte 
+del ciclo 
+DateTime dd/mm/aaaa 
+hh:mm 
+Fecha y hora Calculado Corte del mes 
+de la compra o 
+del mes 
+siguiente. 
+Días 
+transcurridos 
+(d) 
+Int 0 a 60 Número entero 0 Días 30/360 
+entre la compra 
+
+--- PAGINA PDF 21 ---
+y la fecha de 
+pago pactada. 
+Días de gracia 
+total (dg) 
+Int 0 a 60 Número entero 0 Días 30/360 
+entre la compra 
+y la fecha de fin 
+de gracia. Se 
+calcula, no se 
+ingresa. 
+Días de mora 
+(dm) 
+Int 0 a 999 Número entero 0 Cero si se paga 
+hasta la fecha 
+pactada. 
+Monto de la 
+compra 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 Calculado Suma de 
+cantidad × 
+precio unitario 
+al contado de 
+cada producto o 
+servicio. Mayor 
+que cero. 
+Capital 
+financiado (P) 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 Calculado Monto de 
+compra menos 
+la cuota inicial 
+pagada. Mayor 
+que cero para 
+generar un 
+crédito. 
+Capital 
+capitalizado 
+(Pg) 
+Decimal 
+(18,6) 
+12 enteros, 6 
+decimales 
+Número 
+decimal 
+Igual a P Incluye los 
+intereses 
+capitalizados 
+del periodo de 
+gracia total. 
+Factor de 
+anualidad 
+francesa 
+Decimal 
+(18,12) 
+6 enteros, 12 
+decimales 
+Número 
+decimal 
+Calculado TEM / [1 − (1 + 
+TEM)^−n]. Si 
+TEM = 0, el 
+factor es 1/n 
+Interés, 
+amortización y 
+saldo de cada 
+periodo 
+Decimal 
+(18,6) 
+12 enteros, 6 
+decimales 
+Número 
+decimal 
+Calculado Se redondean a 
+2 decimales 
+solo al guardar 
+la cuota. 
+Saldo vencido 
+(Sv) 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 Total del listado 
+que debió 
+pagarse en la 
+fecha pactada, 
+base de la mora. 
+Capital 
+pendiente del 
+cliente 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 S/ 0.00 No negativo, se 
+usa para validar 
+el límite de 
+crédito. 
+
+--- PAGINA PDF 22 ---
+Saldo por 
+imputar 
+Decimal 
+(12,2) 
+10 enteros, 2 
+decimales 
+S/ #,##0.00 Monto pagado Variable de 
+control al 
+distribuir el 
+pago, termina 
+en S/ 0.00. 
+6.2. Diseño de la interfaz 
+Clientes: 
+● Registro: 
+ 
+● Login: 
+
+
+--- PAGINA PDF 23 ---
+ 
+● Dashboard: 
+
+
+--- PAGINA PDF 24 ---
+ 
+● Estado de cuenta: 
+
+
+--- PAGINA PDF 25 ---
+ 
+● Pagos y comprobantes: 
+
+
+--- PAGINA PDF 26 ---
+ 
+● Tiendas asociadas: 
+
+
+--- PAGINA PDF 27 ---
+ 
+ 
+ 
+Comercio: 
+● Registro: 
+
+
+--- PAGINA PDF 28 ---
+ 
+● Login: 
+
+
+--- PAGINA PDF 29 ---
+ 
+● Dashboard: 
+
+
+--- PAGINA PDF 30 ---
+ 
+● Clientes: 
+
+
+--- PAGINA PDF 31 ---
+ 
+● Venta a crédito: 
+
+
+--- PAGINA PDF 32 ---
+ 
+● Cobro y prelación: 
+
+
+--- PAGINA PDF 33 ---
+ 
+● Politicas: 
+
+
+--- PAGINA PDF 34 ---
+ 
+6.3. Marco conceptual y fórmulas 
+El modelo financiero de FinEz  usa año comercial de 360 días y meses de 30 días. Las tasas se 
+convierten a formato decimal antes de operar. Los cálculos intermedios conservan toda la 
+precisión disponible y el redondeo monetario se aplica únicamente al mostrar o registrar importes 
+en centavos. 
+
+
+--- PAGINA PDF 35 ---
+6.3.1. Notación 
+● 𝑃 =  𝑝𝑟𝑖𝑛𝑐𝑖𝑝𝑎𝑙 
+● 𝑃𝑔 =  𝑝𝑟𝑖𝑛𝑐𝑖𝑝𝑎𝑙 𝑑𝑒𝑠𝑝𝑢é𝑠 𝑑𝑒 𝑙𝑎 𝑔𝑟𝑎𝑐𝑖𝑎 𝑡𝑜𝑡𝑎𝑙  
+● 𝑗 =  𝑡𝑎𝑠𝑎 𝑛𝑜𝑚𝑖𝑛𝑎𝑙 𝑎𝑛𝑢𝑎𝑙 
+● 𝑖𝑎 =  𝑡𝑎𝑠𝑎 𝑒𝑓𝑒𝑐𝑡𝑖𝑣𝑎 𝑎𝑛𝑢𝑎𝑙 
+● 𝑖𝑑 =  𝑡𝑎𝑠𝑎 𝑒𝑓𝑒𝑐𝑡𝑖𝑣𝑎 𝑑𝑖𝑎𝑟𝑖𝑎 
+● 𝑖𝑚 =  𝑡𝑎𝑠𝑎 𝑒𝑓𝑒𝑐𝑡𝑖𝑣𝑎 𝑚𝑒𝑛𝑠𝑢𝑎𝑙 
+● 𝑛 =  𝑛ú𝑚𝑒𝑟𝑜 𝑑𝑒 𝑐𝑢𝑜𝑡𝑎𝑠 
+● 𝐴 = 𝑐𝑢𝑜𝑡𝑎 𝑓𝑖𝑗𝑎 
+● 𝐵𝑡 = 𝑠𝑎𝑙𝑑𝑜 𝑑𝑒𝑠𝑝𝑢é𝑠 𝑑𝑒 𝑙𝑎 𝑐𝑢𝑜𝑡𝑎 𝑡 
+● 𝑑 = 𝑑í𝑎𝑠 𝑡𝑟𝑎𝑛𝑠𝑐𝑢𝑟𝑟𝑖𝑑𝑜𝑠 
+● 𝑑𝑚 =  𝑑í𝑎𝑠 𝑑𝑒 𝑚𝑜𝑟𝑎 
+● 𝑑𝑔 = 𝑑í𝑎𝑠 𝑑𝑒 𝑔𝑟𝑎𝑐𝑖𝑎 𝑡𝑜𝑡𝑎𝑙 
+● 𝐶𝑡 =  𝑐𝑢𝑜𝑡𝑎 𝑒𝑥𝑖𝑔𝑖𝑏𝑙𝑒 
+● 𝐶𝑖 = 𝑐𝑢𝑜𝑡𝑎 𝑖𝑛𝑖𝑐𝑖𝑎𝑙 
+● 𝑁 = 𝑐𝑎𝑛𝑡𝑖𝑑𝑎𝑑 𝑑𝑒 𝑝𝑟𝑜𝑑𝑢𝑐𝑡𝑜𝑠 𝑜 𝑠𝑒𝑟𝑣𝑖𝑐𝑖𝑜𝑠 𝑑𝑖𝑠𝑡𝑖𝑛𝑡𝑜𝑠 
+● 𝑞𝑘 = 𝑐𝑎𝑛𝑡𝑖𝑑𝑎𝑑 𝑑𝑒𝑙 𝑝𝑟𝑜𝑑𝑢𝑐𝑡𝑜 
+● 𝑝𝑘 = 𝑝𝑟𝑒𝑐𝑖𝑜 𝑢𝑛𝑖𝑡𝑎𝑟𝑖𝑜 𝑑𝑒𝑙 𝑝𝑟𝑜𝑑𝑢𝑐𝑡𝑜 
+● 𝑆𝑣 = importe vencido que debió pagarse 
+● 𝑖𝑚𝑜𝑟𝑎,𝑑 = tasa efectiva diaria moratoria pactada 
+● 𝑖𝑐𝑜𝑚𝑝,𝑑 = tasa efectiva diaria compensatoria pactada 
+● 𝐼𝑚𝑜𝑟𝑎 = interés moratorio por los días de atraso 
+● 𝐼𝑐𝑜𝑚𝑝,𝑎𝑡𝑟𝑎𝑠𝑜 = interés compensatorio por los días de atraso 
+6.3.2. Conversión de tasas 
+Si la tasa es efectiva anual: 𝑖𝑑 = (1 + 𝑖𝑎)(1/360) − 1 
+La tasa mensual comercial: 𝑖𝑚 = (1 + 𝑖𝑑)30 − 1 
+Si es nominal anual 𝑗 con 𝑚 capitalizaciones: 𝑖𝑎 = (1 +
+𝑗
+𝑚)𝑚 − 1  y luego se aplican las 
+conversiones anteriores. Si ya está en otro periodo, se convierte por equivalencia de 
+capitalización. 
+6.3.3. Compra con pago único 
+El principal se calcula: 𝑃 =  ∑ 𝑞𝑘 ∗ 𝑝𝑘 − 𝐶𝑖
+𝑁
+𝑘=1  
+Para un principal P que vence después de d días: 𝑀 = 𝑃 × (1 + 𝑖𝑑)𝑑 
+El interés compensatorio es 𝐼𝑐 = 𝑀 − 𝑃 . Si la compra queda después del corte, 𝑑 se cuenta hasta 
+el vencimiento del siguiente ciclo. 
+6.3.4. Gracia total 
+Durante los  𝑑𝑔 días de gracia  total no se paga capital ni interés; estos se  capitalizan: 𝑃𝑔 =
+𝑃 × (1 + 𝑖𝑑)𝑑𝑔 . El cronograma se calcula usando 𝑃𝑔. Sin gracia, 𝑑𝑔 = 0 y 𝑃𝑔 = 𝑃 . 
+
+--- PAGINA PDF 36 ---
+6.3.5. Cuota del método francés 
+Para n cuotas mensuales vencidas: 𝐴 = 𝑃𝑔  × [
+𝑖𝑚
+(1−(1+𝑖𝑚)−𝑛)]  . Si 𝑖𝑚 = 0 : 𝐴 =
+𝑃𝑔
+𝑛  . La primera 
+cuota vence al final del primer mes posterior a la gracia y las siguientes cada 30 días o en la fecha 
+mensual equivalente. 
+6.3.6. Descomposición del cronograma 
+Para 𝑡 = 1, . . . , 𝑛: 𝑖𝑛𝑡𝑒𝑟é𝑠𝑡 = 𝐵𝑡−1 × 𝑖𝑚 ; 𝑎𝑚𝑜𝑟𝑡𝑖𝑧𝑎𝑐𝑖ó𝑛𝑡 = 𝐴 − 𝑖𝑛𝑡𝑒𝑟é𝑠𝑡 ; 𝐵𝑡 = 𝐵𝑡−1 −
+𝑎𝑚𝑜𝑟𝑡𝑖𝑧𝑎𝑐𝑖ó𝑛𝑡 . Se fuerza 𝐵𝑛 = 0 con un ajuste de centavos en la última cuota. 
+6.3.7. Interés moratorio 
+Si el pago supera el vencimiento, dm representa los días de atraso. El interés moratorio y el 
+compensatorio del atraso se calculan con interés compuesto sobre el importe vencido Sv, con las 
+tasas efectivas diarias pactadas. 
+𝐼𝑚𝑜𝑟𝑎 = 𝑆𝑣 [(1 + 𝑖𝑚𝑜𝑟𝑎,𝑑)
+𝑑𝑚
+− 1] 
+𝐼𝑐𝑜𝑚𝑝,𝑎𝑡𝑟𝑎𝑠𝑜 = 𝑆𝑣 [(1 + 𝑖𝑐𝑜𝑚𝑝,𝑑)
+𝑑𝑚
+− 1] 
+𝑇𝑜𝑡𝑎𝑙= 𝑆𝑣 + 𝐼𝑚𝑜𝑟𝑎 + 𝐼𝑐𝑜𝑚𝑝,𝑎𝑡𝑟𝑎𝑠𝑜 
+Si dm es cero, ambos intereses adicionales son cero. El total exigible incluye Sv y los dos intereses 
+del atraso. 
+6.3.8. Estado de cuenta y prelación 
+𝑡𝑜𝑡𝑎𝑙𝑑𝑒𝑏𝑡 = 𝑜𝑢𝑡𝑠𝑡𝑎𝑛𝑑𝑖𝑛𝑔𝑝𝑟𝑖𝑛𝑐𝑖𝑝𝑎𝑙 + 𝑎𝑐𝑐𝑟𝑢𝑒𝑑𝑐𝑜𝑚𝑝𝑒𝑛𝑠𝑎𝑡𝑜𝑟𝑦𝑖𝑛𝑡𝑒𝑟𝑒𝑠𝑡 + 𝑚𝑜𝑟𝑎𝑡𝑜𝑟𝑦𝑖𝑛𝑡𝑒𝑟𝑒𝑠𝑡 . El 
+estado se ordena por vencimiento. Un pago completo se aplica primero a mora, después a interés 
+compensatorio y finalmente a capital, conforme al marco legal del informe. 
+6.3.9. Límite de crédito 
+Antes de aprobar: 
+𝑐𝑎𝑝𝑖𝑡𝑎𝑙_𝑐𝑜𝑚𝑝𝑟𝑜𝑚𝑒𝑡𝑖𝑑𝑜_𝑑𝑒𝑠𝑝𝑢𝑒𝑠= 𝑐𝑎𝑝𝑖𝑡𝑎𝑙_𝑝𝑒𝑛𝑑𝑖𝑒𝑛𝑡𝑒_𝑎𝑛𝑡𝑒𝑟𝑖𝑜𝑟+ capital_nueva_operacion 
+𝑐𝑟𝑒𝑑𝑖𝑡𝑜𝑑𝑖𝑠𝑝𝑜𝑛𝑖𝑏𝑙𝑒 = limite_credito − 𝑐𝑎𝑝𝑖𝑡𝑎𝑙_𝑐𝑜𝑚𝑝𝑟𝑜𝑚𝑒𝑡𝑖𝑑𝑜_𝑑𝑒𝑠𝑝𝑢𝑒𝑠 
+El capital de la nueva operación es P para pago único y Pg para compras en cuotas con gracia 
+total. Al registrar un pago, el crédito disponible aumenta únicamente por el importe aplicado al 
+capital. 
+Se acepta la operación únicamente si el crédito disponible resultante es mayor o igual a cero, el 
+cliente está activo y se cumplen las restricciones de 6.1. 
+
+--- PAGINA PDF 37 ---
+6.4. Diseño de datos de prueba 
+6.4.1. Juego de datos de prueba N°1 : Compra en cuotas con 
+periodo de gracia total 
+6.4.1.1. Datos de entrada: 
+Campo Valor de prueba 
+Cuota inicial S/ 0.00 
+Tasa máxima compensatoria (BCRP) TEA 114.1300000 % 
+Tasa máxima moratoria TEA 17.1195000 % 
+Datos del establecimiento Bodega "Don José" 
+Datos del cliente Juan Pérez, DNI 45879632 
+Moneda del crédito PEN 
+Límite de crédito S/ 1,500.00 
+Plazo máximo de cuotas 6 
+Día de corte 20 
+Hora de corte 23:59 
+Día de pago 26 
+Tipo de tasa compensatoria Efectiva 
+Valor de tasa compensatoria 24.0000000 % 
+Periodo de tasa compensatoria Anual 
+Capitalización compensatoria No aplica (tasa efectiva) 
+Tipo de tasa moratoria Efectiva 
+Valor de tasa moratoria 12.0000000 % 
+Periodo de tasa moratoria Anual 
+Capitalización moratoria No aplica (tasa efectiva) 
+Producto o servicio Canasta familiar de abarrotes (unidad) 
+Precio contado S/ 480.00 
+Precio de lista (crédito) S/ 500.00 
+Permite pago único Verdadero 
+Permite cuotas Verdadero 
+
+--- PAGINA PDF 38 ---
+Cantidad 1.000 
+Fecha y hora de compra 15/09/2026 10:30 
+Modalidad de pago Cuotas 
+Número de cuotas 3 
+Fecha de pago efectiva 26/10/2026 
+Monto pagado S/ 166.92 
+Medio de pago Efectivo 
+ 
+6.4.1.2. Datos de salida: 
+Campo Valor de salida 
+Fecha de pago pactada 26/10/2026 
+Cuota fija S/ 166.92 
+Interés compensatorio por días de mora S/ 0.00 
+Interés moratorio S/ 0.00 
+Total exigible S/ 166.92 
+Imputación a interés moratorio S/ 0.00 
+Imputación a interés compensatorio S/ 8.74 
+Imputación a capital S/ 158.18 
+Crédito disponible tras la compra S/ 1016.83 
+Crédito disponible tras el pago S/ 1,175.01 
+Validación Verdadero 
+Mensaje de validación "Pago registrado. Cuota 1 de 3 cancelada." 
+ 
+6.4.1.3. Cronograma de cuotas: 
+Fecha de 
+vencimiento 
+Cuota fija Interés de la 
+cuota 
+Amortización 
+de capital 
+Saldo inicial Saldo final 
+26/10/2026 S/ 166.92 S/ 8.74 S/ 158.18 S/ 483.17 S/ 324.99 
+26/11/2026 S/ 166.92 S/ 5.88 S/ 161.04 S/ 324.99 S/ 163.95 
+
+--- PAGINA PDF 39 ---
+26/12/2026 S/ 166.92 S/ 2.97 S/ 163.95 S/ 163.95 S/ 0.00 
+Total  S/ 500.76 S/ 17.59 S/ 483.17 - - 
+*A = 483.165358 × 0.345463770 = S/ 166.92. En la tercera cuota la amortización se iguala al 
+saldo pendiente para cerrar en S/ 0.00. 
+6.4.1.4. Listado de pago generado en la fecha de corte (20/10/2026): 
+Concepto Fecha 
+operación 
+Días Capital Interés Importe 
+Cuota 1/3 - Canasta 
+familiar 
+15/09/2026 30 S/ 158.18 S/ 8.74 S/ 166.92 
+Total a pagar al 
+26/10/2026 
+- - S/ 158.18 S/ 8.74 S/ 166.92 
+ 
+Datos intermedios: 
+Campo Valor calculado 
+Validación del tope compensatorio 24.00 % ≤ 114.13 %: válido 
+Validación del tope moratorio 12.00 % ≤ 17.12 %: válido 
+Monto de la compra S/ 480.00 (1.000 × 480.00) 
+Capital financiado (P) S/ 480.00 (480.00 – 0.00) 
+Fecha de corte del ciclo 20/09/2026 23:59 (compra anterior al corte) 
+Primera fecha de pago 26/10/2026 
+Días de gracia total (dg) 11 
+TEA compensatoria (TEAc) 24.000000000000 % 
+TEA moratoria (TEAm) 12.000000000000 % 
+Tasa efectiva diaria (TED) 0.059771016762 % 
+Tasa efectiva mensual (TEM) 1.808758248351 % 
+Capital capitalizado (Pg) 480.00 × 1.24^(11/360) = 483.165358 → S/ 
+483.17 
+Factor de anualidad francesa 0.345463770479 
+Capital pendiente tras la compra S/ 483.17 
+Días de mora (dm) 0 
+Saldo vencido (Sv) al 26/10/2026 S/ 166.92 
+ 
+
+--- PAGINA PDF 40 ---
+6.4.2. Juego de datos de prueba N°2 : Compra con pago único y 
+pago con mora 
+6.4.2.1. Datos de entrada 
+Campo Valor de prueba 
+Cuota inicial S/ 0.00 
+Tasa máxima compensatoria (BCRP) TEA 114.1300000 % 
+Tasa máxima moratoria (BCRP) TEA 17.1195000 % 
+Datos del establecimiento Bazar & Peluquería "Glamour" 
+Datos del cliente María Torres, DNI 70125486 
+Moneda del crédito PEN 
+Límite de crédito S/ 600.00 
+Plazo máximo de cuotas 3 
+Día de corte 15 
+Hora de corte 23:59 
+Día de pago 25 
+Tipo de tasa compensatoria Nominal 
+Valor de tasa compensatoria 18.0000000 % 
+Periodo de tasa compensatoria Anual 
+Capitalización compensatoria Diaria 
+Tipo de tasa moratoria Efectiva 
+Valor de tasa moratoria 15.0000000 % 
+Periodo de tasa moratoria Anual 
+Capitalización moratoria No aplica (tasa efectiva) 
+Producto o servicio Servicio de corte y tinturado (servicio) 
+Precio contado S/ 230.00 
+Precio de lista (crédito) S/ 250.00 
+Permite pago único Verdadero 
+Permite cuotas Falso 
+Cantidad 1.000 
+
+--- PAGINA PDF 41 ---
+Fecha y hora de compra 02/08/2026 16:45 
+Modalidad de pago Pago único 
+Número de cuotas No aplica (pago único) 
+Fecha de pago efectiva 30/08/2026 
+Monto pagado S/ 233.69 
+Medio de pago Transferencia 
+ 
+6.4.2.2. Datos de salida 
+Variable Valor de salida 
+Fecha de pago pactada 25/08/2026 
+Interés compensatorio por compra S/ 2.66 
+Interés compensatorio por días de mora S/ 0.58 
+Interés moratorio S/ 0.45 
+Total exigible S/ 233.69 
+Imputación a interés moratorio S/ 0.45 
+Imputación a interés compensatorio S/ 3.24 
+Imputación a capital S/ 230.00 
+Crédito disponible tras la compra S/ 370.00 
+Crédito disponible tras el pago S/ 600.00 
+Validación Verdadero 
+Mensaje de validación "Pago realizado con éxito. Su obligación ha sido 
+cancelada." 
+ 
+6.4.2.3. Listado de pago generado en la fecha de corte (15/08/2026): 
+Concepto Fecha operación Días Tasa aplicada Importe 
+Servicio de corte y 
+tinturado 
+02/08/2026 - - S/ 230.00 
+Interés compensatorio 02/08/2026 23 TNA 18 % cap. 
+diaria 
+S/ 2.66 
+Total a pagar al 
+25/08/2026 
+- - - S/ 232.66 
+6.4.2.4. Liquidación del pago con mora (30/08/2026): 
+Concepto Base Días Tasa aplicada Importe 
+Saldo vencido - - - S/ 232.66 
+
+--- PAGINA PDF 42 ---
+Interés compensatorio 
+por mora 
+S/ 232.66 5 TEA 19.716 % S/ 0.58 
+Intereses por mora 
+(moratorio) 
+S/ 232.66 5 TEA moratoria 15 % S/ 0.45 
+Total exigible - - - S/ 233.69 
+ 
+6.4.2.5. Datos intermedios 
+Campo Valor calculado 
+TEA compensatoria (TEAc) (1 + 0.18/360)^360 − 1 = 19.716350750336 % 
+TEA moratoria (TEAm) 15.000000000000 % 
+Validación del tope compensatorio 19.72 % ≤ 114.13 %: válido 
+Validación del tope moratorio 15.00 % ≤ 17.12 %: válido 
+Tasa efectiva diaria (TED) 0.050000000000 % 
+Tasa efectiva mensual (TEM) 1.510925921728 % 
+Monto de la compra S/ 230.00 (1.000 × 230.00) 
+Capital financiado (P) S/ 230.00 (230.00 – 0.00) 
+Fecha de corte del ciclo 15/08/2026 23:59 
+Fecha de pago pactada 25/08/2026 
+Días transcurridos (d) 23 
+Interés compensatorio (IC) 230 × [(1 + 0.18/360)^23 -1] = S/ 2.66 
+Saldo vencido (Sv) S/ 230.00 + 2.66 = S/ 232.66 
+Días de mora (dm) 5 (del 25/08 al 30/08) 
+Compensatorio por mora (ICx) 232.66 × [(1 + 0.18/360)^5 - 1] = S/ 0.58 
+Interés moratorio (IM) 232.66 × [(1.15)^(5/360) − 1] = S/ 0.45 
+Saldo por imputar S/ 233.69 → S/ 233.24 → S/ 230.00 → S/ 0.00 
+ 
+7. Algoritmo 
+7.1. Funciones comunes 
+Agrupa las funciones que usan todos los procesos , como el  conteo de días con la convención 
+30/360, la conversión de tasas nominales o efectivas a TEA, la tasa equivalente para d días, el 
+redondeo a dos decimales y el cálculo de la fecha de pago según la fecha y hora de corte. El 
+algoritmo PruebaFuncionesComunes las ejecuta con valores de los juegos de datos de prueba para 
+comprobar sus resultados. 
+
+--- PAGINA PDF 43 ---
+ 
+ 
+
+
+--- PAGINA PDF 44 ---
+ 
+ 
+7.2. Registro de condiciones de crédito 
+Registra el límite, el plazo máximo de cuotas, el día y hora de corte, el día de pago y las dos tasas 
+del cliente (compensatoria y moratoria, cada una nominal o efectiva, con su periodo y 
+capitalización). Además, convierte ambas tasas a TEA y rechaza el registro si alguna supera la 
+tasa máxima del BCRP. 
+ 
+
+
+--- PAGINA PDF 45 ---
+ 
+7.3. Venta a crédito con pago único 
+Se encarga de validar el estado del cliente, el límite de crédito y que los productos admitan pago 
+único. Además, calcula la fecha de pago según el corte y el interés compensatorio por los días 
+transcurridos desde la compra hasta esa fecha. 
+
+
+--- PAGINA PDF 46 ---
+
+
+--- PAGINA PDF 47 ---
+ 
+7.4. Venta a crédito en cuotas 
+Aparte de realizar las validaciones de la venta, controla el plazo máximo de cuotas. Asimismo, 
+calcula los días de gracia total, capitaliza la deuda, obtiene la TEM y la cuota del método francés 
+vencido y genera el cronograma. 
+
+
+--- PAGINA PDF 48 ---
+ 
+
+
+--- PAGINA PDF 49 ---
+7.5. Listado de pago en la fecha de corte 
+En la fecha de corte, se arma el listado de cada cliente, donde se muestran las compras con pago 
+único del ciclo, ordenadas por fecha y hora, cada una con su interés por días transcurridos, y las 
+cuotas que vencen en la fecha de pago. 
+
+
+--- PAGINA PDF 50 ---
+ 
+7.6. Registro del pago con mora e imputación 
+Se encarga de c alcula los días de mora y, si existen, el interés compensatorio por los días en 
+exceso y el interés moratorio con la tasa pactada, ambos compuestos. Además, rechaza los pagos 
+parciales e imputa el pago primero a mora, luego a compensatorio y finalmente a capital. 
+
+
+--- PAGINA PDF 51 ---
+ 
+ 
+
+
+--- PAGINA PDF 52 ---
+8. Modelo de base de datos 
+El modelo de base de datos está estructurado en doce tablas relacionales con el objetivo de 
+centralizar el control operativo de la plataforma, asegurando consistencia y alta disponibilidad 
+para el aplicativo mediante la separación lógica de datos por tienda. Asimismo, su diseño gestiona 
+por cada cliente sus dos tasas (compensatoria y moratoria, especificando si son nominales o 
+efectivas), almacena el cálculo de amortizaciones y cronograma bajo el método francés, y realiza 
+el seguimiento continuo de mora y s aldos junto con el listado de pagos por fecha de corte, la 
+imputación de cada abono y la auditoría de las operaciones de los usuarios. 
+ 
+ rate_cap: Guarda las tasas máximas de interés compensatorio y moratorio que publica el 
+BCRP por moneda y periodo de vigencia. La mantiene el administrador del sistema y se 
+usa para validar el tope de tasas de cada cliente. 
+ store: Registra cada comercio de la plataforma multi  tienda (nombre comercial, RUC , 
+giro, dirección y estado). Solo el administrador del sistema da de alta o baja una tienda. 
+ user: Guarda las credenciales (correo único y contraseña cifrada), el rol 
+(SYSTEM_ADMIN, STORE_ADMIN o CUSTOMER) y el estado. El campo id_store 
+admite NULL porque el administrador del sistema gestiona la plataforma y no pertenece 
+a ninguna tienda , una restricción CHECK obliga a que sea NULL para 
+SYSTEM_ADMIN y obligatorio para los demás roles. 
+ customer: Almacena los datos del cliente en cada tienda y sus condiciones de crédito 
+(moneda, límite, capital pendiente, plazo máximo de cuotas, día y hora de corte, día de 
+pago, y por separado la tasa compensatoria  y la tasa moratoria ). Además, guarda en 
+id_rate_cap la referencia al tope del BCRP vigente con el que se validaron ambas tasas 
+al registrar o modificar sus condiciones. 
+ product_service: Catálogo de cada tienda con nombre, marca, proveedor opcional, unidad 
+de medida e imagen. Separa el precio contado (cash_price) del precio de lista a crédito 
+(credit_price), ambos numéricos DECIMAL(10,2), e indica si se puede vender en pag o 
+único, en cuotas o en ambas modalidades. 
+ credit_sale: Registra cada venta a crédito (fecha y hora, modalidad en pago único o en 
+cuotas, monto, número de cuotas, las TEA compensatoria y moratoria, fecha de corte, 
+fecha de pago, días de gracia calculados y capital capitalizado). 
+
+
+--- PAGINA PDF 53 ---
+ credit_sale_item: Detalle de productos o servicios de cada venta con la cantidad, el precio 
+de lista aplicado y el subtotal. 
+ payment_schedule: Cronograma del método francés (número de cuota, vencimiento, 
+saldo inicial, interés, amortización, cuota y saldo final de cada periodo, con su estado). 
+ payment_statement: Listado de pago que se genera en cada fecha de corte por cliente, con 
+la fecha de pago y los totales de capital, interés y deuda. 
+ statement_item: Ítems del listado (compras con su interés por días transcurridos, cuotas 
+que vencen, interés compensatorio por mora e intereses por mora, cada uno identificado 
+por su tipo) 
+ payment: Pago del listado completo (relación 1 a 1, porque no hay pagos parciales). 
+Guarda los días de mora, los intereses por mora y la imputación del monto a interés 
+moratorio, compensatorio y capital. 
+ audit_log: Bitácora con el usuario, la acción, la tabla y el registro afectado de cada 
+operación realizada en el sistema. 
+9. Uso de inteligencia artificial 
+1. Ayuda en ordenamiento del análisis de datos 
+2. Uso para generación inicial del diseño de las interfaces de la aplicación. 
+10. Anexos 
+10.1. Anexo 1.  
+Script elaborado para la creación del diagrama Entidad - Relación 
+ 
+ 
+11. Bibliografía 
+Banco de España. (s. f.). Cuestiones generales sobre tipos de interés. Cliente Bancario. 
+https://clientebancario.bde.es/pcb/es/menu-
+horizontal/podemosayudarte/tiposinteres/guia_textual/cuestionesgenerales/ 
+ 
+Banco de España. (s. f.). Cuota. Cliente Bancario. https://clientebancario.bde.es/pcb/es/menu-
+horizontal/productosservici/financiacion/prestamopersonal/guia-
+textual/conceptocaracter/Cuota.html 
+ 
+Indecopi. (2023). Código de Protección y Defensa del Consumidor (2.ª ed.). 
+https://www.gob.pe/institucion/indecopi/informes-publicaciones/4004028-codigo-de-
+proteccion-y-defensa-del-consumidor-2da-edicion 
+ 
+
+--- PAGINA PDF 54 ---
+Microsoft. (s. f.). Arquitectura de soluciones SaaS y multiinquilino. Microsoft Learn.  
+https://learn.microsoft.com/azure/architecture/guide/saas-multitenant-solution-architecture 
+ 
+Ministerio de Justicia y Derechos Humanos. (2014). Código Civil: Decreto Legislativo N.° 295. 
+https://www.gob.pe/institucion/minjus/informes-publicaciones/5060551-codigo-civil-decreto-
+legislativo-n-295-decimo-cuarta-edicion-oficial-actualizado-al-1-de-agosto-de-2014 
+ 
+Superintendencia de Banca, Seguros y AFP. (s. f.). Deberes y derechos del consumidor financiero. 
+https://www.sbs.gob.pe/Portals/3/educacion-financiera-
+pdf/Mod%203.%20Deberes%20y%20derechos%20del%20consumidor%20financiero.pdf 
+ 
+Superintendencia de Banca, Seguros y AFP. (s. f.). Domina tus finanzas: guía práctica para tus 
+finanzas personales. 
+https://www.sbs.gob.pe/Portals/0/jer/mat_edu_finan/Jovenes%20y%20adultos/Guias/Domina-
+tus-finanzas.pdf 
+ 
+Superintendencia de Banca, Seguros y AFP. (s. f.). El crédito: caja de herramientas de 
+alfabetización financiera. 
+https://www.sbs.gob.pe/Portals/3/Material_Educativo/Agrorural_Cuadernos/SBS-Agrorural-
+Credito1.pdf 
+Banco Central de Reserva del Perú. (2021). Circular N.º 0008 -2021-BCRP: Tasas de interés . 
+https://www.bcrp.gob.pe/docs/Transparencia/Normas-Legales/Circulares/2021/circular-0008-
+2021-bcrp.pdf 
+Congreso de la República del Perú. (2010). Ley N.° 29571, Código de Protección y Defensa del 
+Consumidor. https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=17 
+Congreso de la República del Perú. (2011). Ley N.° 29733, Ley de Protección de Datos 
+Personales. https://cdn.www.gob.pe/uploads/document/file/9231033/7575393-
+compendio_proteccion_datos_personales.pdf 
+Congreso de la República del Perú. (2021). Ley N.° 31143, Ley que protege de la usura a los 
+consumidores de los servicios financieros. 
+https://busquedas.elperuano.pe/dispositivo/NL/1936151-1 
+Poder Ejecutivo del Perú. (1984). Decreto Legislativo N.° 295, Código Civil. 
+https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=60 
+Poder Ejecutivo del Perú. (1991). Decreto Legislativo N.° 635, Código Penal. 
+https://diariooficial.elperuano.pe/Normas/obtenerDocumento?idNorma=2 
+Poder Ejecutivo del Perú. (2024). Decreto Supremo N.° 016-2024-JUS, Reglamento de la Ley 
+N.° 29733. https://www.gob.pe/institucion/anpd/normas-legales/6554453-16-2024-jus 
+
+--- PAGINA PDF 55 ---
+ 
+Superintendencia de Banca, Seguros y AFP. (2017). Resolución SBS N.º 3274-2017, Reglamento 
+de Gestión de Conducta de Mercado del Sistema Financiero . 
+https://www.bn.com.pe/transparenciabn/transparencia-financiera/Res-SBS-3274-2017-
+Reglamento-Gestion-Conducta-Mercado.pdf 
+Alvarado, J., Portocarrero, F., Trivelli, C., Gonzales de Olarte, E., Galarza, F., y Venero, H. 
+(2001). El financiamiento informal en el Perú: lecciones desde tres sectores. COFIDE, CEPES e 
+Instituto de Estudios Peruanos. https://repositorio.iep.org.pe/bitstreams/bf1916a9-24fa-4642-
+a524-d96c91d7f118/download 
+ComexPerú. (2025). Las micro y pequeñas empresas en el Perú: resultados en 2024. 
+https://comex-assets.s3.amazonaws.com/comex-assets/web/posts/9750/reporte-mypes-2024.pdf 
+Dahlquist, J., y Knight, R. (2022). Principles of finance. OpenStax. 
+https://openstax.org/details/books/principles-finance 
+Ghezzi, P. (2024). El enfoque de la «valla de la calidad» en los sectores de servicios en Perú: el 
+caso de los sectores de comercio al por menor en bodegas, la maricultura de conchas de abanico 
+y la construcción de viviendas. Banco Interamericano de Desarrollo. 
+https://doi.org/10.18235/0013061 
+Petersen, M. A., y Rajan, R. G. (1997). Trade credit: Theories and evidence. The Review of 
+Financial Studies, 10(3), 661–691. https://doi.org/10.1093/rfs/10.3.661 
+Universidad Peruana de Ciencias Aplicadas. (2026). Enunciado del trabajo final del curso SI642 
+Finanzas e Ingeniería Económica (ciclo 2026-20) [Material del curso]. 

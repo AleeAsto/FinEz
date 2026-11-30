@@ -1,76 +1,43 @@
 # FinEz
 
-## Probar en local
+Aplicación de gestión comercial de créditos con Next.js 16, React 19, TypeScript y Supabase.
 
-Necesitas Node.js 24. Abre una terminal en la carpeta del proyecto y ejecuta:
+## Ejecutar
 
-Si tienes el servidor abierto, detenlo primero con `Ctrl + C` antes de ejecutar `npm ci`.
+Requiere Node.js 24 y un proyecto Supabase configurado.
 
 ```powershell
 npm ci
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Abre [http://localhost:3000](http://localhost:3000) en tu navegador. Para detener el servidor, presiona `Ctrl + C` en la terminal.
+Completa las variables de `.env.local` antes de iniciar; si el archivo ya existe, consérvalo. La configuración, migración y creación interna del administrador global se explican en [docs/SUPABASE.md](docs/SUPABASE.md).
 
-Las siguientes veces solo necesitas ejecutar:
+Abre [FinEz](http://localhost:3000). El acceso es mediante una cuenta real de Supabase Auth, por correo y contraseña. No hay cuentas automáticas, contraseñas públicas ni persistencia local de demostración. El archivo de entorno y la clave privilegiada no se comparten en Git.
 
-```powershell
-npm run dev
-```
+## Estado
 
-## Rutas disponibles
+Actualización de interfaz 29/11/2026: Configuración permite gestionar datos de negocios propios, defaults completos y Mi cuenta; Clientes incorpora condiciones nominales/efectivas y movimientos; Catálogo incluye sus atributos completos; Ventas, Listados y Cobros incluyen detalles, liquidación del servidor y recibos persistidos. **Estos flujos requieren aplicar la migración `202611290009_merchant_workflows.sql` después de 001–008.** Su aplicación remota y los recorridos con cuentas del equipo siguen pendientes; la verificación local no equivale a despliegue.
 
-| Espacio | Rutas |
-| --- | --- |
-| Administrador del negocio | `/negocio/inicio`, `/negocio/clientes`, `/negocio/ventas`, `/negocio/cobros`, `/negocio/productos`, `/negocio/configuracion` |
-| Autenticación de referencia | `/login`, `/registro` |
-| Administración global de referencia | `/admin/negocios` |
-| Portal de referencia | `/portal` |
 
-`/negocio` redirige a Inicio; `/admin` redirige a Negocios registrados. Las rutas de roles son referencias visuales públicas: todavía no hay sesiones, permisos ni RLS. No deben considerarse autorización implementada.
+Autenticación SSR, contextos por identidad y administración global de negocios utilizan Supabase. Las solicitudes públicas requieren habilitación global. Las membresías y asociaciones verificadas determinan el acceso; conocer un correo no vincula una ficha de cliente.
 
-## Arquitectura y archivos
+El backend financiero ya cuenta con migraciones, RLS y operaciones transaccionales para clientes, condiciones, catálogo, ventas, cronogramas, cortes y cobros. Las vistas leen y guardan mediante la API; las operaciones se recalculan en PostgreSQL. El portal consulta exclusivamente datos vinculados a su identidad.
 
-Monolito modular de tres capas, adaptado a la estructura `app/` existente, sin trasladar todo a `src/` ni cambiar aliases o configuración. Los route groups no agregan segmentos a las URLs; `negocio`, `admin` y `portal` sí los agregan.
+**Puesta en marcha pendiente:** aplicar las migraciones, registrar topes vigentes y habilitar Cron en el Supabase del equipo. La comprobación HTTP 401 documentada corresponde a una revisión anterior; el estado autenticado remoto debe verificarse de nuevo. Los tests locales no equivalen a despliegue. Consulta [el contrato y despliegue del backend](docs/BACKEND_FINANCIERO.md) y [los pendientes reales](docs/PENDIENTES.md).
 
-```text
-app/
-  layout.tsx, globals.css, page.tsx
-  (merchant)/negocio/
-    layout.tsx, page.tsx
-    inicio/page.tsx, clientes/page.tsx, ventas/page.tsx
-    cobros/page.tsx, productos/page.tsx, configuracion/page.tsx
-  (auth)/layout.tsx, login/page.tsx, registro/page.tsx
-  (admin)/admin/layout.tsx, page.tsx, negocios/page.tsx
-  (customer)/portal/layout.tsx, page.tsx
-components/
-  layouts/
-    merchant-shell.tsx, sidebar.tsx, header.tsx
-    navigation.tsx, business-selector.tsx, reference-shell.tsx
-  ui/
-    brand.tsx, figma-icon.tsx, module-page.tsx, module-placeholder.tsx
-modules/
-  businesses/presentation/navigation.ts, preview-context.ts
-lib/navigation.ts
-types/navigation.ts
-tests/navigation.mjs
-public/figma/                         # 10 SVG originales descargados
-docs/                                # Arquitectura, diseño, pruebas y pendientes
-```
+Consulta la revisión de integración y sus límites en [docs/REVISION_INTEGRACION.md](docs/REVISION_INTEGRACION.md).
 
-- Presentación: App Router, layouts por espacio y componentes comunes. Sidebar y header pertenecen a un único layout persistente de negocio. Los títulos y placeholders permanecen como Server Components; el shell interactivo administra el menú móvil y la navegación usa `usePathname`.
-- Aplicación/dominio, motor financiero y persistencia: pendientes documentados en [docs/PENDIENTES.md](docs/PENDIENTES.md). Sus carpetas se incorporarán cuando exista código real.
-- Compartidos: tipos en `types/`, utilidades en `lib/`, pruebas de integración visual en `tests/`.
-
-La configuración de Next.js, Tailwind, TypeScript, package.json y package-lock.json se conserva. No se hacen commits ni push.
-
-## Verificación
+## Comprobaciones
 
 ```powershell
 npm run build
 npx tsc --noEmit
 npm run lint
+npx vitest run
 ```
 
-Las instrucciones y resultados de las pruebas de navegador están en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+Las pruebas de navegador requieren Playwright y Edge disponibles. Las credenciales de las pruebas autenticadas se proporcionan por entorno, sin valores predeterminados ni creación automática de cuentas. Instrucciones en [docs/REVISION_INTEGRACION.md](docs/REVISION_INTEGRACION.md).
+
+La recuperación de contraseña por correo queda fuera del alcance. Estado, fórmulas y prioridades actuales: [docs/PENDIENTES.md](docs/PENDIENTES.md).

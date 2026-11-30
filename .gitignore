@@ -47,10 +47,3 @@ next-env.d.ts
 # Environment template
 !.env.example
 
-# Local project documentation
-/docs/
-
-
-# Academic documents
-/docs/**/*.pdf
-/docs/**/*.docx
