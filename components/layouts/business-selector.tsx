@@ -21,17 +21,19 @@ export function BusinessSelector({ compact = false }: { compact?: boolean }) {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo cambiar de contexto."); }
     finally { setPending(false); }
   }
-  return <div className={compact ? "c-business-selector" : "px-3 py-2"}>
-    <label className={compact ? "c-business-control" : "relative block rounded-lg bg-soft p-2 shadow-panel"}>
-      {compact && <FigmaIcon name="portalHeaderStore" />}
-      <span className={compact ? "sr-only" : "block text-[11px] leading-[14px] font-bold tracking-[0.55px] text-muted uppercase"}>Contexto activo</span>
-      <select aria-label="Negocio activo" aria-describedby={helpId} value={session?.activeContextId ?? ""} disabled={pending || !session?.contexts.length} onChange={(event) => void select(event.target.value)} className="block w-full cursor-pointer appearance-none bg-transparent pr-5 text-sm leading-5 font-semibold text-foreground">
+  const selectId = `${helpId}-select`;
+  const helpText = "Elige uno de tus contextos autorizados. Cada negocio conserva sus propios clientes y operaciones.";
+  return <div className={`business-context ${compact ? "business-context--compact c-business-selector" : "business-context--sidebar"}`}>
+    {!compact && <div className="business-context-caption"><label htmlFor={selectId}>Negocio activo</label><FieldHelp id={helpId} label="Negocio activo" text={helpText} /></div>}
+    <div className={compact ? "business-context-control c-business-control" : "business-context-control"}>
+      <FigmaIcon name={compact ? "portalHeaderStore" : "store"} />
+      <select id={selectId} aria-label="Negocio activo" aria-describedby={helpId} aria-busy={pending} value={session?.activeContextId ?? ""} disabled={pending || (session?.contexts.length ?? 0) < 2} onChange={(event) => void select(event.target.value)}>
         {!session?.contexts.length && <option value="">Sin contextos habilitados</option>}
-        {session?.contexts.map((context) => <option key={context.id} value={context.id}>{context.role === "SYSTEM_ADMIN" ? "Administración global" : context.store?.commercialName + " · " + (context.role === "STORE_ADMIN" ? "Administrador" : "Cliente")}</option>)}
+        {session?.contexts.map((context) => <option key={context.id} value={context.id} hidden={context.id === session?.activeContextId}>{context.role === "SYSTEM_ADMIN" ? "Administración global" : context.store?.commercialName + " · " + (context.role === "STORE_ADMIN" ? "Administrador" : "Cliente")}</option>)}
       </select>
-      <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2"><FigmaIcon name={compact ? "portalChevron" : "selector"} /></span>
-    </label>
-    <FieldHelp id={helpId} label="Negocio activo" text="Elige uno de tus contextos autorizados. Cada negocio conserva sus propios clientes y operaciones." />
+      {compact && <FieldHelp id={helpId} label="Negocio activo" text={helpText} />}
+    </div>
+    {pending && <p className="business-context-status" role="status">Cambiando de negocio…</p>}
     {error && <p role="alert" className="auth-error">{error}</p>}
   </div>;
 }

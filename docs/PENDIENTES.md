@@ -1,5 +1,20 @@
 # FinEz — Estado y pendientes reales
 
+## Semilla de demostración de Helados Ale
+
+Corrección posterior con evidencia del usuario: SQL en el chat para cinco ventas vencidas por Akane/Xian, únicamente si siguen sin operaciones y con una única condición inicial. Amplía la vigencia inicial sin cambiar tasas/límites/calendario, crea ventas mediante el motor y cortes propios. Si ya se ejecutó el lote de quince ventas, aborta sin cambios. Verificado en PostgreSQL temporal; no ejecutado por el agente en Supabase.
+
+Ampliación solicitada: SQL entregado en el chat para quince ventas de fecha actual entre Akane Tendo y Xian Pu (DNI 00000003/00000004), con reparto aleatorio 8/7 y cantidades 1–2. Respeta el calendario y no genera vencimientos retroactivos. Validado en PostgreSQL 18 temporal; ejecución por el usuario pendiente, sin escrituras remotas del agente.
+
+29/11/2026. Script de demostración entregado únicamente en el chat por petición del usuario; retirado el archivo de `supabase/seeds`. Dos fichas ficticias, Eli Shane y Wario, sin cuenta de portal, ventas de Helado de fresa/mango con precios existentes, cronogramas y cortes exclusivos de estas fichas. Un vencimiento de hace 7 días y otro dentro de 3 (ajuste de día 31). Requiere negocio/productos activos, pago único habilitado, defaults y topes vigentes; conserva tasas y límite configurados. El script base se validó en PostgreSQL 18 temporal con migraciones 001–010, fecha actual y cambios de mes. No ejecutado en Supabase; queda al usuario ejecutarlo si desea estos datos de prueba.
+
+## Diseño de selectores
+
+29/11/2026. Estilo unificado de controles y opciones, con foco visible, estados deshabilitados y selector de negocio reorganizado. Se conserva la variante compacta del portal. Verificado en Edge escritorio/móvil con API aislada; navegadores sin `base-select` conservan su lista nativa. No requiere migración.
+
+Ajuste solicitado: desplegable alineado al borde y ancho del recuadro, con la misma tonalidad azul clara. El negocio activo permanece en el control y se oculta de las opciones; sin alternativas se deshabilita el cambio. Verificada la actualización de opciones al cambiar de contexto en escritorio y móvil con HTTP aislado.
+
+
 ## Ajuste de formularios: cierre mediante X
 
 29/11/2026. Los formularios modales compartidos ya no se cierran al pulsar Escape ni al hacer clic fuera o en un espacio vacío del diálogo. El cierre manual se hace con la X; se conservan cierres automáticos tras guardar correctamente. El menú móvil es independiente. No requiere migración. Verificado con los componentes reales y HTTP aislado en escritorio y móvil: Escape y clic fuera conservan el borrador, y la X lo cierra.

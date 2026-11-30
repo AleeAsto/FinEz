@@ -1,0 +1,95 @@
+/* Shared native selects: retain keyboard navigation, forms and mobile pickers. */
+select:not([multiple]) {
+  appearance:none;
+  -webkit-appearance:none;
+  min-height:42px;
+  padding:10px 38px 10px 12px;
+  border:1px solid #dce5ef;
+  border-radius:10px;
+  background-color:#f3f6fb;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24'%3E%3Cpath stroke='%23526b83' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  color:#142a43;
+  font-family:inherit;
+  font-size:13px;
+  line-height:1.5;
+  cursor:pointer;
+  text-overflow:ellipsis;
+  transition:border-color .15s,background-color .15s,box-shadow .15s;
+}
+select:not([multiple]):hover:not(:disabled) { border-color:#a9bed2; background-color:#edf3fa; }
+select:not([multiple]):focus-visible { outline:none; border-color:#00639b; box-shadow:0 0 0 3px #00639b20; }
+select:not([multiple]):disabled { cursor:not-allowed; opacity:.65; background-color:#f5f7fa; color:#64748b; }
+select:not([multiple])[aria-invalid="true"] { border-color:#dc2626; }
+.auth-field select:not([multiple]) { padding-right:38px; border-radius:10px; border-color:#dce5ef; }
+.m-client-picker select:not([multiple]) { min-height:56px; padding-left:58px; }
+.m-help-select { max-width:100%; }
+.m-help-select select { width:100%; }
+.business-context { min-width:0; anchor-scope:--business-context-picker; }
+.business-context--sidebar { anchor-name:--business-context-picker; margin:8px 12px 12px; padding:12px; border:1px solid #e2eaf5; border-radius:14px; background:#f5f8fe; }
+.business-context-caption { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.business-context-caption label { font-size:10px; line-height:16px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:#60748a; }
+.business-context-control { display:flex; align-items:center; gap:8px; min-width:0; }
+.business-context-control > img { flex-shrink:0; width:17px; height:17px; opacity:.75; }
+.business-context-control select:not([multiple]) { width:100%; min-width:0; min-height:40px; padding:8px 28px 8px 0; border:0; border-radius:5px; background-color:transparent; background-position:right 2px center; font-size:12px; font-weight:600; }
+.business-context-control select:not([multiple]):focus-visible { box-shadow:0 0 0 3px #00639b20; }
+.business-context--compact .business-context-control { anchor-name:--business-context-picker; padding:6px 12px; border:1px solid #e1e8f0; border-radius:12px; background:#f3f6fb; }
+.business-context--compact .business-context-control select { min-height:30px; }
+.business-context-status { margin-top:6px; font-size:11px; color:#526b83; }
+/* Progressive enhancement: styled option panels in browsers with customizable selects. */
+@supports (appearance:base-select) {
+  select:not([multiple]), select:not([multiple])::picker(select) { appearance:base-select; }
+  select:not([multiple]) { background-image:none; padding-right:12px; gap:12px; align-items:center; }
+  select:not([multiple])::picker-icon {
+    content:"";
+    inline-size:16px;
+    block-size:16px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24'%3E%3Cpath stroke='%23526b83' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m7 10 5 5 5-5'/%3E%3C/svg%3E") center / 16px no-repeat;
+    transition:rotate .15s;
+    flex-shrink:0;
+  }
+  select:not([multiple]):open::picker-icon { rotate:180deg; }
+  select:not([multiple])::picker(select) {
+    margin-block:6px;
+    padding:6px;
+    border:1px solid #dce5ef;
+    border-radius:12px;
+    background:#fff;
+    color:#142a43;
+    box-shadow:0 12px 32px #102a4324,0 2px 6px #102a430a;
+    max-block-size:min(320px,60dvh);
+    min-inline-size:anchor-size(self-inline);
+    max-inline-size:min(420px,calc(100vw - 24px));
+    overflow:auto;
+    scrollbar-width:thin;
+  }
+  select:not([multiple]) option { display:flex; align-items:center; gap:10px; min-height:40px; padding:10px 12px; border-radius:7px; font-size:13px; line-height:1.5; font-weight:500; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
+  select:not([multiple]) option:hover,select:not([multiple]) option:focus { background:#eff5fb; outline:none; }
+  select:not([multiple]) option:checked { background:#e9f2fb; color:#005d91; font-weight:600; }
+  select:not([multiple]) option::checkmark { color:#00639b; }
+  select:not([multiple]) option:disabled { color:#94a3b8; cursor:not-allowed; }
+  .auth-field select:not([multiple]) { padding-right:12px; }
+  .business-context-control select:not([multiple]) { padding-right:0; gap:8px; }
+  .business-context-control select:not([multiple])::picker(select) {
+    position-anchor:--business-context-picker;
+    position-area:none;
+    inset:auto;
+    top:anchor(bottom);
+    left:anchor(left);
+    width:anchor-size(width);
+    min-inline-size:0;
+    max-inline-size:calc(100vw - 24px);
+    margin:6px 0 0;
+    background:#f5f8fe;
+    border-color:#e2eaf5;
+    box-shadow:0 10px 24px #102a4318;
+  }
+  .business-context-control select:not([multiple]) option { background:transparent; color:#142a43; font-size:12px; }
+  .business-context-control select:not([multiple]) option:hover,
+  .business-context-control select:not([multiple]) option:focus { background:#e6edf8; }
+  .business-context-control select:not([multiple]) option::checkmark { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { select:not([multiple]),select:not([multiple])::picker-icon { transition:none; } }
+
+.business-context-control select option[hidden] { display:none; }

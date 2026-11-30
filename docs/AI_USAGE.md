@@ -1,5 +1,33 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Cinco ventas vencidas por ficha sin operaciones
+
+- Evidencia del usuario: Akane Tendo y Xian Pu tienen condiciones iniciales del 29/11, corte 10, pago 25 y ningún corte cerrado. Se entrega SQL exclusivamente en el chat para cinco ventas vencidas por cada una.
+- Corrección: si además no existen ventas, pagos ni cronogramas y hay una única versión inicial, el trigger permite retirar/reinsertar esa condición todavía no referenciada. El SQL conserva todos sus campos salvo ampliar `valid_from` al periodo demo; usa `financial_command` para las diez ventas y crea cortes exclusivos de las dos fichas. Si existe historial previo, aborta toda la transacción; no desactiva protecciones ni cambia términos de contratos.
+- Verificación en PostgreSQL 18 temporal con 001–010: cinco vencidas por cliente, dos cortes y diez líneas, liquidación, condiciones idénticas salvo vigencia inicial y reejecución sin duplicados. Sin escrituras remotas; consulta remota previa rechazada HTTP 403. Temporales retirados. Responsable y porcentaje real: por completar por el equipo.
+
+## 29/11/2026 — Quince ventas para fichas existentes
+
+- Pedido: agregar quince ventas entre Akane Tendo (00000003) y Xian Pu (00000004) de Helados Ale; entregar SQL en el chat.
+- Aporte: lote transaccional con reparto aleatorio 8/7, productos existentes de fresa/mango, cantidades de 1–2 y fecha actual, mediante `financial_command`. Mantiene condiciones y límites; reejecución sin duplicados. Las ventas no se presentan como vencidas: se respeta el calendario vigente y la prohibición de alterar cortes cerrados.
+- Verificación: PostgreSQL 18 temporal con migraciones 001–010; quince ventas, reparto 8/7, cronogramas futuros, condiciones intactas e idempotencia del lote. Archivos temporales retirados; sin ejecutar en Supabase. Responsable y porcentaje real: por completar por el equipo.
+
+## 29/11/2026 — Datos ficticios de Helados Ale
+
+- Pedido: script para dos clientes con ventas vencidas o próximas a vencer, usando Helado de fresa y Helado de mango existentes.
+- Ajuste solicitado: nombres Eli Shane y Wario; entregar el SQL en el chat y retirar el archivo de `supabase/seeds`. No se ejecuta el script en remoto.
+- Aporte: semilla SQL transaccional con búsqueda inequívoca de negocio/productos, fichas identificadas como demo y sin cuenta Auth, condiciones históricas iniciales solo para esas fichas, ventas calculadas por `private.create_sale`, cronogramas y cortes propios. No altera catálogo, condiciones de terceros, topes ni datos previos. Usa tasas, moneda y límite del negocio; sin topes vigentes aborta en vez de inventarlos.
+- Verificación: PostgreSQL 18 efímero con migraciones 001–010; creación de dos ventas y cuatro líneas, cronogramas/cortes, reejecución, aislamiento de ficha previa, liquidación exigible/futura y cuatro fechas de cambio de mes. Sin conexión ni escrituras a Supabase. Integrante responsable y porcentaje real: por completar por el equipo.
+
+## 29/11/2026 — Estilo compartido de selectores
+
+- Pedido: mejorar el diseño de los selectores, especialmente el contexto activo de la barra lateral.
+- Ajuste posterior solicitado: alinear el desplegable con el recuadro, igualar su tonalidad y excluir el negocio activo del listado. Se ancla el panel al contenedor y se oculta la opción activa conservando el valor visible; sin otros contextos el control queda deshabilitado. Verificado el cambio de alternativas con HTTP aislado en escritorio y móvil.
+- Aporte: estilos compartidos de campos y opciones; bordes, foco, estados deshabilitados, flecha y panel con selección resaltada. El selector de negocio separa etiqueta/ayuda/icono y admite nombres extensos; se conserva la variante compacta del portal y el cambio autorizado existente.
+- Se mantiene select nativo con teclado y lector de pantalla. La lista personalizada usa `appearance: base-select` cuando el navegador lo soporta; en otros permanece el desplegable del sistema con control visual mejorado. Sin nuevas dependencias ni cambios financieros.
+- Verificación: build de producción, TypeScript, ESLint del componente y vista temporal con componentes reales/HTTP aislado en Edge, escritorio y móvil; apertura de opciones, cambio de contexto y ausencia de desbordamiento. Sin acceder a Supabase. Integrante y porcentaje real: por completar por el equipo.
+
+
 ## 29/11/2026 — RUC obligatorio por establecimiento
 - Herramienta: Codex. Pedido: exigir el RUC de cada empresa según el informe.
 - Cambios: validación compartida de 11 dígitos en formularios y API, campos obligatorios en altas y ediciones, migración de restricción de base de datos y actualización de pruebas. No se inventan RUC para negocios anteriores.
