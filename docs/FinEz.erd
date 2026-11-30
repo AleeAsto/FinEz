@@ -23,7 +23,7 @@
       32,
       64
     ],
-    "maxWidthComment": 280,
+    "maxWidthComment": 200,
     "lockSettings": 1
   },
   "doc": {
@@ -120,133 +120,59 @@
           "table_auth_users_email"
         ],
         "ui": {
-          "x": 100,
-          "y": 160,
+          "x": -270.5726557985105,
+          "y": 1679.0570936509578,
           "color": "#2563eb"
         }
       },
-      "table_profiles": {
-        "id": "table_profiles",
-        "name": "user",
-        "logicalName": "Perfiles de usuario",
-        "comment": "Sin store_id: administrador global independiente de tiendas. Rol global controlado exclusivamente por el servidor.",
+      "table_billing_statement_items": {
+        "id": "table_billing_statement_items",
+        "name": "statement_item",
+        "logicalName": "Obligaciones incluidas al corte",
+        "comment": "Una referencia por obligación y corte. Atrasos remiten a la obligación original; no crean deuda adicional.",
         "columnIds": [
-          "table_profiles_user_id",
-          "table_profiles_first_name",
-          "table_profiles_last_name",
-          "table_profiles_phone",
-          "table_profiles_is_global_admin",
-          "table_profiles_status",
-          "table_profiles_created_at",
-          "table_profiles_updated_at"
+          "table_billing_statement_items_id",
+          "table_billing_statement_items_store_id",
+          "table_billing_statement_items_customer_id",
+          "table_billing_statement_items_statement_id",
+          "table_billing_statement_items_schedule_id",
+          "table_billing_statement_items_item_kind",
+          "table_billing_statement_items_due_date_snapshot",
+          "table_billing_statement_items_calculation_days",
+          "table_billing_statement_items_principal_snapshot",
+          "table_billing_statement_items_ordinary_interest_snapshot",
+          "table_billing_statement_items_total_snapshot",
+          "table_billing_statement_items_comp_ted_snapshot",
+          "table_billing_statement_items_mora_ted_snapshot"
         ],
         "ui": {
-          "x": 850,
-          "y": 160,
-          "color": "#2563eb"
+          "x": 1260.9183266732766,
+          "y": 3079.7885766952154,
+          "color": "#d97706"
         }
       },
-      "table_stores": {
-        "id": "table_stores",
-        "name": "store",
-        "logicalName": "Establecimientos",
-        "comment": "Alta pública pendiente; revisión global. Baja lógica conserva historia.",
+      "table_billing_statements": {
+        "id": "table_billing_statements",
+        "name": "payment_statement",
+        "logicalName": "Listados inmutables al corte",
+        "comment": "Snapshot histórico, no saldo maestro. Atrasos actualizados se liquidan aparte; no reescribir el corte por pagos posteriores.",
         "columnIds": [
-          "table_stores_id",
-          "table_stores_commercial_name",
-          "table_stores_legal_name",
-          "table_stores_ruc",
-          "table_stores_business_type",
-          "table_stores_phone",
-          "table_stores_address",
-          "table_stores_default_currency",
-          "table_stores_status",
-          "table_stores_created_by",
-          "table_stores_reviewed_by",
-          "table_stores_reviewed_at",
-          "table_stores_created_at",
-          "table_stores_updated_at",
-          "table_stores_registration_key",
-          "table_stores_activated_at",
-          "table_stores_deactivated_at"
+          "table_billing_statements_id",
+          "table_billing_statements_store_id",
+          "table_billing_statements_customer_id",
+          "table_billing_statements_cycle_month",
+          "table_billing_statements_cutoff_at",
+          "table_billing_statements_payment_date",
+          "table_billing_statements_currency",
+          "table_billing_statements_principal_snapshot",
+          "table_billing_statements_interest_snapshot",
+          "table_billing_statements_total_snapshot",
+          "table_billing_statements_generated_at"
         ],
         "ui": {
-          "x": 1600,
-          "y": 160,
-          "color": "#0d9488"
-        }
-      },
-      "table_store_memberships": {
-        "id": "table_store_memberships",
-        "name": "store_memberships",
-        "logicalName": "Administradores por negocio",
-        "comment": "Permite varios responsables y negocios por usuario; no representa el rol global.",
-        "columnIds": [
-          "table_store_memberships_store_id",
-          "table_store_memberships_user_id",
-          "table_store_memberships_role",
-          "table_store_memberships_status",
-          "table_store_memberships_created_at",
-          "table_store_memberships_updated_at"
-        ],
-        "ui": {
-          "x": 2350,
-          "y": 160,
-          "color": "#2563eb"
-        }
-      },
-      "table_store_defaults": {
-        "id": "table_store_defaults",
-        "name": "store_defaults",
-        "logicalName": "Defaults crediticios por negocio",
-        "comment": "Plantilla para nuevos clientes; no se aplica retroactivamente a condiciones ni contratos existentes.",
-        "columnIds": [
-          "table_store_defaults_store_id",
-          "table_store_defaults_currency",
-          "table_store_defaults_credit_limit",
-          "table_store_defaults_max_installments",
-          "table_store_defaults_cutoff_day",
-          "table_store_defaults_cutoff_time",
-          "table_store_defaults_payment_day",
-          "table_store_defaults_comp_rate_type",
-          "table_store_defaults_comp_rate_value",
-          "table_store_defaults_comp_period_days",
-          "table_store_defaults_comp_capitalization_days",
-          "table_store_defaults_mora_rate_type",
-          "table_store_defaults_mora_rate_value",
-          "table_store_defaults_mora_period_days",
-          "table_store_defaults_mora_capitalization_days",
-          "table_store_defaults_updated_by",
-          "table_store_defaults_updated_at"
-        ],
-        "ui": {
-          "x": 100,
-          "y": 900,
-          "color": "#0d9488"
-        }
-      },
-      "table_customers": {
-        "id": "table_customers",
-        "name": "customer",
-        "logicalName": "Clientes por establecimiento",
-        "comment": "Identidad comercial aislada por tienda. user_id nullable habilita portal mediante vinculación verificada.",
-        "columnIds": [
-          "table_customers_id",
-          "table_customers_store_id",
-          "table_customers_user_id",
-          "table_customers_full_name",
-          "table_customers_document_type",
-          "table_customers_document_number",
-          "table_customers_email",
-          "table_customers_phone",
-          "table_customers_status",
-          "table_customers_created_at",
-          "table_customers_updated_at"
-        ],
-        "ui": {
-          "x": 850,
-          "y": 900,
-          "color": "#0891b2"
+          "x": 681.241255291779,
+          "y": 3078.727890618491,
+          "color": "#d97706"
         }
       },
       "table_credit_conditions": {
@@ -281,40 +207,37 @@
           "table_credit_conditions_cap_validated_at"
         ],
         "ui": {
-          "x": 1600,
-          "y": 900,
+          "x": 348.75876274535267,
+          "y": 822.1315641636459,
           "color": "#0891b2"
         }
       },
-      "table_products_services": {
-        "id": "table_products_services",
-        "name": "product_service",
-        "logicalName": "Catálogo de productos y servicios",
-        "comment": "Sin inventario. Dos precios numéricos y modalidades por artículo; baja lógica.",
+      "table_credit_sale_items": {
+        "id": "table_credit_sale_items",
+        "name": "credit_sale_item",
+        "logicalName": "Detalle histórico vendido",
+        "comment": "Conserva descripción, marca, proveedor, unidad y ambos precios aunque cambie el catálogo.",
         "columnIds": [
-          "table_products_services_id",
-          "table_products_services_store_id",
-          "table_products_services_item_type",
-          "table_products_services_code",
-          "table_products_services_name",
-          "table_products_services_category",
-          "table_products_services_description",
-          "table_products_services_unit",
-          "table_products_services_brand",
-          "table_products_services_supplier",
-          "table_products_services_image_url",
-          "table_products_services_cash_price",
-          "table_products_services_credit_price",
-          "table_products_services_allow_single_payment",
-          "table_products_services_allow_installments",
-          "table_products_services_status",
-          "table_products_services_created_at",
-          "table_products_services_updated_at"
+          "table_credit_sale_items_id",
+          "table_credit_sale_items_store_id",
+          "table_credit_sale_items_sale_id",
+          "table_credit_sale_items_product_id",
+          "table_credit_sale_items_line_number",
+          "table_credit_sale_items_name_snapshot",
+          "table_credit_sale_items_description_snapshot",
+          "table_credit_sale_items_unit_snapshot",
+          "table_credit_sale_items_brand_snapshot",
+          "table_credit_sale_items_supplier_snapshot",
+          "table_credit_sale_items_quantity",
+          "table_credit_sale_items_cash_unit_price",
+          "table_credit_sale_items_credit_unit_price",
+          "table_credit_sale_items_applied_unit_price",
+          "table_credit_sale_items_line_total"
         ],
         "ui": {
-          "x": 2350,
-          "y": 900,
-          "color": "#0d9488"
+          "x": 1913.1538177936754,
+          "y": 1696.0003401928934,
+          "color": "#7c3aed"
         }
       },
       "table_credit_sales": {
@@ -356,37 +279,57 @@
           "table_credit_sales_cap_validated_at"
         ],
         "ui": {
-          "x": 100,
-          "y": 1950,
+          "x": 1159.0891256798238,
+          "y": 1271.2373610952648,
           "color": "#7c3aed"
         }
       },
-      "table_credit_sale_items": {
-        "id": "table_credit_sale_items",
-        "name": "credit_sale_item",
-        "logicalName": "Detalle histórico vendido",
-        "comment": "Conserva descripción, marca, proveedor, unidad y ambos precios aunque cambie el catálogo.",
+      "table_customers": {
+        "id": "table_customers",
+        "name": "customer",
+        "logicalName": "Clientes por establecimiento",
+        "comment": "Identidad comercial aislada por tienda. user_id nullable habilita portal mediante vinculación verificada.",
         "columnIds": [
-          "table_credit_sale_items_id",
-          "table_credit_sale_items_store_id",
-          "table_credit_sale_items_sale_id",
-          "table_credit_sale_items_product_id",
-          "table_credit_sale_items_line_number",
-          "table_credit_sale_items_name_snapshot",
-          "table_credit_sale_items_description_snapshot",
-          "table_credit_sale_items_unit_snapshot",
-          "table_credit_sale_items_brand_snapshot",
-          "table_credit_sale_items_supplier_snapshot",
-          "table_credit_sale_items_quantity",
-          "table_credit_sale_items_cash_unit_price",
-          "table_credit_sale_items_credit_unit_price",
-          "table_credit_sale_items_applied_unit_price",
-          "table_credit_sale_items_line_total"
+          "table_customers_id",
+          "table_customers_store_id",
+          "table_customers_user_id",
+          "table_customers_full_name",
+          "table_customers_document_type",
+          "table_customers_document_number",
+          "table_customers_email",
+          "table_customers_phone",
+          "table_customers_status",
+          "table_customers_created_at",
+          "table_customers_updated_at"
         ],
         "ui": {
-          "x": 850,
-          "y": 1950,
-          "color": "#7c3aed"
+          "x": -7.075111758624189,
+          "y": 2499.827454367777,
+          "color": "#0891b2"
+        }
+      },
+      "table_payment_allocations": {
+        "id": "table_payment_allocations",
+        "name": "payment_allocations",
+        "logicalName": "Imputaciones por obligación y concepto",
+        "comment": "Prelación: mora, compensatorios y capital. Verifica misma tienda, cliente y moneda de cada obligación.",
+        "columnIds": [
+          "table_payment_allocations_id",
+          "table_payment_allocations_store_id",
+          "table_payment_allocations_customer_id",
+          "table_payment_allocations_payment_id",
+          "table_payment_allocations_schedule_id",
+          "table_payment_allocations_concept",
+          "table_payment_allocations_amount",
+          "table_payment_allocations_base_amount",
+          "table_payment_allocations_days_applied",
+          "table_payment_allocations_applied_daily_rate",
+          "table_payment_allocations_created_at"
+        ],
+        "ui": {
+          "x": 1115.8529056857546,
+          "y": 2560.736568353523,
+          "color": "#059669"
         }
       },
       "table_payment_schedule": {
@@ -410,59 +353,9 @@
           "table_payment_schedule_created_at"
         ],
         "ui": {
-          "x": 1600,
-          "y": 1950,
+          "x": 1647.2678094372002,
+          "y": 2662.697254846436,
           "color": "#7c3aed"
-        }
-      },
-      "table_billing_statements": {
-        "id": "table_billing_statements",
-        "name": "payment_statement",
-        "logicalName": "Listados inmutables al corte",
-        "comment": "Snapshot histórico, no saldo maestro. Atrasos actualizados se liquidan aparte; no reescribir el corte por pagos posteriores.",
-        "columnIds": [
-          "table_billing_statements_id",
-          "table_billing_statements_store_id",
-          "table_billing_statements_customer_id",
-          "table_billing_statements_cycle_month",
-          "table_billing_statements_cutoff_at",
-          "table_billing_statements_payment_date",
-          "table_billing_statements_currency",
-          "table_billing_statements_principal_snapshot",
-          "table_billing_statements_interest_snapshot",
-          "table_billing_statements_total_snapshot",
-          "table_billing_statements_generated_at"
-        ],
-        "ui": {
-          "x": 100,
-          "y": 3150,
-          "color": "#d97706"
-        }
-      },
-      "table_billing_statement_items": {
-        "id": "table_billing_statement_items",
-        "name": "statement_item",
-        "logicalName": "Obligaciones incluidas al corte",
-        "comment": "Una referencia por obligación y corte. Atrasos remiten a la obligación original; no crean deuda adicional.",
-        "columnIds": [
-          "table_billing_statement_items_id",
-          "table_billing_statement_items_store_id",
-          "table_billing_statement_items_customer_id",
-          "table_billing_statement_items_statement_id",
-          "table_billing_statement_items_schedule_id",
-          "table_billing_statement_items_item_kind",
-          "table_billing_statement_items_due_date_snapshot",
-          "table_billing_statement_items_calculation_days",
-          "table_billing_statement_items_principal_snapshot",
-          "table_billing_statement_items_ordinary_interest_snapshot",
-          "table_billing_statement_items_total_snapshot",
-          "table_billing_statement_items_comp_ted_snapshot",
-          "table_billing_statement_items_mora_ted_snapshot"
-        ],
-        "ui": {
-          "x": 850,
-          "y": 3150,
-          "color": "#d97706"
         }
       },
       "table_payments": {
@@ -485,33 +378,61 @@
           "table_payments_created_at"
         ],
         "ui": {
-          "x": 1600,
-          "y": 3150,
+          "x": 537.6228256991093,
+          "y": 2514.4608188611824,
           "color": "#059669"
         }
       },
-      "table_payment_allocations": {
-        "id": "table_payment_allocations",
-        "name": "payment_allocations",
-        "logicalName": "Imputaciones por obligación y concepto",
-        "comment": "Prelación: mora, compensatorios y capital. Verifica misma tienda, cliente y moneda de cada obligación.",
+      "table_products_services": {
+        "id": "table_products_services",
+        "name": "product_service",
+        "logicalName": "Catálogo de productos y servicios",
+        "comment": "Sin inventario. Dos precios numéricos y modalidades por artículo; baja lógica.",
         "columnIds": [
-          "table_payment_allocations_id",
-          "table_payment_allocations_store_id",
-          "table_payment_allocations_customer_id",
-          "table_payment_allocations_payment_id",
-          "table_payment_allocations_schedule_id",
-          "table_payment_allocations_concept",
-          "table_payment_allocations_amount",
-          "table_payment_allocations_base_amount",
-          "table_payment_allocations_days_applied",
-          "table_payment_allocations_applied_daily_rate",
-          "table_payment_allocations_created_at"
+          "table_products_services_id",
+          "table_products_services_store_id",
+          "table_products_services_item_type",
+          "table_products_services_code",
+          "table_products_services_name",
+          "table_products_services_category",
+          "table_products_services_description",
+          "table_products_services_unit",
+          "table_products_services_brand",
+          "table_products_services_supplier",
+          "table_products_services_image_url",
+          "table_products_services_cash_price",
+          "table_products_services_credit_price",
+          "table_products_services_allow_single_payment",
+          "table_products_services_allow_installments",
+          "table_products_services_status",
+          "table_products_services_created_at",
+          "table_products_services_updated_at"
         ],
         "ui": {
-          "x": 2350,
-          "y": 3150,
-          "color": "#059669"
+          "x": 1442.4871339451756,
+          "y": 2071.278389094782,
+          "color": "#0d9488"
+        }
+      },
+      "table_profiles": {
+        "id": "table_profiles",
+        "name": "user",
+        "logicalName": "Perfiles de usuario",
+        "comment": "Sin store_id: administrador global independiente de tiendas. Rol global controlado exclusivamente por el servidor.",
+        "columnIds": [
+          "table_profiles_user_id",
+          "table_profiles_first_name",
+          "table_profiles_last_name",
+          "table_profiles_phone",
+          "table_profiles_is_global_admin",
+          "table_profiles_status",
+          "table_profiles_created_at",
+          "table_profiles_updated_at"
+        ],
+        "ui": {
+          "x": -221.25864849106978,
+          "y": 2080.57074489355,
+          "color": "#2563eb"
         }
       },
       "table_rate_cap": {
@@ -533,13 +454,100 @@
           "table_rate_cap_created_at"
         ],
         "ui": {
-          "x": 2350,
-          "y": 1950,
+          "x": 605.6288653278181,
+          "y": 1522.887669498628,
           "color": "#dc2626"
+        }
+      },
+      "table_store_defaults": {
+        "id": "table_store_defaults",
+        "name": "store_defaults",
+        "logicalName": "Defaults crediticios por negocio",
+        "comment": "Plantilla para nuevos clientes; no se aplica retroactivamente a condiciones ni contratos existentes.",
+        "columnIds": [
+          "table_store_defaults_store_id",
+          "table_store_defaults_currency",
+          "table_store_defaults_credit_limit",
+          "table_store_defaults_max_installments",
+          "table_store_defaults_cutoff_day",
+          "table_store_defaults_cutoff_time",
+          "table_store_defaults_payment_day",
+          "table_store_defaults_comp_rate_type",
+          "table_store_defaults_comp_rate_value",
+          "table_store_defaults_comp_period_days",
+          "table_store_defaults_comp_capitalization_days",
+          "table_store_defaults_mora_rate_type",
+          "table_store_defaults_mora_rate_value",
+          "table_store_defaults_mora_period_days",
+          "table_store_defaults_mora_capitalization_days",
+          "table_store_defaults_updated_by",
+          "table_store_defaults_updated_at"
+        ],
+        "ui": {
+          "x": 258.71600092181893,
+          "y": 1982.4132968510025,
+          "color": "#0d9488"
+        }
+      },
+      "table_store_memberships": {
+        "id": "table_store_memberships",
+        "name": "store_memberships",
+        "logicalName": "Administradores por negocio",
+        "comment": "Permite varios responsables y negocios por usuario; no representa el rol global.",
+        "columnIds": [
+          "table_store_memberships_store_id",
+          "table_store_memberships_user_id",
+          "table_store_memberships_role",
+          "table_store_memberships_status",
+          "table_store_memberships_created_at",
+          "table_store_memberships_updated_at"
+        ],
+        "ui": {
+          "x": 125.90356260947914,
+          "y": 1537.0063799134118,
+          "color": "#2563eb"
+        }
+      },
+      "table_stores": {
+        "id": "table_stores",
+        "name": "store",
+        "logicalName": "Establecimientos",
+        "comment": "Alta pública pendiente; revisión global. Baja lógica conserva historia.",
+        "columnIds": [
+          "table_stores_id",
+          "table_stores_commercial_name",
+          "table_stores_legal_name",
+          "table_stores_ruc",
+          "table_stores_business_type",
+          "table_stores_phone",
+          "table_stores_address",
+          "table_stores_default_currency",
+          "table_stores_status",
+          "table_stores_created_by",
+          "table_stores_reviewed_by",
+          "table_stores_reviewed_at",
+          "table_stores_created_at",
+          "table_stores_updated_at",
+          "table_stores_registration_key",
+          "table_stores_activated_at",
+          "table_stores_deactivated_at"
+        ],
+        "ui": {
+          "x": 856.121143472142,
+          "y": 2022.8062133756598,
+          "color": "#0d9488"
         }
       }
     },
     "tableColumnEntities": {
+      "table_auth_users_email": {
+        "id": "table_auth_users_email",
+        "tableId": "table_auth_users",
+        "name": "email",
+        "comment": "Gestionado por Supabase Auth",
+        "dataType": "varchar(255)",
+        "options": 12
+      },
       "table_auth_users_id": {
         "id": "table_auth_users_id",
         "tableId": "table_auth_users",
@@ -547,461 +555,249 @@
         "dataType": "uuid",
         "options": 10
       },
-      "table_auth_users_email": {
-        "id": "table_auth_users_email",
-        "tableId": "table_auth_users",
-        "name": "email",
-        "dataType": "varchar(255)",
-        "options": 12,
-        "comment": "Gestionado por Supabase Auth"
+      "table_billing_statement_items_calculation_days": {
+        "id": "table_billing_statement_items_calculation_days",
+        "tableId": "table_billing_statement_items",
+        "name": "calculation_days",
+        "dataType": "integer",
+        "options": 8
       },
-      "table_profiles_user_id": {
-        "id": "table_profiles_user_id",
-        "tableId": "table_profiles",
-        "name": "user_id",
+      "table_billing_statement_items_comp_ted_snapshot": {
+        "id": "table_billing_statement_items_comp_ted_snapshot",
+        "tableId": "table_billing_statement_items",
+        "name": "comp_ted_snapshot",
+        "dataType": "numeric(30,20)",
+        "options": 8
+      },
+      "table_billing_statement_items_customer_id": {
+        "id": "table_billing_statement_items_customer_id",
+        "tableId": "table_billing_statement_items",
+        "name": "customer_id",
         "dataType": "uuid",
-        "options": 10
-      },
-      "table_profiles_first_name": {
-        "id": "table_profiles_first_name",
-        "tableId": "table_profiles",
-        "name": "first_name",
-        "dataType": "varchar(120)",
         "options": 8
       },
-      "table_profiles_last_name": {
-        "id": "table_profiles_last_name",
-        "tableId": "table_profiles",
-        "name": "last_name",
-        "dataType": "varchar(120)",
+      "table_billing_statement_items_due_date_snapshot": {
+        "id": "table_billing_statement_items_due_date_snapshot",
+        "tableId": "table_billing_statement_items",
+        "name": "due_date_snapshot",
+        "dataType": "date",
         "options": 8
       },
-      "table_profiles_phone": {
-        "id": "table_profiles_phone",
-        "tableId": "table_profiles",
-        "name": "phone",
-        "dataType": "varchar(20)",
-        "options": 0
-      },
-      "table_profiles_is_global_admin": {
-        "id": "table_profiles_is_global_admin",
-        "tableId": "table_profiles",
-        "name": "is_global_admin",
-        "dataType": "boolean",
-        "options": 8,
-        "comment": "Solo administración interna",
-        "default": "false"
-      },
-      "table_profiles_status": {
-        "id": "table_profiles_status",
-        "tableId": "table_profiles",
-        "name": "status",
-        "dataType": "varchar(12)",
-        "options": 8,
-        "comment": "ACTIVE o INACTIVE",
-        "default": "'ACTIVE'"
-      },
-      "table_profiles_created_at": {
-        "id": "table_profiles_created_at",
-        "tableId": "table_profiles",
-        "name": "created_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_profiles_updated_at": {
-        "id": "table_profiles_updated_at",
-        "tableId": "table_profiles",
-        "name": "updated_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_stores_id": {
-        "id": "table_stores_id",
-        "tableId": "table_stores",
+      "table_billing_statement_items_id": {
+        "id": "table_billing_statement_items_id",
+        "tableId": "table_billing_statement_items",
         "name": "id",
         "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
+        "default": "gen_random_uuid()",
+        "options": 10
       },
-      "table_stores_commercial_name": {
-        "id": "table_stores_commercial_name",
-        "tableId": "table_stores",
-        "name": "commercial_name",
-        "dataType": "varchar(120)",
+      "table_billing_statement_items_item_kind": {
+        "id": "table_billing_statement_items_item_kind",
+        "tableId": "table_billing_statement_items",
+        "name": "item_kind",
+        "comment": "CURRENT o ARREARS",
+        "dataType": "varchar(12)",
         "options": 8
       },
-      "table_stores_legal_name": {
-        "id": "table_stores_legal_name",
-        "tableId": "table_stores",
-        "name": "legal_name",
-        "dataType": "varchar(160)",
-        "options": 0
-      },
-      "table_stores_ruc": {
-        "id": "table_stores_ruc",
-        "tableId": "table_stores",
-        "name": "ruc",
-        "dataType": "char(11)",
-        "options": 4,
-        "comment": "NULL si no se informó; no cadena vacía"
-      },
-      "table_stores_business_type": {
-        "id": "table_stores_business_type",
-        "tableId": "table_stores",
-        "name": "business_type",
-        "dataType": "varchar(80)",
+      "table_billing_statement_items_mora_ted_snapshot": {
+        "id": "table_billing_statement_items_mora_ted_snapshot",
+        "tableId": "table_billing_statement_items",
+        "name": "mora_ted_snapshot",
+        "dataType": "numeric(30,20)",
         "options": 8
       },
-      "table_stores_phone": {
-        "id": "table_stores_phone",
-        "tableId": "table_stores",
-        "name": "phone",
-        "dataType": "varchar(20)",
+      "table_billing_statement_items_ordinary_interest_snapshot": {
+        "id": "table_billing_statement_items_ordinary_interest_snapshot",
+        "tableId": "table_billing_statement_items",
+        "name": "ordinary_interest_snapshot",
+        "dataType": "numeric(18,2)",
         "options": 8
       },
-      "table_stores_address": {
-        "id": "table_stores_address",
-        "tableId": "table_stores",
-        "name": "address",
-        "dataType": "varchar(240)",
-        "options": 0
+      "table_billing_statement_items_principal_snapshot": {
+        "id": "table_billing_statement_items_principal_snapshot",
+        "tableId": "table_billing_statement_items",
+        "name": "principal_snapshot",
+        "dataType": "numeric(18,2)",
+        "options": 8
       },
-      "table_stores_default_currency": {
-        "id": "table_stores_default_currency",
-        "tableId": "table_stores",
-        "name": "default_currency",
+      "table_billing_statement_items_schedule_id": {
+        "id": "table_billing_statement_items_schedule_id",
+        "tableId": "table_billing_statement_items",
+        "name": "schedule_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_billing_statement_items_statement_id": {
+        "id": "table_billing_statement_items_statement_id",
+        "tableId": "table_billing_statement_items",
+        "name": "statement_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_billing_statement_items_store_id": {
+        "id": "table_billing_statement_items_store_id",
+        "tableId": "table_billing_statement_items",
+        "name": "store_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_billing_statement_items_total_snapshot": {
+        "id": "table_billing_statement_items_total_snapshot",
+        "tableId": "table_billing_statement_items",
+        "name": "total_snapshot",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_billing_statements_currency": {
+        "id": "table_billing_statements_currency",
+        "tableId": "table_billing_statements",
+        "name": "currency",
         "dataType": "char(3)",
-        "options": 8,
-        "comment": "PEN o USD",
-        "default": "'PEN'"
+        "options": 8
       },
-      "table_stores_status": {
-        "id": "table_stores_status",
-        "tableId": "table_stores",
-        "name": "status",
-        "dataType": "varchar(20)",
-        "options": 8,
-        "comment": "PENDING_APPROVAL, ACTIVE o INACTIVE",
-        "default": "'PENDING_APPROVAL'"
+      "table_billing_statements_customer_id": {
+        "id": "table_billing_statements_customer_id",
+        "tableId": "table_billing_statements",
+        "name": "customer_id",
+        "dataType": "uuid",
+        "options": 8
       },
-      "table_stores_created_by": {
-        "id": "table_stores_created_by",
-        "tableId": "table_stores",
+      "table_billing_statements_cutoff_at": {
+        "id": "table_billing_statements_cutoff_at",
+        "tableId": "table_billing_statements",
+        "name": "cutoff_at",
+        "dataType": "timestamptz",
+        "options": 8
+      },
+      "table_billing_statements_cycle_month": {
+        "id": "table_billing_statements_cycle_month",
+        "tableId": "table_billing_statements",
+        "name": "cycle_month",
+        "comment": "Primer día del mes del corte",
+        "dataType": "date",
+        "options": 8
+      },
+      "table_billing_statements_generated_at": {
+        "id": "table_billing_statements_generated_at",
+        "tableId": "table_billing_statements",
+        "name": "generated_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_billing_statements_id": {
+        "id": "table_billing_statements_id",
+        "tableId": "table_billing_statements",
+        "name": "id",
+        "dataType": "uuid",
+        "default": "gen_random_uuid()",
+        "options": 10
+      },
+      "table_billing_statements_interest_snapshot": {
+        "id": "table_billing_statements_interest_snapshot",
+        "tableId": "table_billing_statements",
+        "name": "interest_snapshot",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_billing_statements_payment_date": {
+        "id": "table_billing_statements_payment_date",
+        "tableId": "table_billing_statements",
+        "name": "payment_date",
+        "dataType": "date",
+        "options": 8
+      },
+      "table_billing_statements_principal_snapshot": {
+        "id": "table_billing_statements_principal_snapshot",
+        "tableId": "table_billing_statements",
+        "name": "principal_snapshot",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_billing_statements_store_id": {
+        "id": "table_billing_statements_store_id",
+        "tableId": "table_billing_statements",
+        "name": "store_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_billing_statements_total_snapshot": {
+        "id": "table_billing_statements_total_snapshot",
+        "tableId": "table_billing_statements",
+        "name": "total_snapshot",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_credit_conditions_cap_validated_at": {
+        "id": "table_credit_conditions_cap_validated_at",
+        "tableId": "table_credit_conditions",
+        "name": "cap_validated_at",
+        "comment": "Instante de validación; fecha local America/Lima dentro de vigencia",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_credit_conditions_comp_capitalization_days": {
+        "id": "table_credit_conditions_comp_capitalization_days",
+        "tableId": "table_credit_conditions",
+        "name": "comp_capitalization_days",
+        "comment": "Solo nominal; NULL para efectiva",
+        "dataType": "smallint",
+        "options": 0
+      },
+      "table_credit_conditions_comp_period_days": {
+        "id": "table_credit_conditions_comp_period_days",
+        "tableId": "table_credit_conditions",
+        "name": "comp_period_days",
+        "comment": "1,30,60,90,120,180,360",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_credit_conditions_comp_rate_type": {
+        "id": "table_credit_conditions_comp_rate_type",
+        "tableId": "table_credit_conditions",
+        "name": "comp_rate_type",
+        "comment": "NOMINAL o EFFECTIVE",
+        "dataType": "varchar(10)",
+        "options": 8
+      },
+      "table_credit_conditions_comp_rate_value": {
+        "id": "table_credit_conditions_comp_rate_value",
+        "tableId": "table_credit_conditions",
+        "name": "comp_rate_value",
+        "comment": "Fracción original; 24% = 0.24",
+        "dataType": "numeric(24,16)",
+        "options": 8
+      },
+      "table_credit_conditions_created_at": {
+        "id": "table_credit_conditions_created_at",
+        "tableId": "table_credit_conditions",
+        "name": "created_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_credit_conditions_created_by": {
+        "id": "table_credit_conditions_created_by",
+        "tableId": "table_credit_conditions",
         "name": "created_by",
         "dataType": "uuid",
         "options": 8
       },
-      "table_stores_reviewed_by": {
-        "id": "table_stores_reviewed_by",
-        "tableId": "table_stores",
-        "name": "reviewed_by",
-        "dataType": "uuid",
-        "options": 0,
-        "comment": "Administrador global que decide"
-      },
-      "table_stores_reviewed_at": {
-        "id": "table_stores_reviewed_at",
-        "tableId": "table_stores",
-        "name": "reviewed_at",
-        "dataType": "timestamptz",
-        "options": 0
-      },
-      "table_stores_created_at": {
-        "id": "table_stores_created_at",
-        "tableId": "table_stores",
-        "name": "created_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_stores_updated_at": {
-        "id": "table_stores_updated_at",
-        "tableId": "table_stores",
-        "name": "updated_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_store_memberships_store_id": {
-        "id": "table_store_memberships_store_id",
-        "tableId": "table_store_memberships",
-        "name": "store_id",
-        "dataType": "uuid",
-        "options": 10
-      },
-      "table_store_memberships_user_id": {
-        "id": "table_store_memberships_user_id",
-        "tableId": "table_store_memberships",
-        "name": "user_id",
-        "dataType": "uuid",
-        "options": 10
-      },
-      "table_store_memberships_role": {
-        "id": "table_store_memberships_role",
-        "tableId": "table_store_memberships",
-        "name": "role",
-        "dataType": "varchar(20)",
-        "options": 8,
-        "comment": "STORE_ADMIN (MERCHANT en requisitos)",
-        "default": "'STORE_ADMIN'"
-      },
-      "table_store_memberships_status": {
-        "id": "table_store_memberships_status",
-        "tableId": "table_store_memberships",
-        "name": "status",
-        "dataType": "varchar(12)",
-        "options": 8,
-        "comment": "PENDING, ACTIVE o INACTIVE"
-      },
-      "table_store_memberships_created_at": {
-        "id": "table_store_memberships_created_at",
-        "tableId": "table_store_memberships",
-        "name": "created_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_store_memberships_updated_at": {
-        "id": "table_store_memberships_updated_at",
-        "tableId": "table_store_memberships",
-        "name": "updated_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_store_defaults_store_id": {
-        "id": "table_store_defaults_store_id",
-        "tableId": "table_store_defaults",
-        "name": "store_id",
-        "dataType": "uuid",
-        "options": 10
-      },
-      "table_store_defaults_currency": {
-        "id": "table_store_defaults_currency",
-        "tableId": "table_store_defaults",
-        "name": "currency",
-        "dataType": "char(3)",
-        "options": 8,
-        "comment": "PEN o USD"
-      },
-      "table_store_defaults_credit_limit": {
-        "id": "table_store_defaults_credit_limit",
-        "tableId": "table_store_defaults",
+      "table_credit_conditions_credit_limit": {
+        "id": "table_credit_conditions_credit_limit",
+        "tableId": "table_credit_conditions",
         "name": "credit_limit",
+        "comment": "Mayor que cero",
         "dataType": "numeric(18,2)",
-        "options": 8,
-        "comment": "Mayor que cero"
-      },
-      "table_store_defaults_max_installments": {
-        "id": "table_store_defaults_max_installments",
-        "tableId": "table_store_defaults",
-        "name": "max_installments",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "Entero positivo"
-      },
-      "table_store_defaults_cutoff_day": {
-        "id": "table_store_defaults_cutoff_day",
-        "tableId": "table_store_defaults",
-        "name": "cutoff_day",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "1 a 31; limitar a último día real del mes"
-      },
-      "table_store_defaults_cutoff_time": {
-        "id": "table_store_defaults_cutoff_time",
-        "tableId": "table_store_defaults",
-        "name": "cutoff_time",
-        "dataType": "time",
-        "options": 8,
-        "comment": "Hora local America/Lima"
-      },
-      "table_store_defaults_payment_day": {
-        "id": "table_store_defaults_payment_day",
-        "tableId": "table_store_defaults",
-        "name": "payment_day",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "1 a 31; distinto al corte"
-      },
-      "table_store_defaults_comp_rate_type": {
-        "id": "table_store_defaults_comp_rate_type",
-        "tableId": "table_store_defaults",
-        "name": "comp_rate_type",
-        "dataType": "varchar(10)",
-        "options": 8,
-        "comment": "NOMINAL o EFFECTIVE"
-      },
-      "table_store_defaults_comp_rate_value": {
-        "id": "table_store_defaults_comp_rate_value",
-        "tableId": "table_store_defaults",
-        "name": "comp_rate_value",
-        "dataType": "numeric(24,16)",
-        "options": 8,
-        "comment": "Fracción original; 24% = 0.24"
-      },
-      "table_store_defaults_comp_period_days": {
-        "id": "table_store_defaults_comp_period_days",
-        "tableId": "table_store_defaults",
-        "name": "comp_period_days",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "1,30,60,90,120,180,360"
-      },
-      "table_store_defaults_comp_capitalization_days": {
-        "id": "table_store_defaults_comp_capitalization_days",
-        "tableId": "table_store_defaults",
-        "name": "comp_capitalization_days",
-        "dataType": "smallint",
-        "options": 0,
-        "comment": "Solo nominal; NULL para efectiva"
-      },
-      "table_store_defaults_mora_rate_type": {
-        "id": "table_store_defaults_mora_rate_type",
-        "tableId": "table_store_defaults",
-        "name": "mora_rate_type",
-        "dataType": "varchar(10)",
-        "options": 8,
-        "comment": "NOMINAL o EFFECTIVE"
-      },
-      "table_store_defaults_mora_rate_value": {
-        "id": "table_store_defaults_mora_rate_value",
-        "tableId": "table_store_defaults",
-        "name": "mora_rate_value",
-        "dataType": "numeric(24,16)",
-        "options": 8,
-        "comment": "Fracción original, independiente de compensatoria"
-      },
-      "table_store_defaults_mora_period_days": {
-        "id": "table_store_defaults_mora_period_days",
-        "tableId": "table_store_defaults",
-        "name": "mora_period_days",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "1,30,60,90,120,180,360"
-      },
-      "table_store_defaults_mora_capitalization_days": {
-        "id": "table_store_defaults_mora_capitalization_days",
-        "tableId": "table_store_defaults",
-        "name": "mora_capitalization_days",
-        "dataType": "smallint",
-        "options": 0,
-        "comment": "Solo nominal; NULL para efectiva"
-      },
-      "table_store_defaults_updated_by": {
-        "id": "table_store_defaults_updated_by",
-        "tableId": "table_store_defaults",
-        "name": "updated_by",
-        "dataType": "uuid",
         "options": 8
       },
-      "table_store_defaults_updated_at": {
-        "id": "table_store_defaults_updated_at",
-        "tableId": "table_store_defaults",
-        "name": "updated_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_customers_id": {
-        "id": "table_customers_id",
-        "tableId": "table_customers",
-        "name": "id",
-        "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
-      },
-      "table_customers_store_id": {
-        "id": "table_customers_store_id",
-        "tableId": "table_customers",
-        "name": "store_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_customers_user_id": {
-        "id": "table_customers_user_id",
-        "tableId": "table_customers",
-        "name": "user_id",
-        "dataType": "uuid",
-        "options": 0,
-        "comment": "Solo tras invitación o verificación; nunca solo por correo"
-      },
-      "table_customers_full_name": {
-        "id": "table_customers_full_name",
-        "tableId": "table_customers",
-        "name": "full_name",
-        "dataType": "varchar(120)",
-        "options": 8
-      },
-      "table_customers_document_type": {
-        "id": "table_customers_document_type",
-        "tableId": "table_customers",
-        "name": "document_type",
-        "dataType": "varchar(12)",
-        "options": 8,
-        "comment": "DNI, RUC u otro admitido"
-      },
-      "table_customers_document_number": {
-        "id": "table_customers_document_number",
-        "tableId": "table_customers",
-        "name": "document_number",
-        "dataType": "varchar(20)",
-        "options": 8
-      },
-      "table_customers_email": {
-        "id": "table_customers_email",
-        "tableId": "table_customers",
-        "name": "email",
-        "dataType": "varchar(255)",
-        "options": 0
-      },
-      "table_customers_phone": {
-        "id": "table_customers_phone",
-        "tableId": "table_customers",
-        "name": "phone",
-        "dataType": "varchar(20)",
-        "options": 0
-      },
-      "table_customers_status": {
-        "id": "table_customers_status",
-        "tableId": "table_customers",
-        "name": "status",
-        "dataType": "varchar(12)",
-        "options": 8,
-        "comment": "ACTIVE o INACTIVE",
-        "default": "'ACTIVE'"
-      },
-      "table_customers_created_at": {
-        "id": "table_customers_created_at",
-        "tableId": "table_customers",
-        "name": "created_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_customers_updated_at": {
-        "id": "table_customers_updated_at",
-        "tableId": "table_customers",
-        "name": "updated_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_credit_conditions_id": {
-        "id": "table_credit_conditions_id",
+      "table_credit_conditions_currency": {
+        "id": "table_credit_conditions_currency",
         "tableId": "table_credit_conditions",
-        "name": "id",
-        "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
-      },
-      "table_credit_conditions_store_id": {
-        "id": "table_credit_conditions_store_id",
-        "tableId": "table_credit_conditions",
-        "name": "store_id",
-        "dataType": "uuid",
+        "name": "currency",
+        "comment": "PEN o USD",
+        "dataType": "char(3)",
         "options": 8
       },
       "table_credit_conditions_customer_id": {
@@ -1011,13 +807,92 @@
         "dataType": "uuid",
         "options": 8
       },
-      "table_credit_conditions_version": {
-        "id": "table_credit_conditions_version",
+      "table_credit_conditions_cutoff_day": {
+        "id": "table_credit_conditions_cutoff_day",
         "tableId": "table_credit_conditions",
-        "name": "version",
-        "dataType": "integer",
-        "options": 8,
-        "comment": "Secuencia por cliente"
+        "name": "cutoff_day",
+        "comment": "1 a 31; limitar a último día real del mes",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_credit_conditions_cutoff_time": {
+        "id": "table_credit_conditions_cutoff_time",
+        "tableId": "table_credit_conditions",
+        "name": "cutoff_time",
+        "comment": "Hora local America/Lima",
+        "dataType": "time",
+        "options": 8
+      },
+      "table_credit_conditions_id": {
+        "id": "table_credit_conditions_id",
+        "tableId": "table_credit_conditions",
+        "name": "id",
+        "dataType": "uuid",
+        "default": "gen_random_uuid()",
+        "options": 10
+      },
+      "table_credit_conditions_max_installments": {
+        "id": "table_credit_conditions_max_installments",
+        "tableId": "table_credit_conditions",
+        "name": "max_installments",
+        "comment": "Entero positivo",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_credit_conditions_mora_capitalization_days": {
+        "id": "table_credit_conditions_mora_capitalization_days",
+        "tableId": "table_credit_conditions",
+        "name": "mora_capitalization_days",
+        "comment": "Solo nominal; NULL para efectiva",
+        "dataType": "smallint",
+        "options": 0
+      },
+      "table_credit_conditions_mora_period_days": {
+        "id": "table_credit_conditions_mora_period_days",
+        "tableId": "table_credit_conditions",
+        "name": "mora_period_days",
+        "comment": "1,30,60,90,120,180,360",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_credit_conditions_mora_rate_type": {
+        "id": "table_credit_conditions_mora_rate_type",
+        "tableId": "table_credit_conditions",
+        "name": "mora_rate_type",
+        "comment": "NOMINAL o EFFECTIVE",
+        "dataType": "varchar(10)",
+        "options": 8
+      },
+      "table_credit_conditions_mora_rate_value": {
+        "id": "table_credit_conditions_mora_rate_value",
+        "tableId": "table_credit_conditions",
+        "name": "mora_rate_value",
+        "comment": "Fracción original, independiente de compensatoria",
+        "dataType": "numeric(24,16)",
+        "options": 8
+      },
+      "table_credit_conditions_payment_day": {
+        "id": "table_credit_conditions_payment_day",
+        "tableId": "table_credit_conditions",
+        "name": "payment_day",
+        "comment": "1 a 31; distinto al corte",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_credit_conditions_rate_cap_id": {
+        "id": "table_credit_conditions_rate_cap_id",
+        "tableId": "table_credit_conditions",
+        "name": "rate_cap_id",
+        "comment": "Tope histórico con el que se validaron las tasas",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_credit_conditions_store_id": {
+        "id": "table_credit_conditions_store_id",
+        "tableId": "table_credit_conditions",
+        "name": "store_id",
+        "dataType": "uuid",
+        "options": 8
       },
       "table_credit_conditions_valid_from": {
         "id": "table_credit_conditions_valid_from",
@@ -1030,369 +905,123 @@
         "id": "table_credit_conditions_valid_until",
         "tableId": "table_credit_conditions",
         "name": "valid_until",
+        "comment": "Solo cierre de vigencia; NULL = vigente",
         "dataType": "timestamptz",
-        "options": 0,
-        "comment": "Solo cierre de vigencia; NULL = vigente"
-      },
-      "table_credit_conditions_currency": {
-        "id": "table_credit_conditions_currency",
-        "tableId": "table_credit_conditions",
-        "name": "currency",
-        "dataType": "char(3)",
-        "options": 8,
-        "comment": "PEN o USD"
-      },
-      "table_credit_conditions_credit_limit": {
-        "id": "table_credit_conditions_credit_limit",
-        "tableId": "table_credit_conditions",
-        "name": "credit_limit",
-        "dataType": "numeric(18,2)",
-        "options": 8,
-        "comment": "Mayor que cero"
-      },
-      "table_credit_conditions_max_installments": {
-        "id": "table_credit_conditions_max_installments",
-        "tableId": "table_credit_conditions",
-        "name": "max_installments",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "Entero positivo"
-      },
-      "table_credit_conditions_cutoff_day": {
-        "id": "table_credit_conditions_cutoff_day",
-        "tableId": "table_credit_conditions",
-        "name": "cutoff_day",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "1 a 31; limitar a último día real del mes"
-      },
-      "table_credit_conditions_cutoff_time": {
-        "id": "table_credit_conditions_cutoff_time",
-        "tableId": "table_credit_conditions",
-        "name": "cutoff_time",
-        "dataType": "time",
-        "options": 8,
-        "comment": "Hora local America/Lima"
-      },
-      "table_credit_conditions_payment_day": {
-        "id": "table_credit_conditions_payment_day",
-        "tableId": "table_credit_conditions",
-        "name": "payment_day",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "1 a 31; distinto al corte"
-      },
-      "table_credit_conditions_comp_rate_type": {
-        "id": "table_credit_conditions_comp_rate_type",
-        "tableId": "table_credit_conditions",
-        "name": "comp_rate_type",
-        "dataType": "varchar(10)",
-        "options": 8,
-        "comment": "NOMINAL o EFFECTIVE"
-      },
-      "table_credit_conditions_comp_rate_value": {
-        "id": "table_credit_conditions_comp_rate_value",
-        "tableId": "table_credit_conditions",
-        "name": "comp_rate_value",
-        "dataType": "numeric(24,16)",
-        "options": 8,
-        "comment": "Fracción original; 24% = 0.24"
-      },
-      "table_credit_conditions_comp_period_days": {
-        "id": "table_credit_conditions_comp_period_days",
-        "tableId": "table_credit_conditions",
-        "name": "comp_period_days",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "1,30,60,90,120,180,360"
-      },
-      "table_credit_conditions_comp_capitalization_days": {
-        "id": "table_credit_conditions_comp_capitalization_days",
-        "tableId": "table_credit_conditions",
-        "name": "comp_capitalization_days",
-        "dataType": "smallint",
-        "options": 0,
-        "comment": "Solo nominal; NULL para efectiva"
-      },
-      "table_credit_conditions_mora_rate_type": {
-        "id": "table_credit_conditions_mora_rate_type",
-        "tableId": "table_credit_conditions",
-        "name": "mora_rate_type",
-        "dataType": "varchar(10)",
-        "options": 8,
-        "comment": "NOMINAL o EFFECTIVE"
-      },
-      "table_credit_conditions_mora_rate_value": {
-        "id": "table_credit_conditions_mora_rate_value",
-        "tableId": "table_credit_conditions",
-        "name": "mora_rate_value",
-        "dataType": "numeric(24,16)",
-        "options": 8,
-        "comment": "Fracción original, independiente de compensatoria"
-      },
-      "table_credit_conditions_mora_period_days": {
-        "id": "table_credit_conditions_mora_period_days",
-        "tableId": "table_credit_conditions",
-        "name": "mora_period_days",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "1,30,60,90,120,180,360"
-      },
-      "table_credit_conditions_mora_capitalization_days": {
-        "id": "table_credit_conditions_mora_capitalization_days",
-        "tableId": "table_credit_conditions",
-        "name": "mora_capitalization_days",
-        "dataType": "smallint",
-        "options": 0,
-        "comment": "Solo nominal; NULL para efectiva"
-      },
-      "table_credit_conditions_created_by": {
-        "id": "table_credit_conditions_created_by",
-        "tableId": "table_credit_conditions",
-        "name": "created_by",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_credit_conditions_created_at": {
-        "id": "table_credit_conditions_created_at",
-        "tableId": "table_credit_conditions",
-        "name": "created_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_products_services_id": {
-        "id": "table_products_services_id",
-        "tableId": "table_products_services",
-        "name": "id",
-        "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
-      },
-      "table_products_services_store_id": {
-        "id": "table_products_services_store_id",
-        "tableId": "table_products_services",
-        "name": "store_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_products_services_item_type": {
-        "id": "table_products_services_item_type",
-        "tableId": "table_products_services",
-        "name": "item_type",
-        "dataType": "varchar(10)",
-        "options": 8,
-        "comment": "PRODUCT o SERVICE"
-      },
-      "table_products_services_code": {
-        "id": "table_products_services_code",
-        "tableId": "table_products_services",
-        "name": "code",
-        "dataType": "varchar(40)",
         "options": 0
       },
-      "table_products_services_name": {
-        "id": "table_products_services_name",
-        "tableId": "table_products_services",
-        "name": "name",
+      "table_credit_conditions_version": {
+        "id": "table_credit_conditions_version",
+        "tableId": "table_credit_conditions",
+        "name": "version",
+        "comment": "Secuencia por cliente",
+        "dataType": "integer",
+        "options": 8
+      },
+      "table_credit_sale_items_applied_unit_price": {
+        "id": "table_credit_sale_items_applied_unit_price",
+        "tableId": "table_credit_sale_items",
+        "name": "applied_unit_price",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_credit_sale_items_brand_snapshot": {
+        "id": "table_credit_sale_items_brand_snapshot",
+        "tableId": "table_credit_sale_items",
+        "name": "brand_snapshot",
+        "dataType": "varchar(80)",
+        "options": 0
+      },
+      "table_credit_sale_items_cash_unit_price": {
+        "id": "table_credit_sale_items_cash_unit_price",
+        "tableId": "table_credit_sale_items",
+        "name": "cash_unit_price",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_credit_sale_items_credit_unit_price": {
+        "id": "table_credit_sale_items_credit_unit_price",
+        "tableId": "table_credit_sale_items",
+        "name": "credit_unit_price",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_credit_sale_items_description_snapshot": {
+        "id": "table_credit_sale_items_description_snapshot",
+        "tableId": "table_credit_sale_items",
+        "name": "description_snapshot",
+        "dataType": "text",
+        "options": 0
+      },
+      "table_credit_sale_items_id": {
+        "id": "table_credit_sale_items_id",
+        "tableId": "table_credit_sale_items",
+        "name": "id",
+        "dataType": "uuid",
+        "default": "gen_random_uuid()",
+        "options": 10
+      },
+      "table_credit_sale_items_line_number": {
+        "id": "table_credit_sale_items_line_number",
+        "tableId": "table_credit_sale_items",
+        "name": "line_number",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_credit_sale_items_line_total": {
+        "id": "table_credit_sale_items_line_total",
+        "tableId": "table_credit_sale_items",
+        "name": "line_total",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_credit_sale_items_name_snapshot": {
+        "id": "table_credit_sale_items_name_snapshot",
+        "tableId": "table_credit_sale_items",
+        "name": "name_snapshot",
         "dataType": "varchar(120)",
         "options": 8
       },
-      "table_products_services_category": {
-        "id": "table_products_services_category",
-        "tableId": "table_products_services",
-        "name": "category",
-        "dataType": "varchar(80)",
-        "options": 0
-      },
-      "table_products_services_description": {
-        "id": "table_products_services_description",
-        "tableId": "table_products_services",
-        "name": "description",
-        "dataType": "text",
-        "options": 0
-      },
-      "table_products_services_unit": {
-        "id": "table_products_services_unit",
-        "tableId": "table_products_services",
-        "name": "unit",
-        "dataType": "varchar(30)",
+      "table_credit_sale_items_product_id": {
+        "id": "table_credit_sale_items_product_id",
+        "tableId": "table_credit_sale_items",
+        "name": "product_id",
+        "dataType": "uuid",
         "options": 8
       },
-      "table_products_services_brand": {
-        "id": "table_products_services_brand",
-        "tableId": "table_products_services",
-        "name": "brand",
-        "dataType": "varchar(80)",
-        "options": 0
+      "table_credit_sale_items_quantity": {
+        "id": "table_credit_sale_items_quantity",
+        "tableId": "table_credit_sale_items",
+        "name": "quantity",
+        "comment": "Mayor que cero",
+        "dataType": "numeric(12,3)",
+        "options": 8
       },
-      "table_products_services_supplier": {
-        "id": "table_products_services_supplier",
-        "tableId": "table_products_services",
-        "name": "supplier",
-        "dataType": "varchar(160)",
-        "options": 0
-      },
-      "table_products_services_image_url": {
-        "id": "table_products_services_image_url",
-        "tableId": "table_products_services",
-        "name": "image_url",
-        "dataType": "text",
-        "options": 0
-      },
-      "table_products_services_cash_price": {
-        "id": "table_products_services_cash_price",
-        "tableId": "table_products_services",
-        "name": "cash_price",
-        "dataType": "numeric(18,2)",
-        "options": 8,
-        "comment": "Mayor que cero"
-      },
-      "table_products_services_credit_price": {
-        "id": "table_products_services_credit_price",
-        "tableId": "table_products_services",
-        "name": "credit_price",
-        "dataType": "numeric(18,2)",
-        "options": 8,
-        "comment": "Precio lista/crédito"
-      },
-      "table_products_services_allow_single_payment": {
-        "id": "table_products_services_allow_single_payment",
-        "tableId": "table_products_services",
-        "name": "allow_single_payment",
-        "dataType": "boolean",
-        "options": 8,
-        "default": "true"
-      },
-      "table_products_services_allow_installments": {
-        "id": "table_products_services_allow_installments",
-        "tableId": "table_products_services",
-        "name": "allow_installments",
-        "dataType": "boolean",
-        "options": 8,
-        "default": "false"
-      },
-      "table_products_services_status": {
-        "id": "table_products_services_status",
-        "tableId": "table_products_services",
-        "name": "status",
-        "dataType": "varchar(12)",
-        "options": 8,
-        "comment": "ACTIVE o INACTIVE",
-        "default": "'ACTIVE'"
-      },
-      "table_products_services_created_at": {
-        "id": "table_products_services_created_at",
-        "tableId": "table_products_services",
-        "name": "created_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_products_services_updated_at": {
-        "id": "table_products_services_updated_at",
-        "tableId": "table_products_services",
-        "name": "updated_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_credit_sales_id": {
-        "id": "table_credit_sales_id",
-        "tableId": "table_credit_sales",
-        "name": "id",
+      "table_credit_sale_items_sale_id": {
+        "id": "table_credit_sale_items_sale_id",
+        "tableId": "table_credit_sale_items",
+        "name": "sale_id",
         "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
+        "options": 8
       },
-      "table_credit_sales_store_id": {
-        "id": "table_credit_sales_store_id",
-        "tableId": "table_credit_sales",
+      "table_credit_sale_items_store_id": {
+        "id": "table_credit_sale_items_store_id",
+        "tableId": "table_credit_sale_items",
         "name": "store_id",
         "dataType": "uuid",
         "options": 8
       },
-      "table_credit_sales_customer_id": {
-        "id": "table_credit_sales_customer_id",
-        "tableId": "table_credit_sales",
-        "name": "customer_id",
-        "dataType": "uuid",
-        "options": 8
+      "table_credit_sale_items_supplier_snapshot": {
+        "id": "table_credit_sale_items_supplier_snapshot",
+        "tableId": "table_credit_sale_items",
+        "name": "supplier_snapshot",
+        "dataType": "varchar(160)",
+        "options": 0
       },
-      "table_credit_sales_conditions_id": {
-        "id": "table_credit_sales_conditions_id",
-        "tableId": "table_credit_sales",
-        "name": "conditions_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_credit_sales_code": {
-        "id": "table_credit_sales_code",
-        "tableId": "table_credit_sales",
-        "name": "code",
-        "dataType": "varchar(40)",
-        "options": 8
-      },
-      "table_credit_sales_purchased_at": {
-        "id": "table_credit_sales_purchased_at",
-        "tableId": "table_credit_sales",
-        "name": "purchased_at",
-        "dataType": "timestamptz",
-        "options": 8
-      },
-      "table_credit_sales_payment_mode": {
-        "id": "table_credit_sales_payment_mode",
-        "tableId": "table_credit_sales",
-        "name": "payment_mode",
-        "dataType": "varchar(16)",
-        "options": 8,
-        "comment": "SINGLE_PAYMENT o INSTALLMENTS"
-      },
-      "table_credit_sales_currency": {
-        "id": "table_credit_sales_currency",
-        "tableId": "table_credit_sales",
-        "name": "currency",
-        "dataType": "char(3)",
-        "options": 8
-      },
-      "table_credit_sales_total_sale_price": {
-        "id": "table_credit_sales_total_sale_price",
-        "tableId": "table_credit_sales",
-        "name": "total_sale_price",
-        "dataType": "numeric(18,2)",
-        "options": 8,
-        "comment": "Suma de líneas a precio aplicado"
-      },
-      "table_credit_sales_down_payment": {
-        "id": "table_credit_sales_down_payment",
-        "tableId": "table_credit_sales",
-        "name": "down_payment",
-        "dataType": "numeric(18,2)",
-        "options": 8,
-        "comment": "Entrada; no es un cobro de obligación",
-        "default": "0"
-      },
-      "table_credit_sales_principal": {
-        "id": "table_credit_sales_principal",
-        "tableId": "table_credit_sales",
-        "name": "principal",
-        "dataType": "numeric(18,2)",
-        "options": 8,
-        "comment": "Capital original financiado"
-      },
-      "table_credit_sales_price_basis": {
-        "id": "table_credit_sales_price_basis",
-        "tableId": "table_credit_sales",
-        "name": "price_basis",
-        "dataType": "varchar(10)",
-        "options": 8,
-        "comment": "CASH o CREDIT; política provisional explícita"
-      },
-      "table_credit_sales_purchase_cutoff_at": {
-        "id": "table_credit_sales_purchase_cutoff_at",
-        "tableId": "table_credit_sales",
-        "name": "purchase_cutoff_at",
-        "dataType": "timestamptz",
+      "table_credit_sale_items_unit_snapshot": {
+        "id": "table_credit_sale_items_unit_snapshot",
+        "tableId": "table_credit_sale_items",
+        "name": "unit_snapshot",
+        "dataType": "varchar(30)",
         "options": 8
       },
       "table_credit_sales_base_due_date": {
@@ -1402,18 +1031,28 @@
         "dataType": "date",
         "options": 8
       },
-      "table_credit_sales_grace_days": {
-        "id": "table_credit_sales_grace_days",
+      "table_credit_sales_calculation_snapshot": {
+        "id": "table_credit_sales_calculation_snapshot",
         "tableId": "table_credit_sales",
-        "name": "grace_days",
-        "dataType": "integer",
+        "name": "calculation_snapshot",
+        "comment": "Resultados de precisión alta como strings; no duplica credenciales",
+        "dataType": "jsonb",
         "options": 8
       },
-      "table_credit_sales_grace_interest": {
-        "id": "table_credit_sales_grace_interest",
+      "table_credit_sales_calculation_version": {
+        "id": "table_credit_sales_calculation_version",
         "tableId": "table_credit_sales",
-        "name": "grace_interest",
-        "dataType": "numeric(18,2)",
+        "name": "calculation_version",
+        "dataType": "varchar(40)",
+        "options": 8
+      },
+      "table_credit_sales_cap_validated_at": {
+        "id": "table_credit_sales_cap_validated_at",
+        "tableId": "table_credit_sales",
+        "name": "cap_validated_at",
+        "comment": "Instante de validación; fecha local America/Lima dentro de vigencia",
+        "dataType": "timestamptz",
+        "default": "now()",
         "options": 8
       },
       "table_credit_sales_capitalized_principal": {
@@ -1423,26 +1062,18 @@
         "dataType": "numeric(18,2)",
         "options": 8
       },
-      "table_credit_sales_installments_count": {
-        "id": "table_credit_sales_installments_count",
+      "table_credit_sales_code": {
+        "id": "table_credit_sales_code",
         "tableId": "table_credit_sales",
-        "name": "installments_count",
-        "dataType": "smallint",
-        "options": 8,
-        "comment": "1 para pago único"
+        "name": "code",
+        "dataType": "varchar(40)",
+        "options": 8
       },
       "table_credit_sales_comp_tea": {
         "id": "table_credit_sales_comp_tea",
         "tableId": "table_credit_sales",
         "name": "comp_tea",
-        "dataType": "numeric(30,20)",
-        "options": 8,
-        "comment": "Equivalencia de tasa histórica"
-      },
-      "table_credit_sales_mora_tea": {
-        "id": "table_credit_sales_mora_tea",
-        "tableId": "table_credit_sales",
-        "name": "mora_tea",
+        "comment": "Equivalencia de tasa histórica",
         "dataType": "numeric(30,20)",
         "options": 8
       },
@@ -1460,48 +1091,10 @@
         "dataType": "numeric(30,20)",
         "options": 8
       },
-      "table_credit_sales_mora_ted": {
-        "id": "table_credit_sales_mora_ted",
+      "table_credit_sales_conditions_id": {
+        "id": "table_credit_sales_conditions_id",
         "tableId": "table_credit_sales",
-        "name": "mora_ted",
-        "dataType": "numeric(30,20)",
-        "options": 8
-      },
-      "table_credit_sales_day_count_convention": {
-        "id": "table_credit_sales_day_count_convention",
-        "tableId": "table_credit_sales",
-        "name": "day_count_convention",
-        "dataType": "varchar(16)",
-        "options": 8,
-        "comment": "30E/360 propuesto, pendiente de confirmación"
-      },
-      "table_credit_sales_calculation_version": {
-        "id": "table_credit_sales_calculation_version",
-        "tableId": "table_credit_sales",
-        "name": "calculation_version",
-        "dataType": "varchar(40)",
-        "options": 8
-      },
-      "table_credit_sales_calculation_snapshot": {
-        "id": "table_credit_sales_calculation_snapshot",
-        "tableId": "table_credit_sales",
-        "name": "calculation_snapshot",
-        "dataType": "jsonb",
-        "options": 8,
-        "comment": "Resultados de precisión alta como strings; no duplica credenciales"
-      },
-      "table_credit_sales_status": {
-        "id": "table_credit_sales_status",
-        "tableId": "table_credit_sales",
-        "name": "status",
-        "dataType": "varchar(12)",
-        "options": 8,
-        "comment": "OPEN o PAID"
-      },
-      "table_credit_sales_created_by": {
-        "id": "table_credit_sales_created_by",
-        "tableId": "table_credit_sales",
-        "name": "created_by",
+        "name": "conditions_id",
         "dataType": "uuid",
         "options": 8
       },
@@ -1510,129 +1103,331 @@
         "tableId": "table_credit_sales",
         "name": "created_at",
         "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
+        "default": "now()",
+        "options": 8
       },
-      "table_credit_sale_items_id": {
-        "id": "table_credit_sale_items_id",
-        "tableId": "table_credit_sale_items",
+      "table_credit_sales_created_by": {
+        "id": "table_credit_sales_created_by",
+        "tableId": "table_credit_sales",
+        "name": "created_by",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_credit_sales_currency": {
+        "id": "table_credit_sales_currency",
+        "tableId": "table_credit_sales",
+        "name": "currency",
+        "dataType": "char(3)",
+        "options": 8
+      },
+      "table_credit_sales_customer_id": {
+        "id": "table_credit_sales_customer_id",
+        "tableId": "table_credit_sales",
+        "name": "customer_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_credit_sales_day_count_convention": {
+        "id": "table_credit_sales_day_count_convention",
+        "tableId": "table_credit_sales",
+        "name": "day_count_convention",
+        "comment": "30E/360 propuesto, pendiente de confirmación",
+        "dataType": "varchar(16)",
+        "options": 8
+      },
+      "table_credit_sales_down_payment": {
+        "id": "table_credit_sales_down_payment",
+        "tableId": "table_credit_sales",
+        "name": "down_payment",
+        "comment": "Entrada; no es un cobro de obligación",
+        "dataType": "numeric(18,2)",
+        "default": "0",
+        "options": 8
+      },
+      "table_credit_sales_grace_days": {
+        "id": "table_credit_sales_grace_days",
+        "tableId": "table_credit_sales",
+        "name": "grace_days",
+        "dataType": "integer",
+        "options": 8
+      },
+      "table_credit_sales_grace_interest": {
+        "id": "table_credit_sales_grace_interest",
+        "tableId": "table_credit_sales",
+        "name": "grace_interest",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_credit_sales_id": {
+        "id": "table_credit_sales_id",
+        "tableId": "table_credit_sales",
         "name": "id",
         "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
+        "default": "gen_random_uuid()",
+        "options": 10
       },
-      "table_credit_sale_items_store_id": {
-        "id": "table_credit_sale_items_store_id",
-        "tableId": "table_credit_sale_items",
-        "name": "store_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_credit_sale_items_sale_id": {
-        "id": "table_credit_sale_items_sale_id",
-        "tableId": "table_credit_sale_items",
-        "name": "sale_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_credit_sale_items_product_id": {
-        "id": "table_credit_sale_items_product_id",
-        "tableId": "table_credit_sale_items",
-        "name": "product_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_credit_sale_items_line_number": {
-        "id": "table_credit_sale_items_line_number",
-        "tableId": "table_credit_sale_items",
-        "name": "line_number",
+      "table_credit_sales_installments_count": {
+        "id": "table_credit_sales_installments_count",
+        "tableId": "table_credit_sales",
+        "name": "installments_count",
+        "comment": "1 para pago único",
         "dataType": "smallint",
         "options": 8
       },
-      "table_credit_sale_items_name_snapshot": {
-        "id": "table_credit_sale_items_name_snapshot",
-        "tableId": "table_credit_sale_items",
-        "name": "name_snapshot",
+      "table_credit_sales_mora_tea": {
+        "id": "table_credit_sales_mora_tea",
+        "tableId": "table_credit_sales",
+        "name": "mora_tea",
+        "dataType": "numeric(30,20)",
+        "options": 8
+      },
+      "table_credit_sales_mora_ted": {
+        "id": "table_credit_sales_mora_ted",
+        "tableId": "table_credit_sales",
+        "name": "mora_ted",
+        "dataType": "numeric(30,20)",
+        "options": 8
+      },
+      "table_credit_sales_payment_mode": {
+        "id": "table_credit_sales_payment_mode",
+        "tableId": "table_credit_sales",
+        "name": "payment_mode",
+        "comment": "SINGLE_PAYMENT o INSTALLMENTS",
+        "dataType": "varchar(16)",
+        "options": 8
+      },
+      "table_credit_sales_price_basis": {
+        "id": "table_credit_sales_price_basis",
+        "tableId": "table_credit_sales",
+        "name": "price_basis",
+        "comment": "CASH o CREDIT; política provisional explícita",
+        "dataType": "varchar(10)",
+        "options": 8
+      },
+      "table_credit_sales_principal": {
+        "id": "table_credit_sales_principal",
+        "tableId": "table_credit_sales",
+        "name": "principal",
+        "comment": "Capital original financiado",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_credit_sales_purchase_cutoff_at": {
+        "id": "table_credit_sales_purchase_cutoff_at",
+        "tableId": "table_credit_sales",
+        "name": "purchase_cutoff_at",
+        "dataType": "timestamptz",
+        "options": 8
+      },
+      "table_credit_sales_purchased_at": {
+        "id": "table_credit_sales_purchased_at",
+        "tableId": "table_credit_sales",
+        "name": "purchased_at",
+        "dataType": "timestamptz",
+        "options": 8
+      },
+      "table_credit_sales_rate_cap_id": {
+        "id": "table_credit_sales_rate_cap_id",
+        "tableId": "table_credit_sales",
+        "name": "rate_cap_id",
+        "comment": "Tope histórico con el que se validaron las tasas",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_credit_sales_status": {
+        "id": "table_credit_sales_status",
+        "tableId": "table_credit_sales",
+        "name": "status",
+        "comment": "OPEN o PAID",
+        "dataType": "varchar(12)",
+        "options": 8
+      },
+      "table_credit_sales_store_id": {
+        "id": "table_credit_sales_store_id",
+        "tableId": "table_credit_sales",
+        "name": "store_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_credit_sales_total_sale_price": {
+        "id": "table_credit_sales_total_sale_price",
+        "tableId": "table_credit_sales",
+        "name": "total_sale_price",
+        "comment": "Suma de líneas a precio aplicado",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_customers_created_at": {
+        "id": "table_customers_created_at",
+        "tableId": "table_customers",
+        "name": "created_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_customers_document_number": {
+        "id": "table_customers_document_number",
+        "tableId": "table_customers",
+        "name": "document_number",
+        "dataType": "varchar(20)",
+        "options": 8
+      },
+      "table_customers_document_type": {
+        "id": "table_customers_document_type",
+        "tableId": "table_customers",
+        "name": "document_type",
+        "comment": "DNI, RUC u otro admitido",
+        "dataType": "varchar(12)",
+        "options": 8
+      },
+      "table_customers_email": {
+        "id": "table_customers_email",
+        "tableId": "table_customers",
+        "name": "email",
+        "dataType": "varchar(255)",
+        "options": 0
+      },
+      "table_customers_full_name": {
+        "id": "table_customers_full_name",
+        "tableId": "table_customers",
+        "name": "full_name",
         "dataType": "varchar(120)",
         "options": 8
       },
-      "table_credit_sale_items_description_snapshot": {
-        "id": "table_credit_sale_items_description_snapshot",
-        "tableId": "table_credit_sale_items",
-        "name": "description_snapshot",
-        "dataType": "text",
-        "options": 0
-      },
-      "table_credit_sale_items_unit_snapshot": {
-        "id": "table_credit_sale_items_unit_snapshot",
-        "tableId": "table_credit_sale_items",
-        "name": "unit_snapshot",
-        "dataType": "varchar(30)",
-        "options": 8
-      },
-      "table_credit_sale_items_brand_snapshot": {
-        "id": "table_credit_sale_items_brand_snapshot",
-        "tableId": "table_credit_sale_items",
-        "name": "brand_snapshot",
-        "dataType": "varchar(80)",
-        "options": 0
-      },
-      "table_credit_sale_items_supplier_snapshot": {
-        "id": "table_credit_sale_items_supplier_snapshot",
-        "tableId": "table_credit_sale_items",
-        "name": "supplier_snapshot",
-        "dataType": "varchar(160)",
-        "options": 0
-      },
-      "table_credit_sale_items_quantity": {
-        "id": "table_credit_sale_items_quantity",
-        "tableId": "table_credit_sale_items",
-        "name": "quantity",
-        "dataType": "numeric(12,3)",
-        "options": 8,
-        "comment": "Mayor que cero"
-      },
-      "table_credit_sale_items_cash_unit_price": {
-        "id": "table_credit_sale_items_cash_unit_price",
-        "tableId": "table_credit_sale_items",
-        "name": "cash_unit_price",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_credit_sale_items_credit_unit_price": {
-        "id": "table_credit_sale_items_credit_unit_price",
-        "tableId": "table_credit_sale_items",
-        "name": "credit_unit_price",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_credit_sale_items_applied_unit_price": {
-        "id": "table_credit_sale_items_applied_unit_price",
-        "tableId": "table_credit_sale_items",
-        "name": "applied_unit_price",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_credit_sale_items_line_total": {
-        "id": "table_credit_sale_items_line_total",
-        "tableId": "table_credit_sale_items",
-        "name": "line_total",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_payment_schedule_id": {
-        "id": "table_payment_schedule_id",
-        "tableId": "table_payment_schedule",
+      "table_customers_id": {
+        "id": "table_customers_id",
+        "tableId": "table_customers",
         "name": "id",
         "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
+        "default": "gen_random_uuid()",
+        "options": 10
       },
-      "table_payment_schedule_store_id": {
-        "id": "table_payment_schedule_store_id",
-        "tableId": "table_payment_schedule",
+      "table_customers_phone": {
+        "id": "table_customers_phone",
+        "tableId": "table_customers",
+        "name": "phone",
+        "dataType": "varchar(20)",
+        "options": 0
+      },
+      "table_customers_status": {
+        "id": "table_customers_status",
+        "tableId": "table_customers",
+        "name": "status",
+        "comment": "ACTIVE o INACTIVE",
+        "dataType": "varchar(12)",
+        "default": "'ACTIVE'",
+        "options": 8
+      },
+      "table_customers_store_id": {
+        "id": "table_customers_store_id",
+        "tableId": "table_customers",
         "name": "store_id",
         "dataType": "uuid",
+        "options": 8
+      },
+      "table_customers_updated_at": {
+        "id": "table_customers_updated_at",
+        "tableId": "table_customers",
+        "name": "updated_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_customers_user_id": {
+        "id": "table_customers_user_id",
+        "tableId": "table_customers",
+        "name": "user_id",
+        "comment": "Solo tras invitación o verificación; nunca solo por correo",
+        "dataType": "uuid",
+        "options": 0
+      },
+      "table_payment_allocations_amount": {
+        "id": "table_payment_allocations_amount",
+        "tableId": "table_payment_allocations",
+        "name": "amount",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_payment_allocations_applied_daily_rate": {
+        "id": "table_payment_allocations_applied_daily_rate",
+        "tableId": "table_payment_allocations",
+        "name": "applied_daily_rate",
+        "dataType": "numeric(30,20)",
+        "options": 8
+      },
+      "table_payment_allocations_base_amount": {
+        "id": "table_payment_allocations_base_amount",
+        "tableId": "table_payment_allocations",
+        "name": "base_amount",
+        "comment": "Base histórica usada para liquidación",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_payment_allocations_concept": {
+        "id": "table_payment_allocations_concept",
+        "tableId": "table_payment_allocations",
+        "name": "concept",
+        "comment": "MORATORY_INTEREST, LATE_COMPENSATORY_INTEREST, ORDINARY_INTEREST o PRINCIPAL",
+        "dataType": "varchar(32)",
+        "options": 8
+      },
+      "table_payment_allocations_created_at": {
+        "id": "table_payment_allocations_created_at",
+        "tableId": "table_payment_allocations",
+        "name": "created_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_payment_allocations_customer_id": {
+        "id": "table_payment_allocations_customer_id",
+        "tableId": "table_payment_allocations",
+        "name": "customer_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_payment_allocations_days_applied": {
+        "id": "table_payment_allocations_days_applied",
+        "tableId": "table_payment_allocations",
+        "name": "days_applied",
+        "dataType": "integer",
+        "options": 8
+      },
+      "table_payment_allocations_id": {
+        "id": "table_payment_allocations_id",
+        "tableId": "table_payment_allocations",
+        "name": "id",
+        "dataType": "uuid",
+        "default": "gen_random_uuid()",
+        "options": 10
+      },
+      "table_payment_allocations_payment_id": {
+        "id": "table_payment_allocations_payment_id",
+        "tableId": "table_payment_allocations",
+        "name": "payment_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_payment_allocations_schedule_id": {
+        "id": "table_payment_allocations_schedule_id",
+        "tableId": "table_payment_allocations",
+        "name": "schedule_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_payment_allocations_store_id": {
+        "id": "table_payment_allocations_store_id",
+        "tableId": "table_payment_allocations",
+        "name": "store_id",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_payment_schedule_created_at": {
+        "id": "table_payment_schedule_created_at",
+        "tableId": "table_payment_schedule",
+        "name": "created_at",
+        "dataType": "timestamptz",
+        "default": "now()",
         "options": 8
       },
       "table_payment_schedule_customer_id": {
@@ -1642,20 +1437,6 @@
         "dataType": "uuid",
         "options": 8
       },
-      "table_payment_schedule_sale_id": {
-        "id": "table_payment_schedule_sale_id",
-        "tableId": "table_payment_schedule",
-        "name": "sale_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_payment_schedule_installment_number": {
-        "id": "table_payment_schedule_installment_number",
-        "tableId": "table_payment_schedule",
-        "name": "installment_number",
-        "dataType": "smallint",
-        "options": 8
-      },
       "table_payment_schedule_due_date": {
         "id": "table_payment_schedule_due_date",
         "tableId": "table_payment_schedule",
@@ -1663,11 +1444,40 @@
         "dataType": "date",
         "options": 8
       },
+      "table_payment_schedule_final_balance": {
+        "id": "table_payment_schedule_final_balance",
+        "tableId": "table_payment_schedule",
+        "name": "final_balance",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_payment_schedule_id": {
+        "id": "table_payment_schedule_id",
+        "tableId": "table_payment_schedule",
+        "name": "id",
+        "dataType": "uuid",
+        "default": "gen_random_uuid()",
+        "options": 10
+      },
       "table_payment_schedule_initial_balance": {
         "id": "table_payment_schedule_initial_balance",
         "tableId": "table_payment_schedule",
         "name": "initial_balance",
         "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_payment_schedule_installment_amount": {
+        "id": "table_payment_schedule_installment_amount",
+        "tableId": "table_payment_schedule",
+        "name": "installment_amount",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_payment_schedule_installment_number": {
+        "id": "table_payment_schedule_installment_number",
+        "tableId": "table_payment_schedule",
+        "name": "installment_number",
+        "dataType": "smallint",
         "options": 8
       },
       "table_payment_schedule_ordinary_interest": {
@@ -1684,230 +1494,35 @@
         "dataType": "numeric(18,2)",
         "options": 8
       },
-      "table_payment_schedule_installment_amount": {
-        "id": "table_payment_schedule_installment_amount",
+      "table_payment_schedule_sale_id": {
+        "id": "table_payment_schedule_sale_id",
         "tableId": "table_payment_schedule",
-        "name": "installment_amount",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_payment_schedule_final_balance": {
-        "id": "table_payment_schedule_final_balance",
-        "tableId": "table_payment_schedule",
-        "name": "final_balance",
-        "dataType": "numeric(18,2)",
+        "name": "sale_id",
+        "dataType": "uuid",
         "options": 8
       },
       "table_payment_schedule_status": {
         "id": "table_payment_schedule_status",
         "tableId": "table_payment_schedule",
         "name": "status",
-        "dataType": "varchar(12)",
-        "options": 8,
         "comment": "PENDING o PAID",
-        "default": "'PENDING'"
-      },
-      "table_payment_schedule_created_at": {
-        "id": "table_payment_schedule_created_at",
-        "tableId": "table_payment_schedule",
-        "name": "created_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_billing_statements_id": {
-        "id": "table_billing_statements_id",
-        "tableId": "table_billing_statements",
-        "name": "id",
-        "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
-      },
-      "table_billing_statements_store_id": {
-        "id": "table_billing_statements_store_id",
-        "tableId": "table_billing_statements",
-        "name": "store_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_billing_statements_customer_id": {
-        "id": "table_billing_statements_customer_id",
-        "tableId": "table_billing_statements",
-        "name": "customer_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_billing_statements_cycle_month": {
-        "id": "table_billing_statements_cycle_month",
-        "tableId": "table_billing_statements",
-        "name": "cycle_month",
-        "dataType": "date",
-        "options": 8,
-        "comment": "Primer día del mes del corte"
-      },
-      "table_billing_statements_cutoff_at": {
-        "id": "table_billing_statements_cutoff_at",
-        "tableId": "table_billing_statements",
-        "name": "cutoff_at",
-        "dataType": "timestamptz",
-        "options": 8
-      },
-      "table_billing_statements_payment_date": {
-        "id": "table_billing_statements_payment_date",
-        "tableId": "table_billing_statements",
-        "name": "payment_date",
-        "dataType": "date",
-        "options": 8
-      },
-      "table_billing_statements_currency": {
-        "id": "table_billing_statements_currency",
-        "tableId": "table_billing_statements",
-        "name": "currency",
-        "dataType": "char(3)",
-        "options": 8
-      },
-      "table_billing_statements_principal_snapshot": {
-        "id": "table_billing_statements_principal_snapshot",
-        "tableId": "table_billing_statements",
-        "name": "principal_snapshot",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_billing_statements_interest_snapshot": {
-        "id": "table_billing_statements_interest_snapshot",
-        "tableId": "table_billing_statements",
-        "name": "interest_snapshot",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_billing_statements_total_snapshot": {
-        "id": "table_billing_statements_total_snapshot",
-        "tableId": "table_billing_statements",
-        "name": "total_snapshot",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_billing_statements_generated_at": {
-        "id": "table_billing_statements_generated_at",
-        "tableId": "table_billing_statements",
-        "name": "generated_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
-      },
-      "table_billing_statement_items_id": {
-        "id": "table_billing_statement_items_id",
-        "tableId": "table_billing_statement_items",
-        "name": "id",
-        "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
-      },
-      "table_billing_statement_items_store_id": {
-        "id": "table_billing_statement_items_store_id",
-        "tableId": "table_billing_statement_items",
-        "name": "store_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_billing_statement_items_customer_id": {
-        "id": "table_billing_statement_items_customer_id",
-        "tableId": "table_billing_statement_items",
-        "name": "customer_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_billing_statement_items_statement_id": {
-        "id": "table_billing_statement_items_statement_id",
-        "tableId": "table_billing_statement_items",
-        "name": "statement_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_billing_statement_items_schedule_id": {
-        "id": "table_billing_statement_items_schedule_id",
-        "tableId": "table_billing_statement_items",
-        "name": "schedule_id",
-        "dataType": "uuid",
-        "options": 8
-      },
-      "table_billing_statement_items_item_kind": {
-        "id": "table_billing_statement_items_item_kind",
-        "tableId": "table_billing_statement_items",
-        "name": "item_kind",
         "dataType": "varchar(12)",
-        "options": 8,
-        "comment": "CURRENT o ARREARS"
-      },
-      "table_billing_statement_items_due_date_snapshot": {
-        "id": "table_billing_statement_items_due_date_snapshot",
-        "tableId": "table_billing_statement_items",
-        "name": "due_date_snapshot",
-        "dataType": "date",
+        "default": "'PENDING'",
         "options": 8
       },
-      "table_billing_statement_items_calculation_days": {
-        "id": "table_billing_statement_items_calculation_days",
-        "tableId": "table_billing_statement_items",
-        "name": "calculation_days",
-        "dataType": "integer",
-        "options": 8
-      },
-      "table_billing_statement_items_principal_snapshot": {
-        "id": "table_billing_statement_items_principal_snapshot",
-        "tableId": "table_billing_statement_items",
-        "name": "principal_snapshot",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_billing_statement_items_ordinary_interest_snapshot": {
-        "id": "table_billing_statement_items_ordinary_interest_snapshot",
-        "tableId": "table_billing_statement_items",
-        "name": "ordinary_interest_snapshot",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_billing_statement_items_total_snapshot": {
-        "id": "table_billing_statement_items_total_snapshot",
-        "tableId": "table_billing_statement_items",
-        "name": "total_snapshot",
-        "dataType": "numeric(18,2)",
-        "options": 8
-      },
-      "table_billing_statement_items_comp_ted_snapshot": {
-        "id": "table_billing_statement_items_comp_ted_snapshot",
-        "tableId": "table_billing_statement_items",
-        "name": "comp_ted_snapshot",
-        "dataType": "numeric(30,20)",
-        "options": 8
-      },
-      "table_billing_statement_items_mora_ted_snapshot": {
-        "id": "table_billing_statement_items_mora_ted_snapshot",
-        "tableId": "table_billing_statement_items",
-        "name": "mora_ted_snapshot",
-        "dataType": "numeric(30,20)",
-        "options": 8
-      },
-      "table_payments_id": {
-        "id": "table_payments_id",
-        "tableId": "table_payments",
-        "name": "id",
-        "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
-      },
-      "table_payments_store_id": {
-        "id": "table_payments_store_id",
-        "tableId": "table_payments",
+      "table_payment_schedule_store_id": {
+        "id": "table_payment_schedule_store_id",
+        "tableId": "table_payment_schedule",
         "name": "store_id",
         "dataType": "uuid",
         "options": 8
       },
-      "table_payments_customer_id": {
-        "id": "table_payments_customer_id",
+      "table_payments_amount": {
+        "id": "table_payments_amount",
         "tableId": "table_payments",
-        "name": "customer_id",
-        "dataType": "uuid",
+        "name": "amount",
+        "comment": "Total exigible seleccionado; sin parciales ni excedentes",
+        "dataType": "numeric(18,2)",
         "options": 8
       },
       "table_payments_code": {
@@ -1917,13 +1532,13 @@
         "dataType": "varchar(40)",
         "options": 8
       },
-      "table_payments_payment_date": {
-        "id": "table_payments_payment_date",
+      "table_payments_created_at": {
+        "id": "table_payments_created_at",
         "tableId": "table_payments",
-        "name": "payment_date",
-        "dataType": "date",
-        "options": 8,
-        "comment": "Fecha efectiva America/Lima"
+        "name": "created_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
       },
       "table_payments_currency": {
         "id": "table_payments_currency",
@@ -1932,34 +1547,42 @@
         "dataType": "char(3)",
         "options": 8
       },
-      "table_payments_amount": {
-        "id": "table_payments_amount",
+      "table_payments_customer_id": {
+        "id": "table_payments_customer_id",
         "tableId": "table_payments",
-        "name": "amount",
-        "dataType": "numeric(18,2)",
-        "options": 8,
-        "comment": "Total exigible seleccionado; sin parciales ni excedentes"
+        "name": "customer_id",
+        "dataType": "uuid",
+        "options": 8
       },
-      "table_payments_method": {
-        "id": "table_payments_method",
+      "table_payments_id": {
+        "id": "table_payments_id",
         "tableId": "table_payments",
-        "name": "method",
-        "dataType": "varchar(16)",
-        "options": 8,
-        "comment": "CASH, WALLET, TRANSFER u OTHER"
-      },
-      "table_payments_reference": {
-        "id": "table_payments_reference",
-        "tableId": "table_payments",
-        "name": "reference",
-        "dataType": "varchar(120)",
-        "options": 0
+        "name": "id",
+        "dataType": "uuid",
+        "default": "gen_random_uuid()",
+        "options": 10
       },
       "table_payments_idempotency_key": {
         "id": "table_payments_idempotency_key",
         "tableId": "table_payments",
         "name": "idempotency_key",
         "dataType": "uuid",
+        "options": 8
+      },
+      "table_payments_method": {
+        "id": "table_payments_method",
+        "tableId": "table_payments",
+        "name": "method",
+        "comment": "CASH, WALLET, TRANSFER u OTHER",
+        "dataType": "varchar(16)",
+        "options": 8
+      },
+      "table_payments_payment_date": {
+        "id": "table_payments_payment_date",
+        "tableId": "table_payments",
+        "name": "payment_date",
+        "comment": "Fecha efectiva America/Lima",
+        "dataType": "date",
         "options": 8
       },
       "table_payments_received_by": {
@@ -1969,225 +1592,488 @@
         "dataType": "uuid",
         "options": 8
       },
-      "table_payments_created_at": {
-        "id": "table_payments_created_at",
+      "table_payments_reference": {
+        "id": "table_payments_reference",
         "tableId": "table_payments",
-        "name": "created_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
+        "name": "reference",
+        "dataType": "varchar(120)",
+        "options": 0
       },
-      "table_payment_allocations_id": {
-        "id": "table_payment_allocations_id",
-        "tableId": "table_payment_allocations",
-        "name": "id",
-        "dataType": "uuid",
-        "options": 10,
-        "default": "gen_random_uuid()"
-      },
-      "table_payment_allocations_store_id": {
-        "id": "table_payment_allocations_store_id",
-        "tableId": "table_payment_allocations",
+      "table_payments_store_id": {
+        "id": "table_payments_store_id",
+        "tableId": "table_payments",
         "name": "store_id",
         "dataType": "uuid",
         "options": 8
       },
-      "table_payment_allocations_customer_id": {
-        "id": "table_payment_allocations_customer_id",
-        "tableId": "table_payment_allocations",
-        "name": "customer_id",
-        "dataType": "uuid",
+      "table_products_services_allow_installments": {
+        "id": "table_products_services_allow_installments",
+        "tableId": "table_products_services",
+        "name": "allow_installments",
+        "dataType": "boolean",
+        "default": "false",
         "options": 8
       },
-      "table_payment_allocations_payment_id": {
-        "id": "table_payment_allocations_payment_id",
-        "tableId": "table_payment_allocations",
-        "name": "payment_id",
-        "dataType": "uuid",
+      "table_products_services_allow_single_payment": {
+        "id": "table_products_services_allow_single_payment",
+        "tableId": "table_products_services",
+        "name": "allow_single_payment",
+        "dataType": "boolean",
+        "default": "true",
         "options": 8
       },
-      "table_payment_allocations_schedule_id": {
-        "id": "table_payment_allocations_schedule_id",
-        "tableId": "table_payment_allocations",
-        "name": "schedule_id",
-        "dataType": "uuid",
-        "options": 8
+      "table_products_services_brand": {
+        "id": "table_products_services_brand",
+        "tableId": "table_products_services",
+        "name": "brand",
+        "dataType": "varchar(80)",
+        "options": 0
       },
-      "table_payment_allocations_concept": {
-        "id": "table_payment_allocations_concept",
-        "tableId": "table_payment_allocations",
-        "name": "concept",
-        "dataType": "varchar(32)",
-        "options": 8,
-        "comment": "MORATORY_INTEREST, LATE_COMPENSATORY_INTEREST, ORDINARY_INTEREST o PRINCIPAL"
-      },
-      "table_payment_allocations_amount": {
-        "id": "table_payment_allocations_amount",
-        "tableId": "table_payment_allocations",
-        "name": "amount",
+      "table_products_services_cash_price": {
+        "id": "table_products_services_cash_price",
+        "tableId": "table_products_services",
+        "name": "cash_price",
+        "comment": "Mayor que cero",
         "dataType": "numeric(18,2)",
         "options": 8
       },
-      "table_payment_allocations_base_amount": {
-        "id": "table_payment_allocations_base_amount",
-        "tableId": "table_payment_allocations",
-        "name": "base_amount",
-        "dataType": "numeric(18,2)",
-        "options": 8,
-        "comment": "Base histórica usada para liquidación"
+      "table_products_services_category": {
+        "id": "table_products_services_category",
+        "tableId": "table_products_services",
+        "name": "category",
+        "dataType": "varchar(80)",
+        "options": 0
       },
-      "table_payment_allocations_days_applied": {
-        "id": "table_payment_allocations_days_applied",
-        "tableId": "table_payment_allocations",
-        "name": "days_applied",
-        "dataType": "integer",
-        "options": 8
+      "table_products_services_code": {
+        "id": "table_products_services_code",
+        "tableId": "table_products_services",
+        "name": "code",
+        "dataType": "varchar(40)",
+        "options": 0
       },
-      "table_payment_allocations_applied_daily_rate": {
-        "id": "table_payment_allocations_applied_daily_rate",
-        "tableId": "table_payment_allocations",
-        "name": "applied_daily_rate",
-        "dataType": "numeric(30,20)",
-        "options": 8
-      },
-      "table_payment_allocations_created_at": {
-        "id": "table_payment_allocations_created_at",
-        "tableId": "table_payment_allocations",
+      "table_products_services_created_at": {
+        "id": "table_products_services_created_at",
+        "tableId": "table_products_services",
         "name": "created_at",
         "dataType": "timestamptz",
-        "options": 8,
-        "default": "now()"
+        "default": "now()",
+        "options": 8
       },
-      "table_rate_cap_id": {
-        "id": "table_rate_cap_id",
-        "tableId": "table_rate_cap",
+      "table_products_services_credit_price": {
+        "id": "table_products_services_credit_price",
+        "tableId": "table_products_services",
+        "name": "credit_price",
+        "comment": "Precio lista/crédito",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_products_services_description": {
+        "id": "table_products_services_description",
+        "tableId": "table_products_services",
+        "name": "description",
+        "dataType": "text",
+        "options": 0
+      },
+      "table_products_services_id": {
+        "id": "table_products_services_id",
+        "tableId": "table_products_services",
         "name": "id",
         "dataType": "uuid",
-        "options": 10,
-        "comment": "Identificador de la versión del tope",
-        "default": "gen_random_uuid()"
+        "default": "gen_random_uuid()",
+        "options": 10
       },
-      "table_rate_cap_currency": {
-        "id": "table_rate_cap_currency",
-        "tableId": "table_rate_cap",
-        "name": "currency",
-        "dataType": "char(3)",
-        "options": 8,
-        "comment": "PEN o USD"
-      },
-      "table_rate_cap_valid_from": {
-        "id": "table_rate_cap_valid_from",
-        "tableId": "table_rate_cap",
-        "name": "valid_from",
-        "dataType": "date",
-        "options": 8,
-        "comment": "Inicio inclusivo de vigencia"
-      },
-      "table_rate_cap_valid_until": {
-        "id": "table_rate_cap_valid_until",
-        "tableId": "table_rate_cap",
-        "name": "valid_until",
-        "dataType": "date",
-        "options": 8,
-        "comment": "Fin exclusivo de vigencia"
-      },
-      "table_rate_cap_max_compensatory_tea": {
-        "id": "table_rate_cap_max_compensatory_tea",
-        "tableId": "table_rate_cap",
-        "name": "max_compensatory_tea",
-        "dataType": "numeric(30,20)",
-        "options": 8,
-        "comment": "Tope compensatorio TEA como fracción, no porcentaje entero"
-      },
-      "table_rate_cap_max_moratory_tea": {
-        "id": "table_rate_cap_max_moratory_tea",
-        "tableId": "table_rate_cap",
-        "name": "max_moratory_tea",
-        "dataType": "numeric(30,20)",
-        "options": 8,
-        "comment": "Tope moratorio TEA como fracción, independiente de la tasa pactada"
-      },
-      "table_rate_cap_source_url": {
-        "id": "table_rate_cap_source_url",
-        "tableId": "table_rate_cap",
-        "name": "source_url",
+      "table_products_services_image_url": {
+        "id": "table_products_services_image_url",
+        "tableId": "table_products_services",
+        "name": "image_url",
         "dataType": "text",
-        "options": 8,
-        "comment": "URL oficial consultada para los límites y su vigencia"
+        "options": 0
       },
-      "table_rate_cap_source_reference": {
-        "id": "table_rate_cap_source_reference",
-        "tableId": "table_rate_cap",
-        "name": "source_reference",
-        "dataType": "varchar(160)",
-        "options": 8,
-        "comment": "Nombre de publicación o disposición de referencia"
+      "table_products_services_item_type": {
+        "id": "table_products_services_item_type",
+        "tableId": "table_products_services",
+        "name": "item_type",
+        "comment": "PRODUCT o SERVICE",
+        "dataType": "varchar(10)",
+        "options": 8
       },
-      "table_rate_cap_published_at": {
-        "id": "table_rate_cap_published_at",
-        "tableId": "table_rate_cap",
-        "name": "published_at",
-        "dataType": "date",
-        "options": 0,
-        "comment": "Fecha de publicación si consta en la fuente"
+      "table_products_services_name": {
+        "id": "table_products_services_name",
+        "tableId": "table_products_services",
+        "name": "name",
+        "dataType": "varchar(120)",
+        "options": 8
       },
-      "table_rate_cap_created_by": {
-        "id": "table_rate_cap_created_by",
-        "tableId": "table_rate_cap",
-        "name": "created_by",
+      "table_products_services_status": {
+        "id": "table_products_services_status",
+        "tableId": "table_products_services",
+        "name": "status",
+        "comment": "ACTIVE o INACTIVE",
+        "dataType": "varchar(12)",
+        "default": "'ACTIVE'",
+        "options": 8
+      },
+      "table_products_services_store_id": {
+        "id": "table_products_services_store_id",
+        "tableId": "table_products_services",
+        "name": "store_id",
         "dataType": "uuid",
-        "options": 8,
-        "comment": "Identidad del administrador global que registró el tope"
+        "options": 8
+      },
+      "table_products_services_supplier": {
+        "id": "table_products_services_supplier",
+        "tableId": "table_products_services",
+        "name": "supplier",
+        "dataType": "varchar(160)",
+        "options": 0
+      },
+      "table_products_services_unit": {
+        "id": "table_products_services_unit",
+        "tableId": "table_products_services",
+        "name": "unit",
+        "dataType": "varchar(30)",
+        "options": 8
+      },
+      "table_products_services_updated_at": {
+        "id": "table_products_services_updated_at",
+        "tableId": "table_products_services",
+        "name": "updated_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_profiles_created_at": {
+        "id": "table_profiles_created_at",
+        "tableId": "table_profiles",
+        "name": "created_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_profiles_first_name": {
+        "id": "table_profiles_first_name",
+        "tableId": "table_profiles",
+        "name": "first_name",
+        "dataType": "varchar(120)",
+        "options": 8
+      },
+      "table_profiles_is_global_admin": {
+        "id": "table_profiles_is_global_admin",
+        "tableId": "table_profiles",
+        "name": "is_global_admin",
+        "comment": "Solo administración interna",
+        "dataType": "boolean",
+        "default": "false",
+        "options": 8
+      },
+      "table_profiles_last_name": {
+        "id": "table_profiles_last_name",
+        "tableId": "table_profiles",
+        "name": "last_name",
+        "dataType": "varchar(120)",
+        "options": 8
+      },
+      "table_profiles_phone": {
+        "id": "table_profiles_phone",
+        "tableId": "table_profiles",
+        "name": "phone",
+        "dataType": "varchar(20)",
+        "options": 0
+      },
+      "table_profiles_status": {
+        "id": "table_profiles_status",
+        "tableId": "table_profiles",
+        "name": "status",
+        "comment": "ACTIVE o INACTIVE",
+        "dataType": "varchar(12)",
+        "default": "'ACTIVE'",
+        "options": 8
+      },
+      "table_profiles_updated_at": {
+        "id": "table_profiles_updated_at",
+        "tableId": "table_profiles",
+        "name": "updated_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_profiles_user_id": {
+        "id": "table_profiles_user_id",
+        "tableId": "table_profiles",
+        "name": "user_id",
+        "dataType": "uuid",
+        "options": 10
       },
       "table_rate_cap_created_at": {
         "id": "table_rate_cap_created_at",
         "tableId": "table_rate_cap",
         "name": "created_at",
-        "dataType": "timestamptz",
-        "options": 8,
         "comment": "Fecha de registro en el sistema",
-        "default": "now()"
-      },
-      "table_credit_conditions_rate_cap_id": {
-        "id": "table_credit_conditions_rate_cap_id",
-        "tableId": "table_credit_conditions",
-        "name": "rate_cap_id",
-        "dataType": "uuid",
-        "options": 8,
-        "comment": "Tope histórico con el que se validaron las tasas"
-      },
-      "table_credit_conditions_cap_validated_at": {
-        "id": "table_credit_conditions_cap_validated_at",
-        "tableId": "table_credit_conditions",
-        "name": "cap_validated_at",
         "dataType": "timestamptz",
-        "options": 8,
-        "comment": "Instante de validación; fecha local America/Lima dentro de vigencia",
-        "default": "now()"
+        "default": "now()",
+        "options": 8
       },
-      "table_credit_sales_rate_cap_id": {
-        "id": "table_credit_sales_rate_cap_id",
-        "tableId": "table_credit_sales",
-        "name": "rate_cap_id",
-        "dataType": "uuid",
-        "options": 8,
-        "comment": "Tope histórico con el que se validaron las tasas"
-      },
-      "table_credit_sales_cap_validated_at": {
-        "id": "table_credit_sales_cap_validated_at",
-        "tableId": "table_credit_sales",
-        "name": "cap_validated_at",
-        "dataType": "timestamptz",
-        "options": 8,
-        "comment": "Instante de validación; fecha local America/Lima dentro de vigencia",
-        "default": "now()"
-      },
-      "table_stores_registration_key": {
-        "id": "table_stores_registration_key",
-        "tableId": "table_stores",
-        "name": "registration_key",
+      "table_rate_cap_created_by": {
+        "id": "table_rate_cap_created_by",
+        "tableId": "table_rate_cap",
+        "name": "created_by",
+        "comment": "Identidad del administrador global que registró el tope",
         "dataType": "uuid",
         "options": 8
+      },
+      "table_rate_cap_currency": {
+        "id": "table_rate_cap_currency",
+        "tableId": "table_rate_cap",
+        "name": "currency",
+        "comment": "PEN o USD",
+        "dataType": "char(3)",
+        "options": 8
+      },
+      "table_rate_cap_id": {
+        "id": "table_rate_cap_id",
+        "tableId": "table_rate_cap",
+        "name": "id",
+        "comment": "Identificador de la versión del tope",
+        "dataType": "uuid",
+        "default": "gen_random_uuid()",
+        "options": 10
+      },
+      "table_rate_cap_max_compensatory_tea": {
+        "id": "table_rate_cap_max_compensatory_tea",
+        "tableId": "table_rate_cap",
+        "name": "max_compensatory_tea",
+        "comment": "Tope compensatorio TEA como fracción, no porcentaje entero",
+        "dataType": "numeric(30,20)",
+        "options": 8
+      },
+      "table_rate_cap_max_moratory_tea": {
+        "id": "table_rate_cap_max_moratory_tea",
+        "tableId": "table_rate_cap",
+        "name": "max_moratory_tea",
+        "comment": "Tope moratorio TEA como fracción, independiente de la tasa pactada",
+        "dataType": "numeric(30,20)",
+        "options": 8
+      },
+      "table_rate_cap_published_at": {
+        "id": "table_rate_cap_published_at",
+        "tableId": "table_rate_cap",
+        "name": "published_at",
+        "comment": "Fecha de publicación si consta en la fuente",
+        "dataType": "date",
+        "options": 0
+      },
+      "table_rate_cap_source_reference": {
+        "id": "table_rate_cap_source_reference",
+        "tableId": "table_rate_cap",
+        "name": "source_reference",
+        "comment": "Nombre de publicación o disposición de referencia",
+        "dataType": "varchar(160)",
+        "options": 8
+      },
+      "table_rate_cap_source_url": {
+        "id": "table_rate_cap_source_url",
+        "tableId": "table_rate_cap",
+        "name": "source_url",
+        "comment": "URL oficial consultada para los límites y su vigencia",
+        "dataType": "text",
+        "options": 8
+      },
+      "table_rate_cap_valid_from": {
+        "id": "table_rate_cap_valid_from",
+        "tableId": "table_rate_cap",
+        "name": "valid_from",
+        "comment": "Inicio inclusivo de vigencia",
+        "dataType": "date",
+        "options": 8
+      },
+      "table_rate_cap_valid_until": {
+        "id": "table_rate_cap_valid_until",
+        "tableId": "table_rate_cap",
+        "name": "valid_until",
+        "comment": "Fin exclusivo de vigencia",
+        "dataType": "date",
+        "options": 8
+      },
+      "table_store_defaults_comp_capitalization_days": {
+        "id": "table_store_defaults_comp_capitalization_days",
+        "tableId": "table_store_defaults",
+        "name": "comp_capitalization_days",
+        "comment": "Solo nominal; NULL para efectiva",
+        "dataType": "smallint",
+        "options": 0
+      },
+      "table_store_defaults_comp_period_days": {
+        "id": "table_store_defaults_comp_period_days",
+        "tableId": "table_store_defaults",
+        "name": "comp_period_days",
+        "comment": "1,30,60,90,120,180,360",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_store_defaults_comp_rate_type": {
+        "id": "table_store_defaults_comp_rate_type",
+        "tableId": "table_store_defaults",
+        "name": "comp_rate_type",
+        "comment": "NOMINAL o EFFECTIVE",
+        "dataType": "varchar(10)",
+        "options": 8
+      },
+      "table_store_defaults_comp_rate_value": {
+        "id": "table_store_defaults_comp_rate_value",
+        "tableId": "table_store_defaults",
+        "name": "comp_rate_value",
+        "comment": "Fracción original; 24% = 0.24",
+        "dataType": "numeric(24,16)",
+        "options": 8
+      },
+      "table_store_defaults_credit_limit": {
+        "id": "table_store_defaults_credit_limit",
+        "tableId": "table_store_defaults",
+        "name": "credit_limit",
+        "comment": "Mayor que cero",
+        "dataType": "numeric(18,2)",
+        "options": 8
+      },
+      "table_store_defaults_currency": {
+        "id": "table_store_defaults_currency",
+        "tableId": "table_store_defaults",
+        "name": "currency",
+        "comment": "PEN o USD",
+        "dataType": "char(3)",
+        "options": 8
+      },
+      "table_store_defaults_cutoff_day": {
+        "id": "table_store_defaults_cutoff_day",
+        "tableId": "table_store_defaults",
+        "name": "cutoff_day",
+        "comment": "1 a 31; limitar a último día real del mes",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_store_defaults_cutoff_time": {
+        "id": "table_store_defaults_cutoff_time",
+        "tableId": "table_store_defaults",
+        "name": "cutoff_time",
+        "comment": "Hora local America/Lima",
+        "dataType": "time",
+        "options": 8
+      },
+      "table_store_defaults_max_installments": {
+        "id": "table_store_defaults_max_installments",
+        "tableId": "table_store_defaults",
+        "name": "max_installments",
+        "comment": "Entero positivo",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_store_defaults_mora_capitalization_days": {
+        "id": "table_store_defaults_mora_capitalization_days",
+        "tableId": "table_store_defaults",
+        "name": "mora_capitalization_days",
+        "comment": "Solo nominal; NULL para efectiva",
+        "dataType": "smallint",
+        "options": 0
+      },
+      "table_store_defaults_mora_period_days": {
+        "id": "table_store_defaults_mora_period_days",
+        "tableId": "table_store_defaults",
+        "name": "mora_period_days",
+        "comment": "1,30,60,90,120,180,360",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_store_defaults_mora_rate_type": {
+        "id": "table_store_defaults_mora_rate_type",
+        "tableId": "table_store_defaults",
+        "name": "mora_rate_type",
+        "comment": "NOMINAL o EFFECTIVE",
+        "dataType": "varchar(10)",
+        "options": 8
+      },
+      "table_store_defaults_mora_rate_value": {
+        "id": "table_store_defaults_mora_rate_value",
+        "tableId": "table_store_defaults",
+        "name": "mora_rate_value",
+        "comment": "Fracción original, independiente de compensatoria",
+        "dataType": "numeric(24,16)",
+        "options": 8
+      },
+      "table_store_defaults_payment_day": {
+        "id": "table_store_defaults_payment_day",
+        "tableId": "table_store_defaults",
+        "name": "payment_day",
+        "comment": "1 a 31; distinto al corte",
+        "dataType": "smallint",
+        "options": 8
+      },
+      "table_store_defaults_store_id": {
+        "id": "table_store_defaults_store_id",
+        "tableId": "table_store_defaults",
+        "name": "store_id",
+        "dataType": "uuid",
+        "options": 10
+      },
+      "table_store_defaults_updated_at": {
+        "id": "table_store_defaults_updated_at",
+        "tableId": "table_store_defaults",
+        "name": "updated_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_store_defaults_updated_by": {
+        "id": "table_store_defaults_updated_by",
+        "tableId": "table_store_defaults",
+        "name": "updated_by",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_store_memberships_created_at": {
+        "id": "table_store_memberships_created_at",
+        "tableId": "table_store_memberships",
+        "name": "created_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_store_memberships_role": {
+        "id": "table_store_memberships_role",
+        "tableId": "table_store_memberships",
+        "name": "role",
+        "comment": "STORE_ADMIN (MERCHANT en requisitos)",
+        "dataType": "varchar(20)",
+        "default": "'STORE_ADMIN'",
+        "options": 8
+      },
+      "table_store_memberships_status": {
+        "id": "table_store_memberships_status",
+        "tableId": "table_store_memberships",
+        "name": "status",
+        "comment": "PENDING, ACTIVE o INACTIVE",
+        "dataType": "varchar(12)",
+        "options": 8
+      },
+      "table_store_memberships_store_id": {
+        "id": "table_store_memberships_store_id",
+        "tableId": "table_store_memberships",
+        "name": "store_id",
+        "dataType": "uuid",
+        "options": 10
+      },
+      "table_store_memberships_updated_at": {
+        "id": "table_store_memberships_updated_at",
+        "tableId": "table_store_memberships",
+        "name": "updated_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_store_memberships_user_id": {
+        "id": "table_store_memberships_user_id",
+        "tableId": "table_store_memberships",
+        "name": "user_id",
+        "dataType": "uuid",
+        "options": 10
       },
       "table_stores_activated_at": {
         "id": "table_stores_activated_at",
@@ -2196,125 +2082,235 @@
         "dataType": "timestamptz",
         "options": 0
       },
+      "table_stores_address": {
+        "id": "table_stores_address",
+        "tableId": "table_stores",
+        "name": "address",
+        "dataType": "varchar(240)",
+        "options": 0
+      },
+      "table_stores_business_type": {
+        "id": "table_stores_business_type",
+        "tableId": "table_stores",
+        "name": "business_type",
+        "dataType": "varchar(80)",
+        "options": 8
+      },
+      "table_stores_commercial_name": {
+        "id": "table_stores_commercial_name",
+        "tableId": "table_stores",
+        "name": "commercial_name",
+        "dataType": "varchar(120)",
+        "options": 8
+      },
+      "table_stores_created_at": {
+        "id": "table_stores_created_at",
+        "tableId": "table_stores",
+        "name": "created_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
+      },
+      "table_stores_created_by": {
+        "id": "table_stores_created_by",
+        "tableId": "table_stores",
+        "name": "created_by",
+        "dataType": "uuid",
+        "options": 8
+      },
       "table_stores_deactivated_at": {
         "id": "table_stores_deactivated_at",
         "tableId": "table_stores",
         "name": "deactivated_at",
         "dataType": "timestamptz",
         "options": 0
+      },
+      "table_stores_default_currency": {
+        "id": "table_stores_default_currency",
+        "tableId": "table_stores",
+        "name": "default_currency",
+        "comment": "PEN o USD",
+        "dataType": "char(3)",
+        "default": "'PEN'",
+        "options": 8
+      },
+      "table_stores_id": {
+        "id": "table_stores_id",
+        "tableId": "table_stores",
+        "name": "id",
+        "dataType": "uuid",
+        "default": "gen_random_uuid()",
+        "options": 10
+      },
+      "table_stores_legal_name": {
+        "id": "table_stores_legal_name",
+        "tableId": "table_stores",
+        "name": "legal_name",
+        "dataType": "varchar(160)",
+        "options": 0
+      },
+      "table_stores_phone": {
+        "id": "table_stores_phone",
+        "tableId": "table_stores",
+        "name": "phone",
+        "dataType": "varchar(20)",
+        "options": 8
+      },
+      "table_stores_registration_key": {
+        "id": "table_stores_registration_key",
+        "tableId": "table_stores",
+        "name": "registration_key",
+        "dataType": "uuid",
+        "options": 8
+      },
+      "table_stores_reviewed_at": {
+        "id": "table_stores_reviewed_at",
+        "tableId": "table_stores",
+        "name": "reviewed_at",
+        "dataType": "timestamptz",
+        "options": 0
+      },
+      "table_stores_reviewed_by": {
+        "id": "table_stores_reviewed_by",
+        "tableId": "table_stores",
+        "name": "reviewed_by",
+        "comment": "Administrador global que decide",
+        "dataType": "uuid",
+        "options": 0
+      },
+      "table_stores_ruc": {
+        "id": "table_stores_ruc",
+        "tableId": "table_stores",
+        "name": "ruc",
+        "comment": "NULL si no se informó; no cadena vacía",
+        "dataType": "char(11)",
+        "options": 4
+      },
+      "table_stores_status": {
+        "id": "table_stores_status",
+        "tableId": "table_stores",
+        "name": "status",
+        "comment": "PENDING_APPROVAL, ACTIVE o INACTIVE",
+        "dataType": "varchar(20)",
+        "default": "'PENDING_APPROVAL'",
+        "options": 8
+      },
+      "table_stores_updated_at": {
+        "id": "table_stores_updated_at",
+        "tableId": "table_stores",
+        "name": "updated_at",
+        "dataType": "timestamptz",
+        "default": "now()",
+        "options": 8
       }
     },
     "relationshipEntities": {
-      "fk_profiles_user_id": {
-        "id": "fk_profiles_user_id",
-        "relationshipType": 2,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_auth_users",
-          "columnIds": [
-            "table_auth_users_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_profiles",
-          "columnIds": [
-            "table_profiles_user_id"
-          ]
-        }
-      },
-      "fk_stores_created_by": {
-        "id": "fk_stores_created_by",
+      "fk_billing_statement_items_schedule_id_store_id_customer_id": {
+        "id": "fk_billing_statement_items_schedule_id_store_id_customer_id",
         "relationshipType": 4,
         "onDelete": 32,
         "onUpdate": 32,
         "start": {
-          "tableId": "table_profiles",
+          "tableId": "table_payment_schedule",
           "columnIds": [
-            "table_profiles_user_id"
+            "table_payment_schedule_id",
+            "table_payment_schedule_store_id",
+            "table_payment_schedule_customer_id"
           ]
         },
         "end": {
-          "tableId": "table_stores",
+          "tableId": "table_billing_statement_items",
           "columnIds": [
-            "table_stores_created_by"
+            "table_billing_statement_items_schedule_id",
+            "table_billing_statement_items_store_id",
+            "table_billing_statement_items_customer_id"
           ]
         }
       },
-      "fk_stores_reviewed_by": {
-        "id": "fk_stores_reviewed_by",
+      "fk_billing_statement_items_statement_id_store_id_customer_id": {
+        "id": "fk_billing_statement_items_statement_id_store_id_customer_id",
         "relationshipType": 4,
         "onDelete": 32,
         "onUpdate": 32,
         "start": {
-          "tableId": "table_profiles",
+          "tableId": "table_billing_statements",
           "columnIds": [
-            "table_profiles_user_id"
+            "table_billing_statements_id",
+            "table_billing_statements_store_id",
+            "table_billing_statements_customer_id"
           ]
         },
         "end": {
-          "tableId": "table_stores",
+          "tableId": "table_billing_statement_items",
           "columnIds": [
-            "table_stores_reviewed_by"
+            "table_billing_statement_items_statement_id",
+            "table_billing_statement_items_store_id",
+            "table_billing_statement_items_customer_id"
           ]
         }
       },
-      "fk_store_memberships_store_id": {
-        "id": "fk_store_memberships_store_id",
+      "fk_billing_statements_customer_id_store_id": {
+        "id": "fk_billing_statements_customer_id_store_id",
         "relationshipType": 4,
         "onDelete": 32,
         "onUpdate": 32,
         "start": {
-          "tableId": "table_stores",
+          "tableId": "table_customers",
           "columnIds": [
-            "table_stores_id"
+            "table_customers_id",
+            "table_customers_store_id"
           ]
         },
         "end": {
-          "tableId": "table_store_memberships",
+          "tableId": "table_billing_statements",
           "columnIds": [
-            "table_store_memberships_store_id"
+            "table_billing_statements_customer_id",
+            "table_billing_statements_store_id"
           ]
         }
       },
-      "fk_store_memberships_user_id": {
-        "id": "fk_store_memberships_user_id",
+      "fk_credit_conditions_customer_id_store_id": {
+        "id": "fk_credit_conditions_customer_id_store_id",
         "relationshipType": 4,
         "onDelete": 32,
         "onUpdate": 32,
         "start": {
-          "tableId": "table_profiles",
+          "tableId": "table_customers",
           "columnIds": [
-            "table_profiles_user_id"
+            "table_customers_id",
+            "table_customers_store_id"
           ]
         },
         "end": {
-          "tableId": "table_store_memberships",
+          "tableId": "table_credit_conditions",
           "columnIds": [
-            "table_store_memberships_user_id"
+            "table_credit_conditions_customer_id",
+            "table_credit_conditions_store_id"
           ]
         }
       },
-      "fk_store_defaults_store_id": {
-        "id": "fk_store_defaults_store_id",
-        "relationshipType": 2,
+      "fk_credit_conditions_rate_cap_id_currency": {
+        "id": "fk_credit_conditions_rate_cap_id_currency",
+        "relationshipType": 4,
         "onDelete": 32,
         "onUpdate": 32,
         "start": {
-          "tableId": "table_stores",
+          "tableId": "table_rate_cap",
           "columnIds": [
-            "table_stores_id"
+            "table_rate_cap_id",
+            "table_rate_cap_currency"
           ]
         },
         "end": {
-          "tableId": "table_store_defaults",
+          "tableId": "table_credit_conditions",
           "columnIds": [
-            "table_store_defaults_store_id"
+            "table_credit_conditions_rate_cap_id",
+            "table_credit_conditions_currency"
           ]
         }
       },
-      "fk_store_defaults_store_id_updated_by": {
-        "id": "fk_store_defaults_store_id_updated_by",
+      "fk_credit_conditions_store_id_created_by": {
+        "id": "fk_credit_conditions_store_id_created_by",
         "relationshipType": 4,
         "onDelete": 32,
         "onUpdate": 32,
@@ -2326,10 +2322,132 @@
           ]
         },
         "end": {
-          "tableId": "table_store_defaults",
+          "tableId": "table_credit_conditions",
           "columnIds": [
-            "table_store_defaults_store_id",
-            "table_store_defaults_updated_by"
+            "table_credit_conditions_store_id",
+            "table_credit_conditions_created_by"
+          ]
+        }
+      },
+      "fk_credit_sale_items_product_id_store_id": {
+        "id": "fk_credit_sale_items_product_id_store_id",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_products_services",
+          "columnIds": [
+            "table_products_services_id",
+            "table_products_services_store_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_credit_sale_items",
+          "columnIds": [
+            "table_credit_sale_items_product_id",
+            "table_credit_sale_items_store_id"
+          ]
+        }
+      },
+      "fk_credit_sale_items_sale_id_store_id": {
+        "id": "fk_credit_sale_items_sale_id_store_id",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_credit_sales",
+          "columnIds": [
+            "table_credit_sales_id",
+            "table_credit_sales_store_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_credit_sale_items",
+          "columnIds": [
+            "table_credit_sale_items_sale_id",
+            "table_credit_sale_items_store_id"
+          ]
+        }
+      },
+      "fk_credit_sale_rate_cap_id_currency": {
+        "id": "fk_credit_sale_rate_cap_id_currency",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_rate_cap",
+          "columnIds": [
+            "table_rate_cap_id",
+            "table_rate_cap_currency"
+          ]
+        },
+        "end": {
+          "tableId": "table_credit_sales",
+          "columnIds": [
+            "table_credit_sales_rate_cap_id",
+            "table_credit_sales_currency"
+          ]
+        }
+      },
+      "fk_credit_sales_conditions_id_store_id_customer_id": {
+        "id": "fk_credit_sales_conditions_id_store_id_customer_id",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_credit_conditions",
+          "columnIds": [
+            "table_credit_conditions_id",
+            "table_credit_conditions_store_id",
+            "table_credit_conditions_customer_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_credit_sales",
+          "columnIds": [
+            "table_credit_sales_conditions_id",
+            "table_credit_sales_store_id",
+            "table_credit_sales_customer_id"
+          ]
+        }
+      },
+      "fk_credit_sales_customer_id_store_id": {
+        "id": "fk_credit_sales_customer_id_store_id",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_customers",
+          "columnIds": [
+            "table_customers_id",
+            "table_customers_store_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_credit_sales",
+          "columnIds": [
+            "table_credit_sales_customer_id",
+            "table_credit_sales_store_id"
+          ]
+        }
+      },
+      "fk_credit_sales_store_id_created_by": {
+        "id": "fk_credit_sales_store_id_created_by",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_store_memberships",
+          "columnIds": [
+            "table_store_memberships_store_id",
+            "table_store_memberships_user_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_credit_sales",
+          "columnIds": [
+            "table_credit_sales_store_id",
+            "table_credit_sales_created_by"
           ]
         }
       },
@@ -2366,292 +2484,6 @@
           "tableId": "table_customers",
           "columnIds": [
             "table_customers_user_id"
-          ]
-        }
-      },
-      "fk_credit_conditions_customer_id_store_id": {
-        "id": "fk_credit_conditions_customer_id_store_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_customers",
-          "columnIds": [
-            "table_customers_id",
-            "table_customers_store_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_credit_conditions",
-          "columnIds": [
-            "table_credit_conditions_customer_id",
-            "table_credit_conditions_store_id"
-          ]
-        }
-      },
-      "fk_credit_conditions_store_id_created_by": {
-        "id": "fk_credit_conditions_store_id_created_by",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_store_memberships",
-          "columnIds": [
-            "table_store_memberships_store_id",
-            "table_store_memberships_user_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_credit_conditions",
-          "columnIds": [
-            "table_credit_conditions_store_id",
-            "table_credit_conditions_created_by"
-          ]
-        }
-      },
-      "fk_products_services_store_id": {
-        "id": "fk_products_services_store_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_stores",
-          "columnIds": [
-            "table_stores_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_products_services",
-          "columnIds": [
-            "table_products_services_store_id"
-          ]
-        }
-      },
-      "fk_credit_sales_customer_id_store_id": {
-        "id": "fk_credit_sales_customer_id_store_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_customers",
-          "columnIds": [
-            "table_customers_id",
-            "table_customers_store_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_credit_sales",
-          "columnIds": [
-            "table_credit_sales_customer_id",
-            "table_credit_sales_store_id"
-          ]
-        }
-      },
-      "fk_credit_sales_conditions_id_store_id_customer_id": {
-        "id": "fk_credit_sales_conditions_id_store_id_customer_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_credit_conditions",
-          "columnIds": [
-            "table_credit_conditions_id",
-            "table_credit_conditions_store_id",
-            "table_credit_conditions_customer_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_credit_sales",
-          "columnIds": [
-            "table_credit_sales_conditions_id",
-            "table_credit_sales_store_id",
-            "table_credit_sales_customer_id"
-          ]
-        }
-      },
-      "fk_credit_sales_store_id_created_by": {
-        "id": "fk_credit_sales_store_id_created_by",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_store_memberships",
-          "columnIds": [
-            "table_store_memberships_store_id",
-            "table_store_memberships_user_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_credit_sales",
-          "columnIds": [
-            "table_credit_sales_store_id",
-            "table_credit_sales_created_by"
-          ]
-        }
-      },
-      "fk_credit_sale_items_sale_id_store_id": {
-        "id": "fk_credit_sale_items_sale_id_store_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_credit_sales",
-          "columnIds": [
-            "table_credit_sales_id",
-            "table_credit_sales_store_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_credit_sale_items",
-          "columnIds": [
-            "table_credit_sale_items_sale_id",
-            "table_credit_sale_items_store_id"
-          ]
-        }
-      },
-      "fk_credit_sale_items_product_id_store_id": {
-        "id": "fk_credit_sale_items_product_id_store_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_products_services",
-          "columnIds": [
-            "table_products_services_id",
-            "table_products_services_store_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_credit_sale_items",
-          "columnIds": [
-            "table_credit_sale_items_product_id",
-            "table_credit_sale_items_store_id"
-          ]
-        }
-      },
-      "fk_payment_schedule_sale_id_store_id_customer_id": {
-        "id": "fk_payment_schedule_sale_id_store_id_customer_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_credit_sales",
-          "columnIds": [
-            "table_credit_sales_id",
-            "table_credit_sales_store_id",
-            "table_credit_sales_customer_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_payment_schedule",
-          "columnIds": [
-            "table_payment_schedule_sale_id",
-            "table_payment_schedule_store_id",
-            "table_payment_schedule_customer_id"
-          ]
-        }
-      },
-      "fk_billing_statements_customer_id_store_id": {
-        "id": "fk_billing_statements_customer_id_store_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_customers",
-          "columnIds": [
-            "table_customers_id",
-            "table_customers_store_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_billing_statements",
-          "columnIds": [
-            "table_billing_statements_customer_id",
-            "table_billing_statements_store_id"
-          ]
-        }
-      },
-      "fk_billing_statement_items_statement_id_store_id_customer_id": {
-        "id": "fk_billing_statement_items_statement_id_store_id_customer_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_billing_statements",
-          "columnIds": [
-            "table_billing_statements_id",
-            "table_billing_statements_store_id",
-            "table_billing_statements_customer_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_billing_statement_items",
-          "columnIds": [
-            "table_billing_statement_items_statement_id",
-            "table_billing_statement_items_store_id",
-            "table_billing_statement_items_customer_id"
-          ]
-        }
-      },
-      "fk_billing_statement_items_schedule_id_store_id_customer_id": {
-        "id": "fk_billing_statement_items_schedule_id_store_id_customer_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_payment_schedule",
-          "columnIds": [
-            "table_payment_schedule_id",
-            "table_payment_schedule_store_id",
-            "table_payment_schedule_customer_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_billing_statement_items",
-          "columnIds": [
-            "table_billing_statement_items_schedule_id",
-            "table_billing_statement_items_store_id",
-            "table_billing_statement_items_customer_id"
-          ]
-        }
-      },
-      "fk_payments_customer_id_store_id": {
-        "id": "fk_payments_customer_id_store_id",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_customers",
-          "columnIds": [
-            "table_customers_id",
-            "table_customers_store_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_payments",
-          "columnIds": [
-            "table_payments_customer_id",
-            "table_payments_store_id"
-          ]
-        }
-      },
-      "fk_payments_store_id_received_by": {
-        "id": "fk_payments_store_id_received_by",
-        "relationshipType": 4,
-        "onDelete": 32,
-        "onUpdate": 32,
-        "start": {
-          "tableId": "table_store_memberships",
-          "columnIds": [
-            "table_store_memberships_store_id",
-            "table_store_memberships_user_id"
-          ]
-        },
-        "end": {
-          "tableId": "table_payments",
-          "columnIds": [
-            "table_payments_store_id",
-            "table_payments_received_by"
           ]
         }
       },
@@ -2699,6 +2531,104 @@
           ]
         }
       },
+      "fk_payment_schedule_sale_id_store_id_customer_id": {
+        "id": "fk_payment_schedule_sale_id_store_id_customer_id",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_credit_sales",
+          "columnIds": [
+            "table_credit_sales_id",
+            "table_credit_sales_store_id",
+            "table_credit_sales_customer_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_payment_schedule",
+          "columnIds": [
+            "table_payment_schedule_sale_id",
+            "table_payment_schedule_store_id",
+            "table_payment_schedule_customer_id"
+          ]
+        }
+      },
+      "fk_payments_customer_id_store_id": {
+        "id": "fk_payments_customer_id_store_id",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_customers",
+          "columnIds": [
+            "table_customers_id",
+            "table_customers_store_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_payments",
+          "columnIds": [
+            "table_payments_customer_id",
+            "table_payments_store_id"
+          ]
+        }
+      },
+      "fk_payments_store_id_received_by": {
+        "id": "fk_payments_store_id_received_by",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_store_memberships",
+          "columnIds": [
+            "table_store_memberships_store_id",
+            "table_store_memberships_user_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_payments",
+          "columnIds": [
+            "table_payments_store_id",
+            "table_payments_received_by"
+          ]
+        }
+      },
+      "fk_products_services_store_id": {
+        "id": "fk_products_services_store_id",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_stores",
+          "columnIds": [
+            "table_stores_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_products_services",
+          "columnIds": [
+            "table_products_services_store_id"
+          ]
+        }
+      },
+      "fk_profiles_user_id": {
+        "id": "fk_profiles_user_id",
+        "relationshipType": 2,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_auth_users",
+          "columnIds": [
+            "table_auth_users_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_profiles",
+          "columnIds": [
+            "table_profiles_user_id"
+          ]
+        }
+      },
       "fk_rate_cap_created_by": {
         "id": "fk_rate_cap_created_by",
         "relationshipType": 4,
@@ -2717,75 +2647,169 @@
           ]
         }
       },
-      "fk_credit_conditions_rate_cap_id_currency": {
-        "id": "fk_credit_conditions_rate_cap_id_currency",
-        "relationshipType": 4,
+      "fk_store_defaults_store_id": {
+        "id": "fk_store_defaults_store_id",
+        "relationshipType": 2,
         "onDelete": 32,
         "onUpdate": 32,
         "start": {
-          "tableId": "table_rate_cap",
+          "tableId": "table_stores",
           "columnIds": [
-            "table_rate_cap_id",
-            "table_rate_cap_currency"
+            "table_stores_id"
           ]
         },
         "end": {
-          "tableId": "table_credit_conditions",
+          "tableId": "table_store_defaults",
           "columnIds": [
-            "table_credit_conditions_rate_cap_id",
-            "table_credit_conditions_currency"
+            "table_store_defaults_store_id"
           ]
         }
       },
-      "fk_credit_sale_rate_cap_id_currency": {
-        "id": "fk_credit_sale_rate_cap_id_currency",
+      "fk_store_defaults_store_id_updated_by": {
+        "id": "fk_store_defaults_store_id_updated_by",
         "relationshipType": 4,
         "onDelete": 32,
         "onUpdate": 32,
         "start": {
-          "tableId": "table_rate_cap",
+          "tableId": "table_store_memberships",
           "columnIds": [
-            "table_rate_cap_id",
-            "table_rate_cap_currency"
+            "table_store_memberships_store_id",
+            "table_store_memberships_user_id"
           ]
         },
         "end": {
-          "tableId": "table_credit_sales",
+          "tableId": "table_store_defaults",
           "columnIds": [
-            "table_credit_sales_rate_cap_id",
-            "table_credit_sales_currency"
+            "table_store_defaults_store_id",
+            "table_store_defaults_updated_by"
+          ]
+        }
+      },
+      "fk_store_memberships_store_id": {
+        "id": "fk_store_memberships_store_id",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_stores",
+          "columnIds": [
+            "table_stores_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_store_memberships",
+          "columnIds": [
+            "table_store_memberships_store_id"
+          ]
+        }
+      },
+      "fk_store_memberships_user_id": {
+        "id": "fk_store_memberships_user_id",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_profiles",
+          "columnIds": [
+            "table_profiles_user_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_store_memberships",
+          "columnIds": [
+            "table_store_memberships_user_id"
+          ]
+        }
+      },
+      "fk_stores_created_by": {
+        "id": "fk_stores_created_by",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_profiles",
+          "columnIds": [
+            "table_profiles_user_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_stores",
+          "columnIds": [
+            "table_stores_created_by"
+          ]
+        }
+      },
+      "fk_stores_reviewed_by": {
+        "id": "fk_stores_reviewed_by",
+        "relationshipType": 4,
+        "onDelete": 32,
+        "onUpdate": 32,
+        "start": {
+          "tableId": "table_profiles",
+          "columnIds": [
+            "table_profiles_user_id"
+          ]
+        },
+        "end": {
+          "tableId": "table_stores",
+          "columnIds": [
+            "table_stores_reviewed_by"
           ]
         }
       }
     },
     "indexEntities": {
-      "index_uq_customers_id_store": {
-        "id": "index_uq_customers_id_store",
-        "name": "uq_customer_id_store",
-        "tableId": "table_customers",
+      "index_ix_payments_date": {
+        "id": "index_ix_payments_date",
+        "name": "ix_payment_date",
+        "tableId": "table_payments",
         "indexColumnIds": [
-          "index_uq_customers_id_store_0",
-          "index_uq_customers_id_store_1"
+          "index_ix_payments_date_0",
+          "index_ix_payments_date_1",
+          "index_ix_payments_date_2"
         ],
-        "unique": true
+        "unique": false
       },
-      "index_uq_products_services_id_store": {
-        "id": "index_uq_products_services_id_store",
-        "name": "uq_product_service_id_store",
-        "tableId": "table_products_services",
-        "indexColumnIds": [
-          "index_uq_products_services_id_store_0",
-          "index_uq_products_services_id_store_1"
-        ],
-        "unique": true
-      },
-      "index_uq_credit_sales_id_store": {
-        "id": "index_uq_credit_sales_id_store",
-        "name": "uq_credit_sale_id_store",
+      "index_ix_sales_purchase": {
+        "id": "index_ix_sales_purchase",
+        "name": "ix_sales_purchase",
         "tableId": "table_credit_sales",
         "indexColumnIds": [
-          "index_uq_credit_sales_id_store_0",
-          "index_uq_credit_sales_id_store_1"
+          "index_ix_sales_purchase_0",
+          "index_ix_sales_purchase_1",
+          "index_ix_sales_purchase_2"
+        ],
+        "unique": false
+      },
+      "index_ix_schedule_due": {
+        "id": "index_ix_schedule_due",
+        "name": "ix_schedule_due",
+        "tableId": "table_payment_schedule",
+        "indexColumnIds": [
+          "index_ix_schedule_due_0",
+          "index_ix_schedule_due_1",
+          "index_ix_schedule_due_2"
+        ],
+        "unique": false
+      },
+      "index_uq_billing_statements_scope": {
+        "id": "index_uq_billing_statements_scope",
+        "name": "uq_payment_statement_scope",
+        "tableId": "table_billing_statements",
+        "indexColumnIds": [
+          "index_uq_billing_statements_scope_0",
+          "index_uq_billing_statements_scope_1",
+          "index_uq_billing_statements_scope_2"
+        ],
+        "unique": true
+      },
+      "index_uq_conditions_version": {
+        "id": "index_uq_conditions_version",
+        "name": "uq_conditions_version",
+        "tableId": "table_credit_conditions",
+        "indexColumnIds": [
+          "index_uq_conditions_version_0",
+          "index_uq_conditions_version_1"
         ],
         "unique": true
       },
@@ -2800,6 +2824,16 @@
         ],
         "unique": true
       },
+      "index_uq_credit_sales_id_store": {
+        "id": "index_uq_credit_sales_id_store",
+        "name": "uq_credit_sale_id_store",
+        "tableId": "table_credit_sales",
+        "indexColumnIds": [
+          "index_uq_credit_sales_id_store_0",
+          "index_uq_credit_sales_id_store_1"
+        ],
+        "unique": true
+      },
       "index_uq_credit_sales_scope": {
         "id": "index_uq_credit_sales_scope",
         "name": "uq_credit_sale_scope",
@@ -2808,39 +2842,6 @@
           "index_uq_credit_sales_scope_0",
           "index_uq_credit_sales_scope_1",
           "index_uq_credit_sales_scope_2"
-        ],
-        "unique": true
-      },
-      "index_uq_payment_schedule_scope": {
-        "id": "index_uq_payment_schedule_scope",
-        "name": "uq_payment_schedule_scope",
-        "tableId": "table_payment_schedule",
-        "indexColumnIds": [
-          "index_uq_payment_schedule_scope_0",
-          "index_uq_payment_schedule_scope_1",
-          "index_uq_payment_schedule_scope_2"
-        ],
-        "unique": true
-      },
-      "index_uq_billing_statements_scope": {
-        "id": "index_uq_billing_statements_scope",
-        "name": "uq_payment_statement_scope",
-        "tableId": "table_billing_statements",
-        "indexColumnIds": [
-          "index_uq_billing_statements_scope_0",
-          "index_uq_billing_statements_scope_1",
-          "index_uq_billing_statements_scope_2"
-        ],
-        "unique": true
-      },
-      "index_uq_payments_scope": {
-        "id": "index_uq_payments_scope",
-        "name": "uq_payment_scope",
-        "tableId": "table_payments",
-        "indexColumnIds": [
-          "index_uq_payments_scope_0",
-          "index_uq_payments_scope_1",
-          "index_uq_payments_scope_2"
         ],
         "unique": true
       },
@@ -2855,13 +2856,96 @@
         ],
         "unique": true
       },
-      "index_uq_conditions_version": {
-        "id": "index_uq_conditions_version",
-        "name": "uq_conditions_version",
-        "tableId": "table_credit_conditions",
+      "index_uq_customers_id_store": {
+        "id": "index_uq_customers_id_store",
+        "name": "uq_customer_id_store",
+        "tableId": "table_customers",
         "indexColumnIds": [
-          "index_uq_conditions_version_0",
-          "index_uq_conditions_version_1"
+          "index_uq_customers_id_store_0",
+          "index_uq_customers_id_store_1"
+        ],
+        "unique": true
+      },
+      "index_uq_payment_code": {
+        "id": "index_uq_payment_code",
+        "name": "uq_payment_code",
+        "tableId": "table_payments",
+        "indexColumnIds": [
+          "index_uq_payment_code_0",
+          "index_uq_payment_code_1"
+        ],
+        "unique": true
+      },
+      "index_uq_payment_concept": {
+        "id": "index_uq_payment_concept",
+        "name": "uq_payment_concept",
+        "tableId": "table_payment_allocations",
+        "indexColumnIds": [
+          "index_uq_payment_concept_0",
+          "index_uq_payment_concept_1",
+          "index_uq_payment_concept_2"
+        ],
+        "unique": true
+      },
+      "index_uq_payment_idempotency": {
+        "id": "index_uq_payment_idempotency",
+        "name": "uq_payment_idempotency",
+        "tableId": "table_payments",
+        "indexColumnIds": [
+          "index_uq_payment_idempotency_0",
+          "index_uq_payment_idempotency_1"
+        ],
+        "unique": true
+      },
+      "index_uq_payment_schedule_scope": {
+        "id": "index_uq_payment_schedule_scope",
+        "name": "uq_payment_schedule_scope",
+        "tableId": "table_payment_schedule",
+        "indexColumnIds": [
+          "index_uq_payment_schedule_scope_0",
+          "index_uq_payment_schedule_scope_1",
+          "index_uq_payment_schedule_scope_2"
+        ],
+        "unique": true
+      },
+      "index_uq_payments_scope": {
+        "id": "index_uq_payments_scope",
+        "name": "uq_payment_scope",
+        "tableId": "table_payments",
+        "indexColumnIds": [
+          "index_uq_payments_scope_0",
+          "index_uq_payments_scope_1",
+          "index_uq_payments_scope_2"
+        ],
+        "unique": true
+      },
+      "index_uq_products_services_id_store": {
+        "id": "index_uq_products_services_id_store",
+        "name": "uq_product_service_id_store",
+        "tableId": "table_products_services",
+        "indexColumnIds": [
+          "index_uq_products_services_id_store_0",
+          "index_uq_products_services_id_store_1"
+        ],
+        "unique": true
+      },
+      "index_uq_rate_cap_currency_from": {
+        "id": "index_uq_rate_cap_currency_from",
+        "name": "uq_rate_cap_currency_from",
+        "tableId": "table_rate_cap",
+        "indexColumnIds": [
+          "index_uq_rate_cap_currency_from_0",
+          "index_uq_rate_cap_currency_from_1"
+        ],
+        "unique": true
+      },
+      "index_uq_rate_cap_id_currency": {
+        "id": "index_uq_rate_cap_id_currency",
+        "name": "uq_rate_cap_id_currency",
+        "tableId": "table_rate_cap",
+        "indexColumnIds": [
+          "index_uq_rate_cap_id_currency_0",
+          "index_uq_rate_cap_id_currency_1"
         ],
         "unique": true
       },
@@ -2916,90 +3000,6 @@
         ],
         "unique": true
       },
-      "index_uq_payment_code": {
-        "id": "index_uq_payment_code",
-        "name": "uq_payment_code",
-        "tableId": "table_payments",
-        "indexColumnIds": [
-          "index_uq_payment_code_0",
-          "index_uq_payment_code_1"
-        ],
-        "unique": true
-      },
-      "index_uq_payment_idempotency": {
-        "id": "index_uq_payment_idempotency",
-        "name": "uq_payment_idempotency",
-        "tableId": "table_payments",
-        "indexColumnIds": [
-          "index_uq_payment_idempotency_0",
-          "index_uq_payment_idempotency_1"
-        ],
-        "unique": true
-      },
-      "index_uq_payment_concept": {
-        "id": "index_uq_payment_concept",
-        "name": "uq_payment_concept",
-        "tableId": "table_payment_allocations",
-        "indexColumnIds": [
-          "index_uq_payment_concept_0",
-          "index_uq_payment_concept_1",
-          "index_uq_payment_concept_2"
-        ],
-        "unique": true
-      },
-      "index_ix_schedule_due": {
-        "id": "index_ix_schedule_due",
-        "name": "ix_schedule_due",
-        "tableId": "table_payment_schedule",
-        "indexColumnIds": [
-          "index_ix_schedule_due_0",
-          "index_ix_schedule_due_1",
-          "index_ix_schedule_due_2"
-        ],
-        "unique": false
-      },
-      "index_ix_sales_purchase": {
-        "id": "index_ix_sales_purchase",
-        "name": "ix_sales_purchase",
-        "tableId": "table_credit_sales",
-        "indexColumnIds": [
-          "index_ix_sales_purchase_0",
-          "index_ix_sales_purchase_1",
-          "index_ix_sales_purchase_2"
-        ],
-        "unique": false
-      },
-      "index_ix_payments_date": {
-        "id": "index_ix_payments_date",
-        "name": "ix_payment_date",
-        "tableId": "table_payments",
-        "indexColumnIds": [
-          "index_ix_payments_date_0",
-          "index_ix_payments_date_1",
-          "index_ix_payments_date_2"
-        ],
-        "unique": false
-      },
-      "index_uq_rate_cap_id_currency": {
-        "id": "index_uq_rate_cap_id_currency",
-        "name": "uq_rate_cap_id_currency",
-        "tableId": "table_rate_cap",
-        "indexColumnIds": [
-          "index_uq_rate_cap_id_currency_0",
-          "index_uq_rate_cap_id_currency_1"
-        ],
-        "unique": true
-      },
-      "index_uq_rate_cap_currency_from": {
-        "id": "index_uq_rate_cap_currency_from",
-        "name": "uq_rate_cap_currency_from",
-        "tableId": "table_rate_cap",
-        "indexColumnIds": [
-          "index_uq_rate_cap_currency_from_0",
-          "index_uq_rate_cap_currency_from_1"
-        ],
-        "unique": true
-      },
       "index_uq_store_registration": {
         "id": "index_uq_store_registration",
         "name": "uq_store_registration",
@@ -3011,94 +3011,58 @@
       }
     },
     "indexColumnEntities": {
-      "index_uq_customers_id_store_0": {
-        "id": "index_uq_customers_id_store_0",
-        "indexId": "index_uq_customers_id_store",
-        "columnId": "table_customers_id",
+      "index_ix_payments_date_0": {
+        "id": "index_ix_payments_date_0",
+        "indexId": "index_ix_payments_date",
+        "columnId": "table_payments_store_id",
         "orderType": 1
       },
-      "index_uq_customers_id_store_1": {
-        "id": "index_uq_customers_id_store_1",
-        "indexId": "index_uq_customers_id_store",
-        "columnId": "table_customers_store_id",
+      "index_ix_payments_date_1": {
+        "id": "index_ix_payments_date_1",
+        "indexId": "index_ix_payments_date",
+        "columnId": "table_payments_customer_id",
         "orderType": 1
       },
-      "index_uq_products_services_id_store_0": {
-        "id": "index_uq_products_services_id_store_0",
-        "indexId": "index_uq_products_services_id_store",
-        "columnId": "table_products_services_id",
+      "index_ix_payments_date_2": {
+        "id": "index_ix_payments_date_2",
+        "indexId": "index_ix_payments_date",
+        "columnId": "table_payments_payment_date",
         "orderType": 1
       },
-      "index_uq_products_services_id_store_1": {
-        "id": "index_uq_products_services_id_store_1",
-        "indexId": "index_uq_products_services_id_store",
-        "columnId": "table_products_services_store_id",
-        "orderType": 1
-      },
-      "index_uq_credit_sales_id_store_0": {
-        "id": "index_uq_credit_sales_id_store_0",
-        "indexId": "index_uq_credit_sales_id_store",
-        "columnId": "table_credit_sales_id",
-        "orderType": 1
-      },
-      "index_uq_credit_sales_id_store_1": {
-        "id": "index_uq_credit_sales_id_store_1",
-        "indexId": "index_uq_credit_sales_id_store",
+      "index_ix_sales_purchase_0": {
+        "id": "index_ix_sales_purchase_0",
+        "indexId": "index_ix_sales_purchase",
         "columnId": "table_credit_sales_store_id",
         "orderType": 1
       },
-      "index_uq_credit_conditions_scope_0": {
-        "id": "index_uq_credit_conditions_scope_0",
-        "indexId": "index_uq_credit_conditions_scope",
-        "columnId": "table_credit_conditions_id",
-        "orderType": 1
-      },
-      "index_uq_credit_conditions_scope_1": {
-        "id": "index_uq_credit_conditions_scope_1",
-        "indexId": "index_uq_credit_conditions_scope",
-        "columnId": "table_credit_conditions_store_id",
-        "orderType": 1
-      },
-      "index_uq_credit_conditions_scope_2": {
-        "id": "index_uq_credit_conditions_scope_2",
-        "indexId": "index_uq_credit_conditions_scope",
-        "columnId": "table_credit_conditions_customer_id",
-        "orderType": 1
-      },
-      "index_uq_credit_sales_scope_0": {
-        "id": "index_uq_credit_sales_scope_0",
-        "indexId": "index_uq_credit_sales_scope",
-        "columnId": "table_credit_sales_id",
-        "orderType": 1
-      },
-      "index_uq_credit_sales_scope_1": {
-        "id": "index_uq_credit_sales_scope_1",
-        "indexId": "index_uq_credit_sales_scope",
-        "columnId": "table_credit_sales_store_id",
-        "orderType": 1
-      },
-      "index_uq_credit_sales_scope_2": {
-        "id": "index_uq_credit_sales_scope_2",
-        "indexId": "index_uq_credit_sales_scope",
+      "index_ix_sales_purchase_1": {
+        "id": "index_ix_sales_purchase_1",
+        "indexId": "index_ix_sales_purchase",
         "columnId": "table_credit_sales_customer_id",
         "orderType": 1
       },
-      "index_uq_payment_schedule_scope_0": {
-        "id": "index_uq_payment_schedule_scope_0",
-        "indexId": "index_uq_payment_schedule_scope",
-        "columnId": "table_payment_schedule_id",
+      "index_ix_sales_purchase_2": {
+        "id": "index_ix_sales_purchase_2",
+        "indexId": "index_ix_sales_purchase",
+        "columnId": "table_credit_sales_purchased_at",
         "orderType": 1
       },
-      "index_uq_payment_schedule_scope_1": {
-        "id": "index_uq_payment_schedule_scope_1",
-        "indexId": "index_uq_payment_schedule_scope",
+      "index_ix_schedule_due_0": {
+        "id": "index_ix_schedule_due_0",
+        "indexId": "index_ix_schedule_due",
         "columnId": "table_payment_schedule_store_id",
         "orderType": 1
       },
-      "index_uq_payment_schedule_scope_2": {
-        "id": "index_uq_payment_schedule_scope_2",
-        "indexId": "index_uq_payment_schedule_scope",
+      "index_ix_schedule_due_1": {
+        "id": "index_ix_schedule_due_1",
+        "indexId": "index_ix_schedule_due",
         "columnId": "table_payment_schedule_customer_id",
+        "orderType": 1
+      },
+      "index_ix_schedule_due_2": {
+        "id": "index_ix_schedule_due_2",
+        "indexId": "index_ix_schedule_due",
+        "columnId": "table_payment_schedule_due_date",
         "orderType": 1
       },
       "index_uq_billing_statements_scope_0": {
@@ -3119,22 +3083,64 @@
         "columnId": "table_billing_statements_customer_id",
         "orderType": 1
       },
-      "index_uq_payments_scope_0": {
-        "id": "index_uq_payments_scope_0",
-        "indexId": "index_uq_payments_scope",
-        "columnId": "table_payments_id",
+      "index_uq_conditions_version_0": {
+        "id": "index_uq_conditions_version_0",
+        "indexId": "index_uq_conditions_version",
+        "columnId": "table_credit_conditions_customer_id",
         "orderType": 1
       },
-      "index_uq_payments_scope_1": {
-        "id": "index_uq_payments_scope_1",
-        "indexId": "index_uq_payments_scope",
-        "columnId": "table_payments_store_id",
+      "index_uq_conditions_version_1": {
+        "id": "index_uq_conditions_version_1",
+        "indexId": "index_uq_conditions_version",
+        "columnId": "table_credit_conditions_version",
         "orderType": 1
       },
-      "index_uq_payments_scope_2": {
-        "id": "index_uq_payments_scope_2",
-        "indexId": "index_uq_payments_scope",
-        "columnId": "table_payments_customer_id",
+      "index_uq_credit_conditions_scope_0": {
+        "id": "index_uq_credit_conditions_scope_0",
+        "indexId": "index_uq_credit_conditions_scope",
+        "columnId": "table_credit_conditions_id",
+        "orderType": 1
+      },
+      "index_uq_credit_conditions_scope_1": {
+        "id": "index_uq_credit_conditions_scope_1",
+        "indexId": "index_uq_credit_conditions_scope",
+        "columnId": "table_credit_conditions_store_id",
+        "orderType": 1
+      },
+      "index_uq_credit_conditions_scope_2": {
+        "id": "index_uq_credit_conditions_scope_2",
+        "indexId": "index_uq_credit_conditions_scope",
+        "columnId": "table_credit_conditions_customer_id",
+        "orderType": 1
+      },
+      "index_uq_credit_sales_id_store_0": {
+        "id": "index_uq_credit_sales_id_store_0",
+        "indexId": "index_uq_credit_sales_id_store",
+        "columnId": "table_credit_sales_id",
+        "orderType": 1
+      },
+      "index_uq_credit_sales_id_store_1": {
+        "id": "index_uq_credit_sales_id_store_1",
+        "indexId": "index_uq_credit_sales_id_store",
+        "columnId": "table_credit_sales_store_id",
+        "orderType": 1
+      },
+      "index_uq_credit_sales_scope_0": {
+        "id": "index_uq_credit_sales_scope_0",
+        "indexId": "index_uq_credit_sales_scope",
+        "columnId": "table_credit_sales_id",
+        "orderType": 1
+      },
+      "index_uq_credit_sales_scope_1": {
+        "id": "index_uq_credit_sales_scope_1",
+        "indexId": "index_uq_credit_sales_scope",
+        "columnId": "table_credit_sales_store_id",
+        "orderType": 1
+      },
+      "index_uq_credit_sales_scope_2": {
+        "id": "index_uq_credit_sales_scope_2",
+        "indexId": "index_uq_credit_sales_scope",
+        "columnId": "table_credit_sales_customer_id",
         "orderType": 1
       },
       "index_uq_customer_document_0": {
@@ -3155,16 +3161,130 @@
         "columnId": "table_customers_document_number",
         "orderType": 1
       },
-      "index_uq_conditions_version_0": {
-        "id": "index_uq_conditions_version_0",
-        "indexId": "index_uq_conditions_version",
-        "columnId": "table_credit_conditions_customer_id",
+      "index_uq_customers_id_store_0": {
+        "id": "index_uq_customers_id_store_0",
+        "indexId": "index_uq_customers_id_store",
+        "columnId": "table_customers_id",
         "orderType": 1
       },
-      "index_uq_conditions_version_1": {
-        "id": "index_uq_conditions_version_1",
-        "indexId": "index_uq_conditions_version",
-        "columnId": "table_credit_conditions_version",
+      "index_uq_customers_id_store_1": {
+        "id": "index_uq_customers_id_store_1",
+        "indexId": "index_uq_customers_id_store",
+        "columnId": "table_customers_store_id",
+        "orderType": 1
+      },
+      "index_uq_payment_code_0": {
+        "id": "index_uq_payment_code_0",
+        "indexId": "index_uq_payment_code",
+        "columnId": "table_payments_store_id",
+        "orderType": 1
+      },
+      "index_uq_payment_code_1": {
+        "id": "index_uq_payment_code_1",
+        "indexId": "index_uq_payment_code",
+        "columnId": "table_payments_code",
+        "orderType": 1
+      },
+      "index_uq_payment_concept_0": {
+        "id": "index_uq_payment_concept_0",
+        "indexId": "index_uq_payment_concept",
+        "columnId": "table_payment_allocations_payment_id",
+        "orderType": 1
+      },
+      "index_uq_payment_concept_1": {
+        "id": "index_uq_payment_concept_1",
+        "indexId": "index_uq_payment_concept",
+        "columnId": "table_payment_allocations_schedule_id",
+        "orderType": 1
+      },
+      "index_uq_payment_concept_2": {
+        "id": "index_uq_payment_concept_2",
+        "indexId": "index_uq_payment_concept",
+        "columnId": "table_payment_allocations_concept",
+        "orderType": 1
+      },
+      "index_uq_payment_idempotency_0": {
+        "id": "index_uq_payment_idempotency_0",
+        "indexId": "index_uq_payment_idempotency",
+        "columnId": "table_payments_store_id",
+        "orderType": 1
+      },
+      "index_uq_payment_idempotency_1": {
+        "id": "index_uq_payment_idempotency_1",
+        "indexId": "index_uq_payment_idempotency",
+        "columnId": "table_payments_idempotency_key",
+        "orderType": 1
+      },
+      "index_uq_payment_schedule_scope_0": {
+        "id": "index_uq_payment_schedule_scope_0",
+        "indexId": "index_uq_payment_schedule_scope",
+        "columnId": "table_payment_schedule_id",
+        "orderType": 1
+      },
+      "index_uq_payment_schedule_scope_1": {
+        "id": "index_uq_payment_schedule_scope_1",
+        "indexId": "index_uq_payment_schedule_scope",
+        "columnId": "table_payment_schedule_store_id",
+        "orderType": 1
+      },
+      "index_uq_payment_schedule_scope_2": {
+        "id": "index_uq_payment_schedule_scope_2",
+        "indexId": "index_uq_payment_schedule_scope",
+        "columnId": "table_payment_schedule_customer_id",
+        "orderType": 1
+      },
+      "index_uq_payments_scope_0": {
+        "id": "index_uq_payments_scope_0",
+        "indexId": "index_uq_payments_scope",
+        "columnId": "table_payments_id",
+        "orderType": 1
+      },
+      "index_uq_payments_scope_1": {
+        "id": "index_uq_payments_scope_1",
+        "indexId": "index_uq_payments_scope",
+        "columnId": "table_payments_store_id",
+        "orderType": 1
+      },
+      "index_uq_payments_scope_2": {
+        "id": "index_uq_payments_scope_2",
+        "indexId": "index_uq_payments_scope",
+        "columnId": "table_payments_customer_id",
+        "orderType": 1
+      },
+      "index_uq_products_services_id_store_0": {
+        "id": "index_uq_products_services_id_store_0",
+        "indexId": "index_uq_products_services_id_store",
+        "columnId": "table_products_services_id",
+        "orderType": 1
+      },
+      "index_uq_products_services_id_store_1": {
+        "id": "index_uq_products_services_id_store_1",
+        "indexId": "index_uq_products_services_id_store",
+        "columnId": "table_products_services_store_id",
+        "orderType": 1
+      },
+      "index_uq_rate_cap_currency_from_0": {
+        "id": "index_uq_rate_cap_currency_from_0",
+        "indexId": "index_uq_rate_cap_currency_from",
+        "columnId": "table_rate_cap_currency",
+        "orderType": 1
+      },
+      "index_uq_rate_cap_currency_from_1": {
+        "id": "index_uq_rate_cap_currency_from_1",
+        "indexId": "index_uq_rate_cap_currency_from",
+        "columnId": "table_rate_cap_valid_from",
+        "orderType": 1
+      },
+      "index_uq_rate_cap_id_currency_0": {
+        "id": "index_uq_rate_cap_id_currency_0",
+        "indexId": "index_uq_rate_cap_id_currency",
+        "columnId": "table_rate_cap_id",
+        "orderType": 1
+      },
+      "index_uq_rate_cap_id_currency_1": {
+        "id": "index_uq_rate_cap_id_currency_1",
+        "indexId": "index_uq_rate_cap_id_currency",
+        "columnId": "table_rate_cap_currency",
         "orderType": 1
       },
       "index_uq_sale_code_0": {
@@ -3233,126 +3353,6 @@
         "columnId": "table_billing_statement_items_schedule_id",
         "orderType": 1
       },
-      "index_uq_payment_code_0": {
-        "id": "index_uq_payment_code_0",
-        "indexId": "index_uq_payment_code",
-        "columnId": "table_payments_store_id",
-        "orderType": 1
-      },
-      "index_uq_payment_code_1": {
-        "id": "index_uq_payment_code_1",
-        "indexId": "index_uq_payment_code",
-        "columnId": "table_payments_code",
-        "orderType": 1
-      },
-      "index_uq_payment_idempotency_0": {
-        "id": "index_uq_payment_idempotency_0",
-        "indexId": "index_uq_payment_idempotency",
-        "columnId": "table_payments_store_id",
-        "orderType": 1
-      },
-      "index_uq_payment_idempotency_1": {
-        "id": "index_uq_payment_idempotency_1",
-        "indexId": "index_uq_payment_idempotency",
-        "columnId": "table_payments_idempotency_key",
-        "orderType": 1
-      },
-      "index_uq_payment_concept_0": {
-        "id": "index_uq_payment_concept_0",
-        "indexId": "index_uq_payment_concept",
-        "columnId": "table_payment_allocations_payment_id",
-        "orderType": 1
-      },
-      "index_uq_payment_concept_1": {
-        "id": "index_uq_payment_concept_1",
-        "indexId": "index_uq_payment_concept",
-        "columnId": "table_payment_allocations_schedule_id",
-        "orderType": 1
-      },
-      "index_uq_payment_concept_2": {
-        "id": "index_uq_payment_concept_2",
-        "indexId": "index_uq_payment_concept",
-        "columnId": "table_payment_allocations_concept",
-        "orderType": 1
-      },
-      "index_ix_schedule_due_0": {
-        "id": "index_ix_schedule_due_0",
-        "indexId": "index_ix_schedule_due",
-        "columnId": "table_payment_schedule_store_id",
-        "orderType": 1
-      },
-      "index_ix_schedule_due_1": {
-        "id": "index_ix_schedule_due_1",
-        "indexId": "index_ix_schedule_due",
-        "columnId": "table_payment_schedule_customer_id",
-        "orderType": 1
-      },
-      "index_ix_schedule_due_2": {
-        "id": "index_ix_schedule_due_2",
-        "indexId": "index_ix_schedule_due",
-        "columnId": "table_payment_schedule_due_date",
-        "orderType": 1
-      },
-      "index_ix_sales_purchase_0": {
-        "id": "index_ix_sales_purchase_0",
-        "indexId": "index_ix_sales_purchase",
-        "columnId": "table_credit_sales_store_id",
-        "orderType": 1
-      },
-      "index_ix_sales_purchase_1": {
-        "id": "index_ix_sales_purchase_1",
-        "indexId": "index_ix_sales_purchase",
-        "columnId": "table_credit_sales_customer_id",
-        "orderType": 1
-      },
-      "index_ix_sales_purchase_2": {
-        "id": "index_ix_sales_purchase_2",
-        "indexId": "index_ix_sales_purchase",
-        "columnId": "table_credit_sales_purchased_at",
-        "orderType": 1
-      },
-      "index_ix_payments_date_0": {
-        "id": "index_ix_payments_date_0",
-        "indexId": "index_ix_payments_date",
-        "columnId": "table_payments_store_id",
-        "orderType": 1
-      },
-      "index_ix_payments_date_1": {
-        "id": "index_ix_payments_date_1",
-        "indexId": "index_ix_payments_date",
-        "columnId": "table_payments_customer_id",
-        "orderType": 1
-      },
-      "index_ix_payments_date_2": {
-        "id": "index_ix_payments_date_2",
-        "indexId": "index_ix_payments_date",
-        "columnId": "table_payments_payment_date",
-        "orderType": 1
-      },
-      "index_uq_rate_cap_id_currency_0": {
-        "id": "index_uq_rate_cap_id_currency_0",
-        "indexId": "index_uq_rate_cap_id_currency",
-        "columnId": "table_rate_cap_id",
-        "orderType": 1
-      },
-      "index_uq_rate_cap_id_currency_1": {
-        "id": "index_uq_rate_cap_id_currency_1",
-        "indexId": "index_uq_rate_cap_id_currency",
-        "columnId": "table_rate_cap_currency",
-        "orderType": 1
-      },
-      "index_uq_rate_cap_currency_from_0": {
-        "id": "index_uq_rate_cap_currency_from_0",
-        "indexId": "index_uq_rate_cap_currency_from",
-        "columnId": "table_rate_cap_currency",
-        "orderType": 1
-      },
-      "index_uq_rate_cap_currency_from_1": {
-        "id": "index_uq_rate_cap_currency_from_1",
-        "indexId": "index_uq_rate_cap_currency_from",
-        "columnId": "table_rate_cap_valid_from",
-        "orderType": 1
-      },
       "index_uq_store_registration_0": {
         "id": "index_uq_store_registration_0",
         "indexId": "index_uq_store_registration",
@@ -3361,6 +3361,28 @@
       }
     },
     "memoEntities": {
+      "memo_constraints": {
+        "id": "memo_constraints",
+        "value": "Las claves compuestas evitan mezclar tiendas o clientes. Faltan migraciones: CHECK de montos/tasas/modalidades, índices parciales, RLS, triggers de inmutabilidad y funciones transaccionales. Véase docs/BASE_DATOS.md; el SQL automático del editor no es una migración lista.",
+        "ui": {
+          "x": 1550,
+          "y": 4300,
+          "width": 1300,
+          "height": 180,
+          "color": "#102a43"
+        }
+      },
+      "memo_history": {
+        "id": "memo_history",
+        "value": "Dinero numeric(18,2), cantidad numeric(12,3), tasas como fracción con precisión >=7 decimales. Fechas de corte America/Lima. Condiciones y contratos históricos inmutables. Pendientes, liquidación y disponible se derivan de obligaciones e imputaciones.",
+        "ui": {
+          "x": 100,
+          "y": 4300,
+          "width": 1300,
+          "height": 180,
+          "color": "#102a43"
+        }
+      },
       "memo_scope": {
         "id": "memo_scope",
         "value": "FinEz - diseño propuesto, no migración aplicada. PostgreSQL / Supabase. 16 entidades. Sin Reportes, inventario, impuestos ni pasarela. La tabla auth.users pertenece a Supabase; no exportar su CREATE TABLE.",
@@ -3380,28 +3402,6 @@
           "y": 20,
           "width": 1300,
           "height": 100,
-          "color": "#102a43"
-        }
-      },
-      "memo_history": {
-        "id": "memo_history",
-        "value": "Dinero numeric(18,2), cantidad numeric(12,3), tasas como fracción con precisión >=7 decimales. Fechas de corte America/Lima. Condiciones y contratos históricos inmutables. Pendientes, liquidación y disponible se derivan de obligaciones e imputaciones.",
-        "ui": {
-          "x": 100,
-          "y": 4300,
-          "width": 1300,
-          "height": 180,
-          "color": "#102a43"
-        }
-      },
-      "memo_constraints": {
-        "id": "memo_constraints",
-        "value": "Las claves compuestas evitan mezclar tiendas o clientes. Faltan migraciones: CHECK de montos/tasas/modalidades, índices parciales, RLS, triggers de inmutabilidad y funciones transaccionales. Véase docs/BASE_DATOS.md; el SQL automático del editor no es una migración lista.",
-        "ui": {
-          "x": 1550,
-          "y": 4300,
-          "width": 1300,
-          "height": 180,
           "color": "#102a43"
         }
       }

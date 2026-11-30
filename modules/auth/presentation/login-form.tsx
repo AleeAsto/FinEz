@@ -35,7 +35,6 @@ export function LoginForm() {
   }
 
   return <AuthFrame>
-    <div className="auth-role-badge"><span />Identificación automática de perfil</div>
     <h1>Inicia sesión en FinEz</h1>
     <p className="auth-description">Ingresa tus credenciales para acceder a tu panel de control o portal de cliente.</p>
     <form noValidate onSubmit={submit} className="auth-form" aria-busy={pending}>

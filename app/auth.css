@@ -4,9 +4,7 @@
 .auth-card-register { min-height:734px; }
 .auth-aside { display:flex; flex-direction:column; padding:38px 38px 30px; color:#fff; background:linear-gradient(135deg,#103650,#112a41 60%,#103b58); }
 .auth-brand { display:inline-flex; align-items:center; gap:10px; align-self:flex-start; text-decoration:none; }
-.auth-brand-icon { display:grid; place-items:center; width:39px; height:39px; border-radius:10px; color:#b8e1ff; background:#ffffff16; }
 .auth-brand strong { display:flex; align-items:center; gap:6px; font-size:19px; line-height:24px; letter-spacing:-.6px; }
-.auth-brand strong small { border-radius:6px; padding:0 5px; font-size:10px; line-height:17px; font-weight:500; letter-spacing:0; background:#00699a55; color:#c5eaff; }
 .auth-brand > span > span { display:block; font-size:10px; font-weight:600; letter-spacing:.45px; color:#92aac0; }
 .auth-aside-main { margin-top:28px; }
 .auth-aside h2 { margin:0 0 12px; font-size:28px; line-height:1.28; font-weight:700; letter-spacing:-.9px; }
@@ -27,8 +25,6 @@
 .auth-card-login .auth-content { padding:36px 64px; }
 .auth-content h1 { margin-top:18px; font-size:28px; font-weight:700; letter-spacing:-1.1px; line-height:1.25; outline:none; }
 .auth-description { color:#52617a; font-size:13px; line-height:1.6; margin-top:7px; }
-.auth-role-badge { display:inline-flex; align-items:center; align-self:flex-start; gap:5px; border-radius:20px; background:#ecfdf5; color:#008861; padding:4px 9px; font-size:10px; font-weight:600; }
-.auth-role-badge > span { width:6px; height:6px; border-radius:50%; background:#10b981; }
 .auth-form { margin-top:23px; }
 .auth-form fieldset { min-width:0; display:grid; gap:15px; border:0; padding:0; margin:0; }
 .auth-form fieldset:disabled { opacity:.75; }

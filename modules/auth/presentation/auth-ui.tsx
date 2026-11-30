@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { BadgeCheck, ChartNoAxesCombined, Check, Eye, EyeOff, Info, LockKeyhole, ShieldCheck, Store, WalletCards, X } from "lucide-react";
+import { BadgeCheck, ChartNoAxesCombined, Check, Eye, EyeOff, Info, LockKeyhole, ShieldCheck, WalletCards, X } from "lucide-react";
 
 export function AuthFrame({ children, step, name }: { children: ReactNode; step?: 1 | 2; name?: string }) {
   const register = !!step;
   return <section className={`auth-card ${register ? "auth-card-register" : "auth-card-login"}`}>
     <aside className="auth-aside">
-      <Link href="/login" className="auth-brand" aria-label="FinEz, inicio de sesión"><span className="auth-brand-icon"><Store size={23} /></span><span><strong>FinEz {!register && <small>PRO</small>}</strong><span>{register ? "GESTIÓN CREDITICIA" : "GESTIÓN FINANCIERA Y CRÉDITO"}</span></span></Link>
+      <Link href="/login" className="auth-brand" aria-label="FinEz, inicio de sesión"><span><strong>FinEz</strong><span>{register ? "GESTIÓN CREDITICIA" : "GESTIÓN FINANCIERA Y CRÉDITO"}</span></span></Link>
       <div className="auth-aside-main">
         <h2>{!register ? "Simplifica la gestión de créditos de tu negocio." : step === 1 ? "Comienza a gestionar los créditos de tu negocio." : "Configura la identidad de tu primer establecimiento comercial."}</h2>
         <p>{step === 2 ? "Preparamos el entorno de tu negocio para organizar créditos, cronogramas y cobranzas." : "Digitaliza tus cuentas por cobrar, automatiza el cálculo de intereses y cronogramas, y administra tus ventas a crédito desde un solo lugar."}</p>
@@ -21,7 +21,7 @@ export function AuthFrame({ children, step, name }: { children: ReactNode; step?
           <li className={step === 2 ? "current" : ""} aria-current={step === 2 ? "step" : undefined}><span>2</span><div><strong>2. Datos del negocio</strong><p>Nombre comercial, RUC y moneda</p></div></li>
         </ol>}
       </div>
-      <div className="auth-aside-footer">{register ? <><div className="auth-aside-note"><ShieldCheck size={22} /><p><strong>{step === 2 ? "Gestión por negocio" : "Tu información, organizada"}</strong>{step === 2 ? "Cada establecimiento mantiene sus clientes, catálogo y condiciones de crédito independientes." : "Una cuenta personal para administrar el comercio y consultar tu información."}</p></div><p className="auth-aside-caption">{step === 2 ? "El administrador global revisará y activará tu establecimiento." : "Los clientes reciben su acceso a través del administrador de su negocio."}</p></> : <p className="auth-aside-caption"><LockKeyhole size={16} /> Acceso para administradores y clientes.<br />Identificación automática de perfil.</p>}</div>
+      <div className="auth-aside-footer">{register ? <><div className="auth-aside-note"><ShieldCheck size={22} /><p><strong>{step === 2 ? "Gestión por negocio" : "Tu información, organizada"}</strong>{step === 2 ? "Cada establecimiento mantiene sus clientes, catálogo y condiciones de crédito independientes." : "Una cuenta personal para administrar el comercio y consultar tu información."}</p></div><p className="auth-aside-caption">{step === 2 ? "El administrador global revisará y activará tu establecimiento." : "Los clientes reciben su acceso a través del administrador de su negocio."}</p></> : <p className="auth-aside-caption"><LockKeyhole size={16} /> Acceso para administradores y clientes.</p>}</div>
     </aside>
     <div className="auth-content">{children}</div>
   </section>;
