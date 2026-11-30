@@ -1,5 +1,17 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Monto calculado sin campo de entrada
+
+- Herramienta: Codex. Corrección solicitada: seguía apareciendo el cursor de escritura en el monto sombreado.
+- Cambio: sustituir el input por un output semántico, con etiqueta y ayuda contextual, fondo gris y sin foco, selección ni cursor de escritura. El importe sigue derivándose de la liquidación y enviándose al confirmar. Prueba existente actualizada para comprobar que es un output.
+- Aceptación, integrante responsable y porcentaje real: por completar por el equipo.
+
+## 29/11/2026 — Apariencia deshabilitada del monto recibido
+
+- Herramienta: Codex. Pedido: evitar la interacción con el importe automático y sombrearlo.
+- Cambio: campo deshabilitado, con fondo gris, borde y texto atenuados, sin selección de texto ni foco. El cobro sigue enviando el monto de la liquidación. Comprobación del navegador actualizada para exigir el atributo deshabilitado.
+- Aceptación, integrante responsable y porcentaje real: por completar por el equipo.
+
 ## 29/11/2026 — Monto recibido automático en cobros
 
 - Herramienta: Codex. Pedido: impedir la edición del monto recibido y completarlo con el único importe aceptado.
