@@ -1,5 +1,37 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Monto recibido automático en cobros
+
+- Herramienta: Codex. Pedido: impedir la edición del monto recibido y completarlo con el único importe aceptado.
+- Cambio: campo de texto de solo lectura, sin controles numéricos; deriva de la liquidación vigente y se actualiza al cambiar la fecha efectiva. El envío utiliza directamente el total calculado, conservando la verificación del servidor.
+- Verificación: TypeScript, ESLint de los archivos modificados y diff correctos. Flujo de cobro aislado en Edge a 1280/390: importe automático, campo no editable, envío del total y recibo correctos. El recorrido general se detuvo antes del cobro por un fixture antiguo sin RUC en Configuración; se ejecutó por separado el segmento de cobro con la misma API ficticia, sin escrituras remotas. Se actualizó la comprobación existente del monto y la búsqueda de estilos para admitir desarrollo.
+- Aceptación, integrante responsable y porcentaje real: por completar por el equipo.
+
+## 29/11/2026 — Reinicio de nueva venta tras completar una operación
+
+- Herramienta: Codex. Pedido: corregir el bucle de «Venta registrada» al abandonar la confirmación y volver a crear una venta sin recargar.
+- Causa: Cache Components conserva el estado mediante React Activity, incluido el resultado exitoso del formulario.
+- Cambio: limpieza en `useLayoutEffect` al ocultarse el formulario después de un registro exitoso; reinicia confirmación, artículos, cliente, inicial, modalidad, fechas y estados auxiliares. Los borradores no enviados se conservan. Se aplica al formulario compartido de cuotas y pago único.
+- Verificación: prueba de regresión `tests/sale-activity-browser.mjs` con el componente real dentro de React Activity y servicios aislados: dos ventas consecutivas, salida sin usar el enlace al historial, reinicio de campos y conservación de borradores, en ambas modalidades y anchos 1280/390. Edge requirió ejecución fuera del sandbox local; sin escrituras en Supabase. TypeScript, ESLint de los archivos modificados, 25 pruebas Vitest y `git diff --check` correctos.
+- Fuente: guía local de Next.js sobre conservación de estado y limpieza de formularios tras envío exitoso. Aceptación, integrante responsable y porcentaje real: por completar por el equipo.
+
+## 29/11/2026 — Comprobación de sesión durante prerenderizado
+
+- Herramienta: Codex. Pedido: explicar ocho avisos repetidos de Next.js por `Date.now()` durante prerenderizado, señalando `ServerAccess`.
+- Cambio: esperar `connection()` antes de comprobar el acceso en `ServerAccess`, compartido por negocio, administración global y portal. La autenticación se verifica por petición real dentro del `Suspense` existente; no se almacena en caché la sesión ni se desactiva Cache Components.
+- Fuentes: documentación instalada de Next.js 16.4.6, flujo de sesión y uso de la hora actual en Supabase Auth. Confirmación visual de desaparición del aviso pendiente en la sesión del usuario.
+- Aceptación, integrante responsable y porcentaje real de apoyo: por completar por el equipo.
+
+## 29/11/2026 — Ayuda del administrador de negocio
+
+- Herramienta: Codex. Pedido: revisar `/docs` y añadir una sección de ayuda encima de Configuración para el administrador de negocio.
+- Aporte: ruta protegida por el layout existente, entrada «Ayuda», guía de uso con enlaces a los módulos, doce preguntas frecuentes desplegables con búsqueda y ejemplo de ayuda contextual. Estilos adaptables a móvil y escritorio, sin dependencias nuevas.
+- Corrección solicitada: omitir el contacto de soporte técnico. No se inventaron correos ni números; ese medio del criterio d) queda excluido por petición expresa.
+- Ajuste posterior solicitado: mover el acceso «Ayuda» del menú lateral a la barra superior, inmediatamente a la izquierda del usuario, conservando el contenido. En móvil se muestra el ícono con nombre accesible.
+- Fuentes: requisitos, arquitectura, sistema de diseño, reglas financieras y componentes existentes; guías locales de Next.js.
+- Verificación: TypeScript, ESLint, 25 pruebas Vitest y `git diff --check` correctos. `npm run build` interrumpido después de varios minutos sin progreso ni diagnóstico en la fase de compilación; build de producción y revisión visual en navegador pendientes de verificar.
+- Aceptación del aporte, integrante responsable y porcentaje real: por completar por el equipo.
+
 ## 29/11/2026 — Cinco ventas vencidas por ficha sin operaciones
 
 - Evidencia del usuario: Akane Tendo y Xian Pu tienen condiciones iniciales del 29/11, corte 10, pago 25 y ningún corte cerrado. Se entrega SQL exclusivamente en el chat para cinco ventas vencidas por cada una.
