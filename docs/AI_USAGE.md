@@ -1,5 +1,15 @@
 # Registro de apoyo de IA
 
+## 29/11/2026 — Ayuda del administrador de negocio
+
+- Herramienta: Codex. Pedido: revisar `/docs` y añadir una sección de ayuda encima de Configuración para el administrador de negocio.
+- Aporte: ruta protegida por el layout existente, entrada «Ayuda», guía de uso con enlaces a los módulos, doce preguntas frecuentes desplegables con búsqueda y ejemplo de ayuda contextual. Estilos adaptables a móvil y escritorio, sin dependencias nuevas.
+- Corrección solicitada: omitir el contacto de soporte técnico. No se inventaron correos ni números; ese medio del criterio d) queda excluido por petición expresa.
+- Ajuste posterior solicitado: mover el acceso «Ayuda» del menú lateral a la barra superior, inmediatamente a la izquierda del usuario, conservando el contenido. En móvil se muestra el ícono con nombre accesible.
+- Fuentes: requisitos, arquitectura, sistema de diseño, reglas financieras y componentes existentes; guías locales de Next.js.
+- Verificación: TypeScript, ESLint, 25 pruebas Vitest y `git diff --check` correctos. `npm run build` interrumpido después de varios minutos sin progreso ni diagnóstico en la fase de compilación; build de producción y revisión visual en navegador pendientes de verificar.
+- Aceptación del aporte, integrante responsable y porcentaje real: por completar por el equipo.
+
 ## 29/11/2026 — Cinco ventas vencidas por ficha sin operaciones
 
 - Evidencia del usuario: Akane Tendo y Xian Pu tienen condiciones iniciales del 29/11, corte 10, pago 25 y ningún corte cerrado. Se entrega SQL exclusivamente en el chat para cinco ventas vencidas por cada una.

@@ -49,6 +49,9 @@ Obligaciones pendientes y filtro vencidas; historial de pagos. Seleccionar clien
 ### Configuración (P1; parámetros y aislamiento P0)
 Mis negocios: selector y listado, datos, registro de otro establecimiento sujeto a habilitación global. Condiciones crediticias y Tasas: defaults del negocio para nuevos clientes (no alteran existentes). Mi cuenta: datos básicos y cierre de sesión. No duplicar motor financiero ni aplicar defaults retroactivamente.
 
+### Ayuda
+Sección del administrador de negocio en `/negocio/ayuda`, accesible desde la barra superior a la izquierda del usuario. Incluye guía de uso, preguntas frecuentes con búsqueda y explicación interactiva de los íconos de ayuda contextual. Por indicación expresa del usuario (29/11/2026), se omite el contacto de soporte técnico; ese medio del criterio d) no se incorpora.
+
 ### Portal del cliente (P0)
 Mi cuenta con selector de negocios asociados, deuda pendiente, disponible, fecha de corte y próximo pago. Pestañas obligaciones, compras y pagos; detalle del listado al corte y detalle de compra con artículos, tasas, cronograma y estado. Solo lectura; no canales de abono ficticios ni solicitudes de pago. Usar los mismos servicios que el comerciante con alcance de identidad restringido.
 

@@ -4,6 +4,7 @@ const icons = {
   sales: ["sales", 15, 16.6667],
   payments: ["payments", 18.3333, 13.3333],
   products: ["products", 16.6667, 16.6667],
+  help: ["help", 18, 18],
   settings: ["settings", 16.75, 16.6667],
   logout: ["logout", 15, 15],
   avatar: ["avatar", 12, 12],
